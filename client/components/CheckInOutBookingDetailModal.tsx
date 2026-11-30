@@ -137,6 +137,14 @@ export default function CheckInOutBookingDetailModal({ records, onClose, onSaveS
                 const roomServices = record.services ?? [];
                 const roomServiceTotal = roomServices.reduce((total, service) => total + serviceAmount(record, service), 0);
                 const earlyCheckInFee = Number(record.earlyCheckInFee ?? 0);
+                const estimatedEarlyCheckInFee = Number(record.estimatedEarlyCheckInFee ?? 0);
+                const isEstimatedEarlyCheckInFee =
+                  record.flow === "check-in"
+                  && record.status === "Chờ check-in"
+                  && earlyCheckInFee <= 0;
+                const displayedEarlyCheckInFee = isEstimatedEarlyCheckInFee
+                  ? estimatedEarlyCheckInFee
+                  : earlyCheckInFee;
                 const lateCheckOutFee = Number(record.lateFee ?? 0);
                 const otherSurcharges = Number(record.otherSurcharges ?? 0);
                 const recordTotal = Number(record.roomAmount ?? 0) + roomServiceTotal + earlyCheckInFee + lateCheckOutFee + otherSurcharges;
@@ -153,7 +161,7 @@ export default function CheckInOutBookingDetailModal({ records, onClose, onSaveS
                     </div>
                     <div className="mt-2 space-y-1 border-t border-slate-100 pt-2 text-xs">
                       <div className="flex justify-between gap-3"><span className="text-slate-600">{localizedText("Tiền phòng", "Room charge")}</span><strong>{money(record.roomAmount ?? 0, language)}</strong></div>
-                      {earlyCheckInFee > 0 && <div className="flex justify-between gap-3 text-slate-600"><span>{localizedText("Phụ thu check-in sớm", "Early check-in surcharge")}</span><strong>{money(earlyCheckInFee, language)}</strong></div>}
+                      <div className="flex justify-between gap-3 text-slate-600"><span>{isEstimatedEarlyCheckInFee ? localizedText("Phụ thu check-in sớm (dự kiến)", "Early check-in surcharge (estimated)") : localizedText("Phụ thu check-in sớm", "Early check-in surcharge")}</span><strong>{money(displayedEarlyCheckInFee, language)}</strong></div>
                       {lateCheckOutFee > 0 && <div className="flex justify-between gap-3 text-amber-700"><span>{localizedText("Phụ thu check-out trễ", "Late check-out surcharge")}</span><strong>{money(lateCheckOutFee, language)}</strong></div>}
                       {otherSurcharges > 0 && <div className="flex justify-between gap-3 text-amber-700"><span>{localizedText("Phụ thu khác", "Other surcharges")}</span><strong>{money(otherSurcharges, language)}</strong></div>}
                       {roomServices.map((service, index) => (

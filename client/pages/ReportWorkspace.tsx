@@ -135,7 +135,7 @@ export default function ReportWorkspace() {
       endDate,
       ...(isSystemAdmin ? { hotelId: reportHotelId } : {}),
     },
-    { skip: !canLoadReport },
+    { skip: !canLoadReport, refetchOnMountOrArgChange: true },
   );
   const {
     data: availablePromotions = EMPTY_PROMOTIONS,
@@ -693,7 +693,7 @@ export default function ReportWorkspace() {
 
           <div>
             <h3 className="mb-2 text-sm font-bold text-slate-700">{localizedText("Doanh thu vận hành", "Operating revenue")}</h3>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             <article className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2 text-blue-600">
                 <BedDouble size={16} />
@@ -709,6 +709,22 @@ export default function ReportWorkspace() {
               </div>
               <p className="mt-2 text-xl font-bold text-slate-900">{formatMoney(report.serviceRevenue)}</p>
               <p className="mt-1 text-xs text-slate-500">{localizedText(`Từ ${report.serviceUsageCount} dịch vụ đã sử dụng`, `From ${report.serviceUsageCount} services used`)}</p>
+            </article>
+            <article className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-amber-600">
+                <CalendarDays size={16} />
+                <p className="text-xs font-semibold">{localizedText("Phí check-in sớm", "Early check-in fees")}</p>
+              </div>
+              <p className="mt-2 text-xl font-bold text-slate-900">{typeof report.earlyCheckInRevenue === "number" ? formatMoney(report.earlyCheckInRevenue) : "—"}</p>
+              <p className="mt-1 text-xs text-slate-500">{typeof report.earlyCheckInRevenue === "number" ? localizedText("Ghi nhận theo ngày nhận phòng", "Recorded on the check-in date") : localizedText("Cập nhật backend để xem số liệu", "Update the backend to view this data")}</p>
+            </article>
+            <article className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
+              <div className="flex items-center gap-2 text-violet-600">
+                <RotateCcw size={16} />
+                <p className="text-xs font-semibold">{localizedText("Phí check-out trễ", "Late check-out fees")}</p>
+              </div>
+              <p className="mt-2 text-xl font-bold text-slate-900">{typeof report.lateCheckOutRevenue === "number" ? formatMoney(report.lateCheckOutRevenue) : "—"}</p>
+              <p className="mt-1 text-xs text-slate-500">{typeof report.lateCheckOutRevenue === "number" ? localizedText("Ghi nhận theo ngày trả phòng", "Recorded on the check-out date") : localizedText("Cập nhật backend để xem số liệu", "Update the backend to view this data")}</p>
             </article>
             <article className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2 text-amber-600">
@@ -777,7 +793,7 @@ export default function ReportWorkspace() {
               <div className="mb-5 flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu booking ${reportPeriodLabel}`, `Booking revenue ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText("Gồm doanh thu phòng và dịch vụ · đ", "Room and service revenue · VND")}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText("Gồm doanh thu phòng và dịch vụ · VNĐ", "Room and service revenue · VND")}</p>
                 </div>
                 <BedDouble size={18} className="text-blue-600" />
               </div>
@@ -817,7 +833,7 @@ export default function ReportWorkspace() {
               <div className="mb-5 flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu dịch vụ ${reportPeriodLabel}`, `Service revenue ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText("Tính theo ngày xác nhận dịch vụ · đ", "Based on the service confirmation date · VND")}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText("Tính theo ngày xác nhận dịch vụ · VNĐ", "Based on the service confirmation date · VND")}</p>
                 </div>
                 <TrendingUp size={18} className="text-emerald-500" />
               </div>

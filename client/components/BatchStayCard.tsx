@@ -113,7 +113,7 @@ export default function BatchStayCard({ mode, title, description, bookingCode, i
         {groupRoomPaid !== undefined && (
           <span className={`inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold ${groupRoomPaid ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
             <span className={`h-1.5 w-1.5 rounded-full ${groupRoomPaid ? "bg-emerald-500" : "bg-rose-500"}`} />
-            {groupRoomPaid ? localizedText("Đã thanh toán", "Paid") : localizedText("Chưa thanh toán", "Unpaid")}
+            {groupRoomPaid ? localizedText("Đã thanh toán", "Paid") : localizedText("Chưa thanh toán đủ", "Payment incomplete")}
           </span>
         )}
         {onViewBooking && <button type="button" onClick={onViewBooking} aria-label={localizedText("Xem chi tiết booking nhóm", "View group booking details")} title={localizedText("Xem chi tiết booking", "View booking details")} className="inline-flex h-10 w-36 shrink-0 items-center justify-center gap-2 rounded-lg border border-slate-200 px-3 text-xs font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-700"><Eye size={16} />{localizedText("Xem chi tiết", "View details")}</button>}

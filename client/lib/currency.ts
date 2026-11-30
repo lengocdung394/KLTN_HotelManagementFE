@@ -3,13 +3,14 @@ const getSavedLanguage = () =>
 
 export function formatVnd(
   amount: number,
-  _language = getSavedLanguage(),
+  language = getSavedLanguage(),
 ) {
   if (!Number.isFinite(amount)) return "-";
 
-  const formattedAmount = new Intl.NumberFormat("vi-VN", {
+  const locale = language.startsWith("en") ? "en-US" : "vi-VN";
+  const formattedAmount = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 0,
   }).format(amount);
 
-  return `${formattedAmount} VND`;
+  return `${formattedAmount} ${language.startsWith("en") ? "VND" : "VNĐ"}`;
 }

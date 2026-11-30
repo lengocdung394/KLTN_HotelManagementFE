@@ -1,7 +1,17 @@
-import { Fragment, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Clock3 } from "lucide-react";
 import EmployeeDirectory from "../components/EmployeeDirectory";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import EmployeeShiftSchedule from "./EmployeeShiftSchedule";
 import HousekeepingTaskManagement from "./HousekeepingTaskManagement";
 import WeeklyShiftPrototype from "./WeeklyShiftPrototype";
@@ -9,6 +19,10 @@ import {
   useGetWeeklyShiftScheduleQuery,
   type ShiftAssignment,
 } from "../services/shiftApi";
+import {
+  useGetMyHotelEmployeesQuery,
+  type EmployeeRecord,
+} from "../services/employeeApi";
 import { useAppSelector } from "../store/hooks";
 import { isEmployeePortalUser } from "../lib/employeeRoles";
 import { localizedText } from "../i18n";
@@ -49,13 +63,21 @@ const roleStyles = {
 } as const;
 
 const roleOrder = ["reception", "housekeeping", "security"] as const;
+const minimumStaffByRole = {
+  reception: 6,
+  housekeeping: 6,
+  security: 3,
+} as const;
+type ShiftRoleKey = (typeof roleOrder)[number];
+type StaffShortage = { roleKey: ShiftRoleKey; count: number };
 
 const assignmentRoleKey = (role: string) => {
   const normalized = role
     .trim()
     .toLocaleLowerCase("vi")
     .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d");
   if (
     normalized.includes("le tan") ||
     normalized.includes("reception") ||
@@ -84,6 +106,24 @@ const assignmentRoleOrder = (role: string) => {
   return roleKey ? roleOrder.indexOf(roleKey) : roleOrder.length;
 };
 
+const getStaffShortages = (
+  employees: readonly EmployeeRecord[],
+): StaffShortage[] =>
+  roleOrder.flatMap((roleKey) => {
+    const employeeCount = employees.filter((employee) => {
+      const employeeRoles = employee.roleCodes?.length
+        ? employee.roleCodes
+        : employee.roles;
+      return (
+        !employeeRoles.includes("ROLE_ADMIN") &&
+        !employeeRoles.includes("ROLE_MANAGER") &&
+        assignmentRoleKey(employee.position) === roleKey
+      );
+    }).length;
+    const count = minimumStaffByRole[roleKey] - employeeCount;
+    return count > 0 ? [{ roleKey, count }] : [];
+  });
+
 const getWeekStart = () => {
   const date = new Date();
   date.setDate(date.getDate() - ((date.getDay() + 6) % 7));
@@ -95,7 +135,15 @@ const localDate = () => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 };
 
-function ManagerShiftOverview() {
+function ManagerShiftOverview({
+  staffShortages,
+  isEmployeesLoading,
+  isEmployeesError,
+}: {
+  staffShortages: StaffShortage[];
+  isEmployeesLoading: boolean;
+  isEmployeesError: boolean;
+}) {
   const [view, setView] = useState<"today" | "week">("today");
   const weekStart = getWeekStart();
   const { data, isLoading, isError } =
@@ -162,12 +210,141 @@ function ManagerShiftOverview() {
             )}
           </p>
           {!today || today.assignments.length === 0 ? (
-            <p className="mt-4 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-              {localizedText(
-                "Chưa có lịch phân ca cho hôm nay. Mở tab “Phân ca làm” để lập lịch.",
-                "No shifts are scheduled for today. Open the “Assign shifts” tab to create a schedule.",
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+            >
+              {isEmployeesError ? (
+                <>
+                  <p>
+                    {localizedText(
+                      "Không thể kiểm tra danh sách nhân viên. Vui lòng kiểm tra tab Danh sách nhân viên trước khi phân ca.",
+                      "Could not check the employee list. Please review the Employee list tab before assigning shifts.",
+                    )}
+                  </p>
+                  <Link
+                    to="/staff?tab=employees&shiftSetup=1"
+                    className="mt-2 inline-block font-semibold underline underline-offset-2 hover:text-amber-900"
+                  >
+                    {localizedText(
+                      "Mở tab Danh sách nhân viên",
+                      "Open Employee list",
+                    )}
+                  </Link>
+                </>
+              ) : isEmployeesLoading ? (
+                <p>
+                  {localizedText(
+                    "Đang kiểm tra số lượng nhân viên...",
+                    "Checking staff levels...",
+                  )}
+                </p>
+              ) : staffShortages.length > 0 ? (
+                <>
+                  <p className="font-semibold leading-5">
+                    {localizedText(
+                      "Thiếu nhân viên để phân ca",
+                      "Not enough staff to assign shifts",
+                    )}
+                  </p>
+                  <p className="mt-1 leading-5 text-amber-800">
+                    {localizedText(
+                      "Cần bổ sung:",
+                      "Additional staff needed:",
+                    )}
+                    {" "}
+                    {staffShortages
+                      .map(({ roleKey, count }) => {
+                        const englishRole =
+                          roleKey === "reception"
+                            ? "Front desk"
+                            : roleKey === "housekeeping"
+                              ? "Housekeeping"
+                              : "Security";
+                        return localizedText(
+                          `${roleStyles[roleKey].label}: thêm ${count}`,
+                          `${englishRole}: ${count} more`,
+                        );
+                      })
+                      .join(" · ")}
+                  </p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                    <div>
+                      <Link
+                        to="/staff?tab=employees&shiftSetup=1"
+                        className="flex h-full items-center gap-3 rounded-lg border border-amber-200 bg-white p-3 transition-colors hover:border-amber-400 hover:bg-amber-50"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-bold text-amber-900">
+                          1
+                        </span>
+                        <span>
+                          <span className="block text-xs font-medium uppercase tracking-wide text-amber-700">
+                            {localizedText("Bước 1", "Step 1")}
+                          </span>
+                          <span className="block font-semibold text-slate-800">
+                            {localizedText(
+                              "Thêm nhân viên",
+                              "Add employees",
+                            )}
+                          </span>
+                          <span className="block text-xs text-slate-500">
+                            {localizedText(
+                              "Tab Danh sách nhân viên",
+                              "Employee list tab",
+                            )}
+                          </span>
+                        </span>
+                      </Link>
+                    </div>
+                    <div>
+                      <div
+                        aria-disabled="true"
+                        className="flex h-full cursor-not-allowed items-center gap-3 rounded-lg border border-slate-200 bg-slate-100 p-3 opacity-60"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-slate-200 text-sm font-bold text-slate-600">
+                          2
+                        </span>
+                        <span>
+                          <span className="block text-xs font-medium uppercase tracking-wide text-slate-500">
+                            {localizedText("Bước 2", "Step 2")}
+                          </span>
+                          <span className="block font-semibold text-slate-600">
+                            {localizedText(
+                              "Chưa thể phân ca",
+                              "Shift assignment is locked",
+                            )}
+                          </span>
+                          <span className="block text-xs text-slate-500">
+                            {localizedText(
+                              "Hoàn tất bước 1 trước",
+                              "Complete step 1 first",
+                            )}
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <p>
+                    {localizedText(
+                      "Chưa có lịch phân ca cho hôm nay.",
+                      "No shifts are scheduled for today.",
+                    )}
+                  </p>
+                  <Link
+                    to="/staff?tab=shifts"
+                    className="mt-2 inline-block font-semibold underline underline-offset-2 hover:text-amber-900"
+                  >
+                    {localizedText(
+                      "Mở tab Phân ca làm để lập lịch.",
+                      "Open Assign shifts to create a schedule.",
+                    )}
+                  </Link>
+                </>
               )}
-            </p>
+            </div>
           ) : (
             <div className="mt-4 grid gap-3 md:grid-cols-3">
               {["Ca sáng", "Ca chiều", "Ca đêm"].map((shiftType) => {
@@ -486,7 +663,9 @@ export default function StaffTabsWorkspace({
   initialTab?: StaffTab;
 }) {
   const roles = useAppSelector((state) => state.auth.roles);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isEmployeePortal = isEmployeePortalUser(roles);
   const requestedTab = searchParams.get("tab");
   const tab: StaffTab =
     requestedTab === "employees" ||
@@ -495,8 +674,53 @@ export default function StaffTabsWorkspace({
     requestedTab === "weekly-demo"
       ? requestedTab
       : initialTab;
+  const {
+    data: employees = [],
+    isLoading: isEmployeesLoading,
+    isError: isEmployeesError,
+  } = useGetMyHotelEmployeesQuery(undefined, { skip: isEmployeePortal });
+  const staffShortages = getStaffShortages(employees);
+  const shiftSetupFlow = searchParams.get("shiftSetup") === "1";
+  const [isShiftSetupPromptOpen, setIsShiftSetupPromptOpen] = useState(false);
+  const shiftSetupPromptShown = useRef(false);
+  const isProceedingToShifts = useRef(false);
 
-  if (isEmployeePortalUser(roles)) {
+  useEffect(() => {
+    if (!shiftSetupFlow || tab !== "employees") {
+      shiftSetupPromptShown.current = false;
+      isProceedingToShifts.current = false;
+      return;
+    }
+    if (
+      !isEmployeesLoading &&
+      !isEmployeesError &&
+      staffShortages.length === 0 &&
+      !shiftSetupPromptShown.current
+    ) {
+      shiftSetupPromptShown.current = true;
+      setIsShiftSetupPromptOpen(true);
+    }
+  }, [
+    isEmployeesError,
+    isEmployeesLoading,
+    shiftSetupFlow,
+    staffShortages.length,
+    tab,
+  ]);
+
+  const dismissShiftSetupPrompt = () => {
+    setIsShiftSetupPromptOpen(false);
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        next.delete("shiftSetup");
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  if (isEmployeePortal) {
     return tab === "tasks" ? (
       <HousekeepingTaskManagement employeeMode />
     ) : (
@@ -506,18 +730,135 @@ export default function StaffTabsWorkspace({
 
   return (
     <div className="staff-tabs-workspace">
-      {tab === "today" && <ManagerShiftOverview />}
+      {tab === "today" && (
+        <ManagerShiftOverview
+          staffShortages={staffShortages}
+          isEmployeesLoading={isEmployeesLoading}
+          isEmployeesError={isEmployeesError}
+        />
+      )}
       {tab === "employees" && (
         <div className="mt-5">
           <EmployeeDirectory />
         </div>
       )}
       {(tab === "shifts" || tab === "weekly-demo") &&
-        roles.includes("ROLE_MANAGER") && <WeeklyShiftPrototype />}
+        roles.includes("ROLE_MANAGER") &&
+        (isEmployeesLoading ? (
+          <p className="mt-5 rounded-xl bg-white p-5 text-sm text-slate-500">
+            {localizedText(
+              "Đang kiểm tra số lượng nhân viên trước khi phân ca...",
+              "Checking staff levels before shift assignment...",
+            )}
+          </p>
+        ) : isEmployeesError ? (
+          <div
+            role="alert"
+            className="mt-5 rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-700"
+          >
+            <p>
+              {localizedText(
+                "Không thể kiểm tra số lượng nhân viên nên chưa thể mở bước phân ca.",
+                "Could not verify staff levels, so shift assignment is locked.",
+              )}
+            </p>
+            <Link
+              to="/staff?tab=employees&shiftSetup=1"
+              className="mt-2 inline-block font-semibold underline underline-offset-2"
+            >
+              {localizedText(
+                "Mở tab Danh sách nhân viên",
+                "Open Employee list",
+              )}
+            </Link>
+          </div>
+        ) : staffShortages.length > 0 ? (
+          <div
+            role="alert"
+            className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-900"
+          >
+            <p className="font-semibold">
+              {localizedText(
+                "Bước 2 đang bị khóa vì chưa đủ nhân viên.",
+                "Step 2 is locked until staffing requirements are met.",
+              )}
+            </p>
+            <p className="mt-1">
+              {staffShortages
+                .map(({ roleKey, count }) => {
+                  const englishRole =
+                    roleKey === "reception"
+                      ? "Front desk"
+                      : roleKey === "housekeeping"
+                        ? "Housekeeping"
+                        : "Security";
+                  return localizedText(
+                    `${roleStyles[roleKey].label}: cần thêm ${count}`,
+                    `${englishRole}: ${count} more needed`,
+                  );
+                })
+                .join(" · ")}
+            </p>
+            <Link
+              to="/staff?tab=employees&shiftSetup=1"
+              className="mt-3 inline-block font-semibold underline underline-offset-2"
+            >
+              {localizedText(
+                "Hoàn tất bước 1 tại tab Danh sách nhân viên",
+                "Complete step 1 in the Employee list tab",
+              )}
+            </Link>
+          </div>
+        ) : (
+          <WeeklyShiftPrototype />
+        ))}
       {tab === "tasks" &&
         (roles.includes("ROLE_MANAGER") || roles.includes("ROLE_ADMIN")) && (
           <HousekeepingTaskManagement />
         )}
+      <AlertDialog
+        open={isShiftSetupPromptOpen}
+        onOpenChange={(open) => {
+          if (open) {
+            setIsShiftSetupPromptOpen(true);
+          } else {
+            setIsShiftSetupPromptOpen(false);
+            if (!isProceedingToShifts.current) {
+              dismissShiftSetupPrompt();
+            }
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {localizedText(
+                "Đã đủ nhân viên để phân ca",
+                "Staffing requirements are met",
+              )}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {localizedText(
+                "Bạn muốn chuyển sang tab Phân ca làm để thực hiện Bước 2 không?",
+                "Would you like to open Assign shifts and continue to step 2?",
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>
+              {localizedText("Ở lại tab nhân viên", "Stay on Employee list")}
+            </AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                isProceedingToShifts.current = true;
+                navigate("/staff?tab=shifts");
+              }}
+            >
+              {localizedText("Chuyển sang Bước 2", "Continue to step 2")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

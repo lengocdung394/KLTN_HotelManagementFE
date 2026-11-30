@@ -91,11 +91,6 @@ export default function CheckoutRefundApprovalsPanel({
   });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const pending = branchRefunds.filter((refund) => refund.status === "PENDING");
-  const approved = branchRefunds.filter((refund) => refund.status === "APPROVED");
-  const processing = branchRefunds.filter((refund) => refund.status === "PAYOUT_PROCESSING");
-  const failed = branchRefunds.filter((refund) => refund.status === "PAYOUT_FAILED");
-  const refunded = branchRefunds.filter((refund) => refund.status === "REFUNDED");
   const normalizedSearch = searchQuery.trim().toLocaleLowerCase();
   const visibleRefunds = branchRefunds.filter((refund) => {
     if (statusFilter !== "ALL" && refund.status !== statusFilter) return false;
@@ -114,7 +109,6 @@ export default function CheckoutRefundApprovalsPanel({
   const totalPages = Math.max(1, Math.ceil(visibleRefunds.length / pageSize));
   const safePage = Math.min(page, totalPages);
   const paginatedRefunds = visibleRefunds.slice((safePage - 1) * pageSize, safePage * pageSize);
-  const pendingCashRefunds = branchRefunds.filter((refund) => refund.refundMethod === "CASH" && refund.status === "PENDING");
   const hasActiveFilters = Boolean(searchQuery.trim()) || statusFilter !== "ALL";
   const shownColumns = CHECKOUT_REFUND_COLUMNS.filter((column) => visibleColumns[column.id]);
   const isListLoading = isLoading || isManuallyRefreshing;
@@ -172,12 +166,9 @@ export default function CheckoutRefundApprovalsPanel({
             <Banknote size={20} />
           </span>
           <div>
-            <h3 className="font-bold text-slate-900">{localizedText("Hoàn tiền sau khi checkout dư", "Checkout surplus refund")}</h3>
+            <h3 className="text-lg font-bold text-slate-900">{localizedText("Hoàn tiền sau khi checkout dư", "Checkout surplus refund")}</h3>
             <p className="mt-1 text-sm text-slate-600">
               {localizedText("Theo dõi khoản thanh toán dư sau khi toàn bộ booking checkout, theo số tiền, hình thức và trạng thái hoàn.", "Track overpayments after every room in the booking has checked out, including the amount, method, and refund status.")}
-            </p>
-            <p className="mt-2 text-xs font-medium text-slate-500">
-              {pendingCashRefunds.length} {localizedText("chờ xác nhận tiền mặt", "cash refunds to confirm")} · {pending.length - pendingCashRefunds.length} {localizedText("chờ duyệt hoàn online", "online refunds to review")} · {approved.length} {localizedText("chờ chuyển khoản", "awaiting transfer")} · {processing.length} {localizedText("đang xử lý PayOS", "PayOS processing")} · {failed.length} {localizedText("payout lỗi", "payout failed")} · {refunded.length} {localizedText("đã hoàn", "refunded")}
             </p>
           </div>
         </div>
