@@ -214,17 +214,17 @@ export default function InvoiceWorkspace() {
 
       {!isLoading && !isError && completedBookings.length > 0 && (
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1014px] table-fixed text-left">
+          <table className="w-full min-w-[1120px] table-fixed text-left">
             <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-              <tr>
+              <tr className="whitespace-nowrap">
                 <th className="w-16 whitespace-nowrap px-4 py-3">{localizedText("STT", "No.")}</th>
-                <th className="w-[17%] px-5 py-3">{localizedText("Khách hàng", "Guest")}</th>
-                <th className="w-[20%] px-4 py-3">{localizedText("Booking / Đơn hàng", "Booking / Order")}</th>
-                <th className="w-[16%] px-4 py-3">{localizedText("Phòng", "Rooms")}</th>
-                <th className="w-[14%] px-4 py-3">{localizedText("Ngày tạo", "Created")}</th>
-                <th className="w-[14%] px-4 py-3">{localizedText("Ngày lưu trú", "Stay dates")}</th>
-                <th className="w-[11%] px-4 py-3 text-right">{localizedText("Tổng thanh toán", "Total")}</th>
-                <th className="w-[8%] px-5 py-3 text-right">{localizedText("Thao tác", "Actions")}</th>
+                <th className="w-[14%] px-5 py-3">{localizedText("Khách hàng", "Guest")}</th>
+                <th className="w-[19%] px-4 py-3">{localizedText("Booking / Đơn hàng", "Booking / Order")}</th>
+                <th className="w-[13%] px-4 py-3">{localizedText("Phòng", "Rooms")}</th>
+                <th className="w-[10%] px-4 py-3">{localizedText("Ngày tạo", "Created")}</th>
+                <th className="w-[18%] px-4 py-3">{localizedText("Ngày lưu trú", "Stay dates")}</th>
+                <th className="w-[13%] px-4 py-3 text-right">{localizedText("Tổng thanh toán", "Total")}</th>
+                <th className="w-[13%] px-5 py-3 text-right">{localizedText("Thao tác", "Actions")}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -239,7 +239,7 @@ export default function InvoiceWorkspace() {
                 );
 
                 return (
-                  <tr key={bookingId} className="align-middle transition hover:bg-slate-50/70">
+                  <tr key={bookingId} className="align-middle whitespace-nowrap transition hover:bg-slate-50/70">
                     <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-500">{(safePage - 1) * pageSize + index + 1}</td>
                     <td className="px-5 py-4">
                       <p className="text-sm font-bold text-slate-900">{booking.customerName ?? localizedText("Khách hàng", "Guest")}</p>
@@ -255,7 +255,7 @@ export default function InvoiceWorkspace() {
                       <p className="text-xs font-semibold text-slate-700">
                         {details.length} {localizedText("phòng", "rooms")}
                       </p>
-                      <p className="mt-1 break-words text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500">
                         {details.map(getRoomLabel).join(", ")}
                       </p>
                     </td>

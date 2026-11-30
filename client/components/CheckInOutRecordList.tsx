@@ -128,7 +128,7 @@ export default function CheckInOutRecordList({
                   {record.identityNumber && <span className="text-xs text-slate-500">{localizedText("CCCD", "National ID")} <strong className="font-semibold text-slate-700">{record.identityNumber}</strong></span>}
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${record.roomPaid ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${record.roomPaid ? "bg-emerald-500" : "bg-rose-500"}`} />
-                    {record.roomPaid ? localizedText("Đã thanh toán", "Paid") : localizedText("Chưa thanh toán", "Unpaid")}
+                    {record.roomPaid ? localizedText("Đã thanh toán", "Paid") : localizedText("Chưa thanh toán đủ", "Payment incomplete")}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
@@ -301,6 +301,7 @@ export default function CheckInOutRecordList({
         {paginatedCompletedEntries.map(({ group, record }) => {
           if (!group) return record ? renderRecord(record) : null;
           const firstRecord = group[0];
+          const serviceEligibleRecords = group.filter((item) => item.status === "Đã check-in");
           return (
             <BatchStayCard
               key={`completed-${firstRecord.bookingId ?? firstRecord.id}`}
@@ -324,7 +325,7 @@ export default function CheckInOutRecordList({
               actionLabel=""
               showAction={false}
               showSelectionFooter={false}
-              onAddService={onAddServiceGroup ? () => onAddServiceGroup(group) : undefined}
+              onAddService={onAddServiceGroup && serviceEligibleRecords.length > 0 ? () => onAddServiceGroup(serviceEligibleRecords) : undefined}
               onViewBooking={() => onViewBooking(group)}
               onAction={() => undefined}
             />

@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import {
   ChevronLeft,
   ChevronRight,
@@ -752,12 +753,17 @@ export default function WeeklyShiftPrototype() {
 
   if (employees.length === 0) {
     return (
-      <p className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
-        {localizedText(
-          "Chưa có nhân viên Lễ tân, Buồng phòng hoặc Bảo vệ để hiển thị lịch phân ca.",
-          "There are no front desk, housekeeping, or security employees to display in the shift schedule.",
-        )}
-      </p>
+      <div role="alert" className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-5 text-sm text-amber-800">
+        <p className="font-semibold">
+          {localizedText(
+            "Chưa có nhân viên thuộc chức vụ Lễ tân, Buồng phòng hoặc Bảo vệ. Hãy thêm nhân viên trước khi phân ca.",
+            "There are no front desk, housekeeping, or security employees. Add employees before assigning shifts.",
+          )}
+        </p>
+        <Link to="/staff?tab=employees" className="mt-2 inline-block font-semibold underline underline-offset-2 hover:text-amber-950">
+          {localizedText("Mở tab Danh sách nhân viên.", "Open the Employee list tab.")}
+        </Link>
+      </div>
     );
   }
 

@@ -577,7 +577,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                 <Icon size={20} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold text-slate-900">{queue.title}</span>
+                <span className="block font-serif text-base font-semibold text-slate-900">{queue.title}</span>
                 <span className="mt-0.5 block text-xs text-slate-500">{queue.description}</span>
               </span>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -606,7 +606,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
               <ClipboardCheck size={20} />
             </span>
             <div>
-              <h3 className="font-bold text-slate-900">{localizedText("Hoàn tiền do hủy booking", "Booking cancellation refunds")}</h3>
+              <h3 className="text-lg font-bold text-slate-900">{localizedText("Hoàn tiền do hủy booking", "Booking cancellation refunds")}</h3>
               <p className="mt-1 text-sm text-slate-500">
                 {localizedText("Theo dõi và duyệt khoản hoàn khi booking bị hủy; đây không phải khoản hoàn do hủy riêng một phòng.", "Review refunds when a booking is canceled; this does not cover cancellation of an individual room.")}
               </p>

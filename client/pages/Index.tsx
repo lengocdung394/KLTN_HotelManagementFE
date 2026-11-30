@@ -10,7 +10,6 @@ import {
 import OverviewCalendar from "../components/OverviewCalendarNew";
 import DashboardCheckInOut from "../components/DashboardCheckInOut";
 import BranchHotelPhotoPanel from "../components/BranchHotelPhotoPanel";
-import { useGetCheckInOutSummaryQuery } from "../services/checkInOutApi";
 import { useGetBookingsByHotelQuery } from "../services/bookingApi";
 import AppHeader from "../components/AppHeader";
 import AppSidebar from "../components/AppSidebar";
@@ -119,11 +118,6 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
     { startDate: today, endDate: today },
     { skip: !hotelId || !canViewReports, pollingInterval: 30000 },
   );
-  const {
-    data: todaySummary,
-    isLoading: summaryLoading,
-    isError: summaryError,
-  } = useGetCheckInOutSummaryQuery({ date: today }, { skip: !hotelId, pollingInterval: 30000 });
   const {
     data: bookings = [],
     isLoading: bookingsLoading,
@@ -279,7 +273,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
               </Link>
             </div>
           </div>
-          <section className={`grid gap-4 sm:grid-cols-2 ${canViewReports ? "xl:grid-cols-4" : "xl:grid-cols-3"}`}>
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {canViewReports && (
             <div className="rounded-2xl bg-blue-950 p-5 text-white">
               <p className="text-sm font-medium text-blue-100">
@@ -324,26 +318,6 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
                   : roomsError
                     ? t("dashboard.roomStatusLoadError")
                     : `${occupiedRooms} ${t("common.roomsInUse")}`}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
-              <p className="text-sm font-medium text-slate-500">
-                {t("dashboard.arrivalsDepartures")}
-              </p>
-              <p className="mt-4 text-[26px] font-bold">
-                {summaryLoading ? "—" : summaryError ? t("dashboard.error") : todaySummary?.waitingCheckIn ?? 0}{" "}
-                <span className="text-lg font-medium text-slate-400">
-                  {t("common.arrivals")}
-                </span>
-                {" · "}{summaryLoading ? "—" : summaryError ? t("dashboard.error") : todaySummary?.waitingCheckOut ?? 0}{" "}
-                <span className="text-lg font-medium text-slate-400">
-                  {t("common.departures")}
-                </span>
-              </p>
-              <p className="mt-1 text-xs text-slate-400">
-                {summaryError
-                  ? t("dashboard.checkInOutLoadError")
-                  : t("dashboard.roomsAwaitingToday")}
               </p>
             </div>
           </section>

@@ -120,6 +120,8 @@ export async function exportReportExcel({ report, branchName, language }: Report
     [text("Booking đã hủy", "Cancelled bookings"), report.cancelledBookingCount ?? report.cancelledBookings?.length ?? 0],
     [text("Tổng số phòng", "Total rooms"), report.totalRoomCount],
     [text("Tiền phòng", "Room revenue"), report.roomRevenue],
+    [text("Phí check-in sớm", "Early check-in fees"), report.earlyCheckInRevenue ?? text("Backend chưa cập nhật", "Backend not updated")],
+    [text("Phí check-out trễ", "Late check-out fees"), report.lateCheckOutRevenue ?? text("Backend chưa cập nhật", "Backend not updated")],
     [text("Doanh thu dịch vụ", "Service revenue"), report.serviceRevenue],
     [text("Giá trị khuyến mãi", "Promotion savings"), report.promotionSavings],
     [text("Lượt sử dụng khuyến mãi", "Promotion uses"), report.promotionUsageCount],
@@ -189,6 +191,8 @@ export async function exportReportPdf({
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Tổng lượt đặt phòng", "Total bookings"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${report.totalBookingCount ?? 0}</td></tr>
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Booking đã hủy", "Cancelled bookings"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${report.cancelledBookingCount ?? report.cancelledBookings?.length ?? 0}</td></tr>
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Tiền phòng", "Room revenue"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(formatAmount(report.roomRevenue, language))}</td></tr>
+        <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Phí check-in sớm", "Early check-in fees"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(report.earlyCheckInRevenue === undefined ? text("Backend chưa cập nhật", "Backend not updated") : formatAmount(report.earlyCheckInRevenue, language))}</td></tr>
+        <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Phí check-out trễ", "Late check-out fees"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(report.lateCheckOutRevenue === undefined ? text("Backend chưa cập nhật", "Backend not updated") : formatAmount(report.lateCheckOutRevenue, language))}</td></tr>
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Doanh thu dịch vụ", "Service revenue"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(formatAmount(report.serviceRevenue, language))}</td></tr>
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Tổng tiền đã thu", "Payments received"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(formatAmount(report.cashReceived ?? 0, language))}</td></tr>
         <tr><td style="border:1px solid #e2e8f0;padding:10px">${escapeHtml(text("Tổng tiền hoàn lại", "Refunds"))}</td><td style="border:1px solid #e2e8f0;padding:10px;font-weight:bold">${escapeHtml(formatAmount(report.cashRefunded ?? 0, language))}</td></tr>

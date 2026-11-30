@@ -1055,7 +1055,7 @@ export default function BookingListWorkspace() {
         <div>
           <div className="flex items-center gap-2 text-blue-600">
             <CalendarDays size={18} />
-            <span className="text-xs font-bold uppercase tracking-wider">Booking Management</span>
+            <span className="text-xs font-bold uppercase tracking-wider">{localizedText("Quản lý đặt phòng", "Booking management")}</span>
           </div>
           <h3 className="mt-2 text-lg font-bold text-slate-900">{localizedText("Danh sách booking", "Booking list")}</h3>
             <p className="mt-1 text-sm text-slate-500">{localizedText("Tra cứu, xem chi tiết, chỉnh sửa và thanh toán các đơn đặt phòng.", "Search, view, edit, and pay for bookings.")}</p>
