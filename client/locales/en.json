@@ -102,7 +102,6 @@
     "todayRevenue": "Today's revenue",
     "roomOccupancy": "Room occupancy",
     "currentGuests": "Current guests",
-    "arrivalsDepartures": "Today's arrivals & departures",
     "todayCheckInOut": "Today's check-in / check-out",
     "upcomingCheckIns": "Upcoming check-ins",
     "upcomingCheckOuts": "Upcoming check-outs",
@@ -297,6 +296,17 @@
         "Pending confirmation",
         "Today's check-ins",
         "Expected revenue"
+      ]
+    },
+    "bookingList": {
+      "eyebrow": "Hotel operations",
+      "title": "Booking list",
+      "description": "Search and track all reservations for this branch.",
+      "stats": [
+        "Total bookings",
+        "Pending confirmation",
+        "Currently staying",
+        "Completed"
       ]
     },
     "customers": {

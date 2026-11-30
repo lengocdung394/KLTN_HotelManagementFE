@@ -39,9 +39,9 @@ describe("promotionEligibilityMessage", () => {
       active: true,
     }, 400000, 90000, 100000);
 
-    expect(message).toContain("Tổng booking cần đạt 500.000đ");
-    expect(message).toContain("Tiền phòng cần đạt 100.000đ");
-    expect(message).toContain("Tiền dịch vụ cần đạt 200.000đ");
+    expect(message).toContain("Tổng booking cần đạt 500.000 VNĐ");
+    expect(message).toContain("Tiền phòng cần đạt 100.000 VNĐ");
+    expect(message).toContain("Tiền dịch vụ cần đạt 200.000 VNĐ");
   });
 
   it("allows a promotion only when every configured minimum is met", () => {

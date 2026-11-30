@@ -61,6 +61,8 @@ export type HotelReport = {
   cashChangeReturned?: number;
   netCashReceived?: number;
   roomRevenue: number;
+  earlyCheckInRevenue?: number;
+  lateCheckOutRevenue?: number;
   serviceRevenue: number;
   serviceUsageCount: number;
   dailyServiceRevenue: DailyServiceRevenue[];

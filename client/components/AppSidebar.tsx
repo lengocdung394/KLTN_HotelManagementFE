@@ -65,11 +65,11 @@ const sidebarOrder: Record<string, string> = {
   "/check-in-out": "order-3",
   "/rooms": "order-4",
   "/services": "order-5",
-  "/customers": "order-6",
-  "/invoices": "order-7",
-  "/refund-approvals": "order-8",
-  "/reports": "order-9",
-  "/promotions": "order-10",
+  "/promotions": "order-6",
+  "/customers": "order-7",
+  "/invoices": "order-8",
+  "/refund-approvals": "order-9",
+  "/reports": "order-10",
   "/hotel-rules": "order-11",
 };
 
@@ -227,7 +227,7 @@ export default function AppSidebar({
                 onClick={onCloseMobile}
                 className="flex min-w-0 flex-1 items-center gap-3 whitespace-nowrap px-3 py-2.5 hover:text-white"
               >
-                <CalendarDays size={17} />
+                <CalendarDays size={17} className="shrink-0" />
                 {t("navigation.bookings", "Quản lý đặt phòng")}
               </Link>
               <button
@@ -370,7 +370,7 @@ export default function AppSidebar({
                 onClick={onCloseMobile}
                 className="flex min-w-0 flex-1 items-center gap-3 whitespace-nowrap px-3 py-2.5 hover:text-white"
               >
-                <ConciergeBell size={17} />
+                <ConciergeBell size={20} className="shrink-0" />
                 {t("navigation.services", "Dịch vụ")}
               </Link>
               <button

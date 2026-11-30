@@ -287,7 +287,7 @@ const mapCheckInOutRecord = (detail: CheckInOutBookingDetail, flow: DailyRecord[
     : undefined;
   const surplusAmount = detail.surplusAmount === null ? 0 : toFiniteAmount(detail.surplusAmount);
   const parsedEarlyCheckInFee = Number(detail.earlyCheckInFee ?? detail.earlyCheckinFee ?? 0);
-  const earlyCheckInFee = flow === "check-out" && Number.isFinite(parsedEarlyCheckInFee) ? parsedEarlyCheckInFee : 0;
+  const earlyCheckInFee = Number.isFinite(parsedEarlyCheckInFee) ? parsedEarlyCheckInFee : 0;
   const parsedOtherSurcharges = Number(detail.otherSurcharges ?? 0);
   const otherSurcharges = flow === "check-out" && Number.isFinite(parsedOtherSurcharges) ? parsedOtherSurcharges : 0;
   const parsedEstimatedEarlyCheckInFee = Number(detail.estimatedEarlyCheckInFee ?? 0);
@@ -2017,32 +2017,26 @@ export default function CheckInOutWorkspace() {
             <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-700">{pendingDepartures}</span>
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
-          <div className="hidden items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-500 xl:flex">
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-emerald-500" />{localizedText("Đã thanh toán đủ", "Paid in full")}</span>
-            <span className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm bg-rose-500" />{localizedText("Chưa thanh toán đủ", "Payment incomplete")}</span>
-          </div>
-          <div className="relative">
-            <DatePickerPopover
-              value={selectedDate}
-              onChange={setSelectedDate}
-              placeholder={localizedText("Chọn ngày", "Select date")}
-              buttonClassName="flex h-10 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 pr-9 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
-            />
-          </div>
-        </div>
       </div>
       {activeFlow === "check-out" && <LateCheckoutPreview records={lateCheckoutRecords} isLoading={checkOutQuery.isLoading} isError={checkOutQuery.isError} onCheckout={handleLateCheckout} />}
       <div className="border-b border-slate-100 bg-slate-50/60 p-4">
-        <div className="relative">
-          <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("frontDesk.searchPlaceholder")}
-            className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-10 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative min-w-0 flex-1">
+            <Search size={16} className="absolute left-3 top-3 text-slate-400" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("frontDesk.searchPlaceholder")}
+              className="h-10 w-full rounded-lg border border-slate-200 bg-white pl-9 pr-10 text-sm outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+            />
+            <ClearSearchButton value={query} onClear={() => setQuery("")} label={localizedText("Xóa tìm kiếm", "Clear search")} />
+          </div>
+          <DatePickerPopover
+            value={selectedDate}
+            onChange={setSelectedDate}
+            placeholder={localizedText("Chọn ngày", "Select date")}
+            buttonClassName="flex h-10 shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 pr-9 text-sm font-medium text-slate-700 transition hover:border-blue-300 hover:text-blue-600"
           />
-          <ClearSearchButton value={query} onClear={() => setQuery("")} label={localizedText("Xóa tìm kiếm", "Clear search")} />
         </div>
       </div>
       <div className="divide-y divide-slate-100">

@@ -102,7 +102,6 @@
     "todayRevenue": "Doanh thu hôm nay",
     "roomOccupancy": "Công suất phòng",
     "currentGuests": "Khách đang lưu trú",
-    "arrivalsDepartures": "Đến & đi hôm nay",
     "todayCheckInOut": "Check-in / Check-out hôm nay",
     "upcomingCheckIns": "Khách sắp check-in",
     "upcomingCheckOuts": "Khách sắp check-out",
@@ -297,6 +296,17 @@
         "Đang chờ xác nhận",
         "Check-in hôm nay",
         "Doanh thu dự kiến"
+      ]
+    },
+    "bookingList": {
+      "eyebrow": "Vận hành lưu trú",
+      "title": "Danh sách booking",
+      "description": "Tra cứu và theo dõi toàn bộ đơn đặt phòng của chi nhánh.",
+      "stats": [
+        "Tổng booking",
+        "Chờ xác nhận",
+        "Đang lưu trú",
+        "Đã hoàn tất"
       ]
     },
     "customers": {
