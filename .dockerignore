@@ -23,9 +23,11 @@ coverage
 .eslintcache
 *.log
 *.lock
+!pnpm-lock.yaml
 *.tmp
 *.tmp.*
 log.txt
+.env.docker
 
 .DS_Store
 node_modules
@@ -35,7 +37,6 @@ data
 .env
 load-ids.txt
 
-server
 tmp
 types
 .git
