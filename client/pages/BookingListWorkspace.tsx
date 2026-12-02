@@ -1295,17 +1295,21 @@ export default function BookingListWorkspace() {
                             className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-blue-200 px-2 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
                           >
                             <Eye size={14} />
-                            Chi tiết
+                            {localizedText("Chi tiết", "Details")}
                           </button>
                           <button
                             type="button"
                             disabled={isCancelled || isCheckedOut}
-                            title={isCancelled ? "Booking đã hủy nên không thể chỉnh sửa" : isCheckedOut ? "Booking đã checkout hoàn tất nên không thể chỉnh sửa" : "Chỉnh sửa booking"}
+                            title={isCancelled
+                              ? localizedText("Booking đã hủy nên không thể chỉnh sửa", "Cancelled bookings cannot be edited")
+                              : isCheckedOut
+                              ? localizedText("Booking đã checkout hoàn tất nên không thể chỉnh sửa", "Checked-out bookings cannot be edited")
+                              : localizedText("Chỉnh sửa booking", "Edit booking")}
                             onClick={() => handleOpenEdit(booking)}
                             className={editActionButtonClassName}
                           >
                             <Pencil size={14} />
-                            Chỉnh sửa
+                            {localizedText("Chỉnh sửa", "Edit")}
                           </button>
                         </div>
                       </td>}
@@ -1808,7 +1812,7 @@ export default function BookingListWorkspace() {
                     }`}
                   >
                     {isCancelledBooking(selectedBooking) ? (
-                      "Đơn đặt phòng đã bị hủy"
+                      localizedText("Đơn đặt phòng đã bị hủy", "Booking has been cancelled")
                     ) : paymentBlocked ? (
                       (() => {
                         const finalAmount = selectedBookingTotal;
