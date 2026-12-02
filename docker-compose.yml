@@ -72,6 +72,8 @@ services:
       context: .
       args:
         VITE_API_URL: http://localhost:8081
+        VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-${CLOUD_NAME:-}}
+        VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET:-}
     restart: unless-stopped
     ports:
       - "8082:3000"
