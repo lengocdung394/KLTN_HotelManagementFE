@@ -192,7 +192,8 @@
     "imageAlt": "{{hotel}} - ảnh {{index}}",
     "imageCounter": "Ảnh {{current}} / {{total}}",
     "previousImage": "Ảnh trước",
-    "nextImage": "Ảnh tiếp theo"
+    "nextImage": "Ảnh tiếp theo",
+    "viewAll": "Xem tất cả {{count}} ảnh"
   },
   "customer": {
     "listTitle": "Danh sách khách hàng",

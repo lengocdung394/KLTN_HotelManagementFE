@@ -1,0 +1,98 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-hotelmanagement}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  hotel-be:
+    build:
+      context: ../HotelManagement_BE
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-hotelmanagement}
+      DB_USERNAME: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+      CLIENT_ID: ${CLIENT_ID:-}
+      CLIENT_ID_CHI: ${CLIENT_ID_CHI:-}
+      API_KEY: ${API_KEY:-}
+      CHECKSUM_KEY: ${CHECKSUM_KEY:-}
+      API_KEY_CHI: ${API_KEY_CHI:-}
+      CHECKSUM_KEY_CHI: ${CHECKSUM_KEY_CHI:-}
+      CLOUD_API_KEY: ${CLOUD_API_KEY:-}
+      CLOUD_API_SECRET: ${CLOUD_API_SECRET:-}
+      CLOUD_NAME: ${CLOUD_NAME:-}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.docker}
+      REFUND_ENCRYPTION_KEY: ${REFUND_ENCRYPTION_KEY:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      NAME_EMAIL: ${NAME_EMAIL:-}
+      BOOTSTRAP_SUPER_ADMIN_PASSWORD: ${BOOTSTRAP_SUPER_ADMIN_PASSWORD:?Set BOOTSTRAP_SUPER_ADMIN_PASSWORD in .env.docker}
+    ports:
+      - "8081:8081"
+      - "8085:8085"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  ai-service:
+    build:
+      context: ../SenViet_AI_Service
+    restart: unless-stopped
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: ${DB_NAME:-hotelmanagement}
+      DB_USER: ${DB_USERNAME:-postgres}
+      DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env.docker}
+      CHROMA_PERSIST_DIR: /app/chroma_data
+    ports:
+      - "8000:8000"
+    volumes:
+      - chroma_data:/app/chroma_data
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  staff-fe:
+    build:
+      context: .
+      args:
+        VITE_API_URL: http://localhost:8081
+        VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-${CLOUD_NAME:-}}
+        VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET:-}
+    restart: unless-stopped
+    ports:
+      - "8082:3000"
+    depends_on:
+      - hotel-be
+
+  customer-fe:
+    build:
+      context: ../SenViet_Customer_FE
+      args:
+        VITE_API_URL: http://localhost:8081
+        VITE_SOCKET_URL: http://localhost:8085
+    restart: unless-stopped
+    ports:
+      - "8080:3000"
+    depends_on:
+      - hotel-be
+      - ai-service
+
+volumes:
+  postgres_data:
+  chroma_data:

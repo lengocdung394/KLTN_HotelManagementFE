@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ChevronDown,
   Check,
@@ -259,6 +260,7 @@ const downloadPermissionCatalogTemplate = () => {
 };
 
 export default function SuperAdminRolePermissionsPanel({ view }: Props) {
+  useTranslation();
   const dispatch = useAppDispatch();
   const {
     data: roles = [],
@@ -770,7 +772,10 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
     try {
       const parsed = await parseSuperAdminRolePermissionsFile(file, roles);
       await importRolePermissionsRequest(parsed.rolePermissions).unwrap();
-      setImportMessage(`Đã nạp ${parsed.importedRowCount} dòng phân quyền từ ${file.name}.`);
+      setImportMessage(localizedText(
+        `Đã nạp ${parsed.importedRowCount} dòng phân quyền từ ${file.name}.`,
+        `Imported ${parsed.importedRowCount} permission assignments from ${file.name}.`,
+      ));
     } catch (error) {
       setImportError(getErrorMessage(error, localizedText("Không thể đọc file hoặc nạp quyền. Vui lòng thử lại.", "Could not read the file or load the permissions. Please try again.")));
     } finally {
@@ -900,6 +905,14 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
       ),
     }))
     .filter((group) => group.permissions.length > 0);
+  const localizedPermissionHeaders = [
+    localizedText("Vai trò", "Role"),
+    localizedText("Mã quyền", "Permission code"),
+    localizedText("Tên quyền", "Permission name"),
+    localizedText("Mô tả quyền", "Permission description"),
+    localizedText("Danh mục", "Category"),
+    localizedText("Cấp quyền (Có/Không)", "Grant (Yes/No)"),
+  ];
 
   return (
     <section className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -2139,15 +2152,17 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
           <section className="mb-5 rounded-xl border border-slate-200 p-4 sm:p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h3 className="font-bold text-slate-900">Gán quyền theo danh mục</h3>
+                <h3 className="font-bold text-slate-900">{localizedText("Gán quyền theo danh mục", "Assign permissions by category")}</h3>
                 <p className="mt-1 text-sm leading-5 text-slate-500">
-                  Chọn vai trò và danh mục quyền, sau đó gán hoặc gỡ quyền trực tiếp. Mỗi quyền thuộc một danh mục;
-                  bộ lọc danh mục giúp lọc danh sách quyền.
+                  {localizedText(
+                    "Chọn vai trò và danh mục quyền, sau đó gán hoặc gỡ quyền trực tiếp. Mỗi quyền thuộc một danh mục; bộ lọc danh mục giúp lọc danh sách quyền.",
+                    "Select a role and permission category, then grant or remove permissions. Each permission belongs to a category; use the category filter to narrow the list.",
+                  )}
                 </p>
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-                  {permissions.length} quyền trong danh mục
+                  {permissions.length} {localizedText("quyền trong danh mục", "permissions in catalog")}
                 </span>
               </div>
             </div>
@@ -2168,7 +2183,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                 </select>
               </label>
               <div className="block text-sm font-semibold text-slate-700">
-                <span>Danh mục quyền</span>
+                <span>{localizedText("Danh mục quyền", "Permission category")}</span>
                 <Popover
                   open={isAssignmentCategoryOpen}
                   onOpenChange={(open) => {
@@ -2181,12 +2196,14 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                       type="button"
                       role="combobox"
                       aria-expanded={isAssignmentCategoryOpen}
-                      aria-label="Chọn hoặc tìm danh mục quyền"
+                      aria-label={localizedText("Chọn hoặc tìm danh mục quyền", "Select or search permission categories")}
                       disabled={assignmentCategories.length === 0}
                       className="mt-1.5 flex h-10 w-full items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-3 text-left text-sm font-normal outline-none hover:border-blue-300 focus:border-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       <span className="truncate">
-                        {assignmentCategory === "all" ? "Tất cả danh mục quyền" : assignmentCategory}
+                        {assignmentCategory === "all"
+                          ? localizedText("Tất cả danh mục quyền", "All permission categories")
+                          : translateDisplayText(assignmentCategory)}
                       </span>
                       <ChevronsUpDown size={16} className="shrink-0 text-slate-400" />
                     </button>
@@ -2196,13 +2213,13 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                       <CommandInput
                         value={assignmentCategorySearch}
                         onValueChange={setAssignmentCategorySearch}
-                        placeholder="Tìm danh mục quyền..."
-                        aria-label="Tìm danh mục quyền"
+                        placeholder={localizedText("Tìm danh mục quyền...", "Search permission categories...")}
+                        aria-label={localizedText("Tìm danh mục quyền", "Search permission categories")}
                       />
                       <CommandList>
-                        <CommandEmpty>Không tìm thấy danh mục.</CommandEmpty>
+                        <CommandEmpty>{localizedText("Không tìm thấy danh mục.", "No categories found.")}</CommandEmpty>
                         <CommandItem
-                          value="Tất cả danh mục quyền"
+                          value={localizedText("Tất cả danh mục quyền", "All permission categories")}
                           onSelect={() => {
                             setAssignmentCategory("all");
                             setIsAssignmentCategoryOpen(false);
@@ -2212,12 +2229,12 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                             size={16}
                             className={`mr-2 ${assignmentCategory === "all" ? "opacity-100" : "opacity-0"}`}
                           />
-                          Tất cả danh mục quyền
+                          {localizedText("Tất cả danh mục quyền", "All permission categories")}
                         </CommandItem>
                         {assignmentCategories.map((category) => (
                           <CommandItem
                             key={category}
-                            value={category}
+                            value={`${category} ${translateDisplayText(category)}`}
                             onSelect={() => {
                               setAssignmentCategory(category);
                               setIsAssignmentCategoryOpen(false);
@@ -2244,14 +2261,14 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
               </p>
             )}
             {isRolePermissionsLoading || isPermissionCatalogLoading ? (
-              <p className="mt-5 text-sm text-slate-500">Đang tải quyền...</p>
+              <p className="mt-5 text-sm text-slate-500">{localizedText("Đang tải quyền...", "Loading permissions...")}</p>
             ) : isRolePermissionsError || isPermissionCatalogError ? (
               <p role="alert" className="mt-5 text-sm text-rose-600">
-                Không tải được danh sách quyền. Hãy tải lại dữ liệu trước khi gán quyền.
+                {localizedText("Không tải được danh sách quyền. Hãy tải lại dữ liệu trước khi gán quyền.", "Could not load permissions. Reload the data before assigning permissions.")}
               </p>
             ) : permissions.length === 0 ? (
               <p className="mt-5 rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
-                Chưa có permission trong danh mục. Hãy tạo quyền hoặc nhập từ Excel ở bước Danh mục quyền.
+                {localizedText("Chưa có quyền trong danh mục. Hãy tạo quyền hoặc nhập từ Excel ở bước Danh mục quyền.", "There are no permissions in the catalog. Create permissions or import them from Excel in the Permission Catalog step.")}
               </p>
             ) : (
               <div className="mt-4 overflow-x-auto rounded-lg border border-slate-200">
@@ -2346,11 +2363,13 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
             <div className="rounded-xl border border-slate-200 p-4">
               <div className="flex items-center gap-2">
                 <FileSpreadsheet size={18} className="text-emerald-700" />
-                <h3 className="font-bold text-slate-900">Nhập quyền từ Excel</h3>
+                <h3 className="font-bold text-slate-900">{localizedText("Nhập quyền từ Excel", "Import permissions from Excel")}</h3>
               </div>
               <p className="mt-2 text-sm leading-6 text-slate-600">
-                Tạo vai trò trước rồi tải file mẫu. Danh sách vai trò được đưa vào sheet riêng và cột Role
-                có danh sách thả xuống; bạn tự nhập mã, tên, mô tả và danh mục quyền.
+                {localizedText(
+                  "Tạo vai trò trước rồi tải file mẫu. Danh sách vai trò được đưa vào sheet riêng và cột Role có danh sách thả xuống; bạn tự nhập mã, tên, mô tả và danh mục quyền.",
+                  "Create roles first, then download the template. Roles are listed on a separate sheet, and the Role column has a dropdown; enter the permission code, name, description, and category.",
+                )}
               </p>
               <button
                 type="button"
@@ -2359,10 +2378,10 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                 className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
               >
                 <FileSpreadsheet size={16} />
-                Tải file Excel mẫu
+                {localizedText("Tải file Excel mẫu", "Download Excel template")}
               </button>
               <label className="mt-4 block text-sm font-semibold text-slate-700">
-                Chọn file phân quyền (.xlsx)
+                {localizedText("Chọn file phân quyền (.xlsx)", "Choose permissions file (.xlsx)")}
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -2373,9 +2392,9 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                 />
               </label>
               {roles.length === 0 && (
-                <p className="mt-3 text-sm text-amber-700">Hãy tạo role trước để nhập phân quyền.</p>
+                <p className="mt-3 text-sm text-amber-700">{localizedText("Hãy tạo role trước để nhập phân quyền.", "Create a role before importing permissions.")}</p>
               )}
-              {isImporting && <p role="status" className="mt-3 text-sm text-blue-700">Đang đọc file phân quyền...</p>}
+              {isImporting && <p role="status" className="mt-3 text-sm text-blue-700">{localizedText("Đang đọc file phân quyền...", "Reading permissions file...")}</p>}
               {importError && <p role="alert" className="mt-3 text-sm text-rose-600">{importError}</p>}
               {importMessage && <p role="status" className="mt-3 text-sm text-emerald-700">{importMessage}</p>}
               {view === "permissions" && (
@@ -2386,38 +2405,40 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                   className="mt-4 flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
                 >
                   <Upload size={16} />
-                  Xem bản tổng quan
+                  {localizedText("Xem bản tổng quan", "View overview")}
                 </button>
               )}
             </div>
 
             <div className="rounded-xl border border-slate-200 p-4">
-              <h3 className="font-bold text-slate-900">Định dạng file Excel</h3>
+              <h3 className="font-bold text-slate-900">{localizedText("Định dạng file Excel", "Excel file format")}</h3>
               <div className="mt-3 overflow-x-auto">
                 <table className="w-full min-w-[680px] text-left text-xs">
                   <thead className="bg-slate-50 font-bold text-slate-600">
-                    <tr>{PERMISSION_HEADERS.map((header) => <th key={header} className="px-2 py-2">{header}</th>)}</tr>
+                    <tr>{localizedPermissionHeaders.map((header) => <th key={header} className="px-2 py-2">{header}</th>)}</tr>
                   </thead>
                   <tbody>
                     <tr className="border-t border-slate-100 text-slate-600">
-                      <td className="px-2 py-2">Chọn từ danh sách</td>
+                      <td className="px-2 py-2">{localizedText("Chọn từ danh sách", "Select from list")}</td>
                       <td className="px-2 py-2">BOOKING_VIEW</td>
-                      <td className="px-2 py-2">Xem đặt phòng</td>
-                      <td className="px-2 py-2">Xem danh sách đặt phòng</td>
-                      <td className="px-2 py-2">Đặt phòng</td>
+                      <td className="px-2 py-2">{localizedText("Xem đặt phòng", "View bookings")}</td>
+                      <td className="px-2 py-2">{localizedText("Xem danh sách đặt phòng", "View the booking list")}</td>
+                      <td className="px-2 py-2">{localizedText("Đặt phòng", "Bookings")}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <p className="mt-3 text-xs leading-5 text-slate-500">
-                Chọn vai trò bằng danh sách thả xuống. Mã, tên, mô tả và danh mục quyền được nhập thủ công.
-                Mỗi dòng hợp lệ sẽ thêm quyền đó cho vai trò đã chọn.
+                {localizedText(
+                  "Chọn vai trò bằng danh sách thả xuống. Mã, tên, mô tả và danh mục quyền được nhập thủ công. Mỗi dòng hợp lệ sẽ thêm quyền đó cho vai trò đã chọn.",
+                  "Select a role from the dropdown. Enter the permission code, name, description, and category manually. Each valid row adds that permission to the selected role.",
+                )}
               </p>
             </div>
           </div>
 
           <div className="mt-5 rounded-xl border border-slate-200 p-4">
-            <h3 className="font-bold text-slate-900">Role có thể gán trong file</h3>
+            <h3 className="font-bold text-slate-900">{localizedText("Role có thể gán trong file", "Roles available for assignment in the file")}</h3>
             <div className="mt-3 flex flex-wrap gap-2">
               {roles.map((role) => (
                 <span key={role.code} className="rounded-full bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-700">

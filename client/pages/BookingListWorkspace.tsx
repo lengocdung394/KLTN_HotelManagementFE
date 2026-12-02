@@ -172,6 +172,16 @@ const formatDate = (value: unknown) => {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(i18n.language.startsWith("en") ? "en-US" : "vi-VN");
 };
 
+const formatServerTimestamp = (value: unknown) => {
+  if (!value) return "-";
+  const timestamp = String(value);
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+  const date = new Date(hasTimezone ? timestamp : `${timestamp}Z`);
+  return Number.isNaN(date.getTime())
+    ? timestamp
+    : date.toLocaleString(i18n.language.startsWith("en") ? "en-US" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+};
+
 const isCancelledService = (service: Record<string, unknown>) => {
   const status = String(
     service.status
@@ -1250,7 +1260,7 @@ export default function BookingListWorkspace() {
                     <tr key={`${bookingId(booking)}-${index}`} className="hover:bg-slate-50/80 transition-colors">
                     <td className="whitespace-nowrap px-3 py-4 tabular-nums text-slate-500">{(safePage - 1) * pageSize + index + 1}</td>
                     {visibleColumns.booking && <td className="whitespace-nowrap px-3 py-4 font-semibold text-blue-700">{bookingId(booking)}</td>}
-                    {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-slate-600">{formatDate(booking.createdAt)}</td>}
+                    {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-slate-600">{formatServerTimestamp(booking.createdAt)}</td>}
                     {visibleColumns.customer && <td className="max-w-40 truncate px-3 py-4 font-medium text-slate-800">{textOf(booking, ["customerName"])}</td>}
                     {visibleColumns.room && <td className="whitespace-nowrap px-3 py-4 text-right text-slate-700">{money(booking.roomTotal)}</td>}
                     {visibleColumns.services && <td className="whitespace-nowrap px-3 py-4 text-right text-slate-700">{money(booking.serviceTotal)}</td>}
@@ -1285,17 +1295,21 @@ export default function BookingListWorkspace() {
                             className="flex items-center gap-1 whitespace-nowrap rounded-lg border border-blue-200 px-2 py-1.5 text-xs font-semibold text-blue-700 hover:bg-blue-50 transition-colors"
                           >
                             <Eye size={14} />
-                            Chi tiết
+                            {localizedText("Chi tiết", "Details")}
                           </button>
                           <button
                             type="button"
                             disabled={isCancelled || isCheckedOut}
-                            title={isCancelled ? "Booking đã hủy nên không thể chỉnh sửa" : isCheckedOut ? "Booking đã checkout hoàn tất nên không thể chỉnh sửa" : "Chỉnh sửa booking"}
+                            title={isCancelled
+                              ? localizedText("Booking đã hủy nên không thể chỉnh sửa", "Cancelled bookings cannot be edited")
+                              : isCheckedOut
+                              ? localizedText("Booking đã checkout hoàn tất nên không thể chỉnh sửa", "Checked-out bookings cannot be edited")
+                              : localizedText("Chỉnh sửa booking", "Edit booking")}
                             onClick={() => handleOpenEdit(booking)}
                             className={editActionButtonClassName}
                           >
                             <Pencil size={14} />
-                            Chỉnh sửa
+                            {localizedText("Chỉnh sửa", "Edit")}
                           </button>
                         </div>
                       </td>}
@@ -1353,7 +1367,7 @@ export default function BookingListWorkspace() {
                   )}
                   {selectedBooking.cancelledAt && (
                     <p className="mt-1 text-xs text-rose-700">
-                      {localizedText("Thời điểm:", "Cancelled at:")} {formatDate(selectedBooking.cancelledAt)}
+                      {localizedText("Thời điểm:", "Cancelled at:")} {formatServerTimestamp(selectedBooking.cancelledAt)}
                     </p>
                   )}
                   <p className="text-xs text-rose-600 mt-1">{localizedText("Không thể tạo mã thanh toán QR hoặc thu tiền cho đơn phòng đã bị hủy.", "QR payment or collection is unavailable for a cancelled booking.")}</p>
@@ -1374,7 +1388,7 @@ export default function BookingListWorkspace() {
                     </div>
                     <div>
                       <p className="text-xs text-slate-500">{localizedText("Ngày đặt phòng", "Booking date")}</p>
-                      <p className="font-semibold text-slate-900">{formatDate(selectedBooking.createdAt)}</p>
+                      <p className="font-semibold text-slate-900">{formatServerTimestamp(selectedBooking.createdAt)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-slate-500">{localizedText("Kênh đặt phòng", "Booking channel")}</p>
@@ -1579,7 +1593,7 @@ export default function BookingListWorkspace() {
                           {isRoomCancelled && (
                             <div className="mt-1 grid gap-1 text-rose-700">
                               {cancelledAt && (
-                                <p>{localizedText("Thời gian hủy", "Cancelled at")}: {formatDate(cancelledAt)}</p>
+                                <p>{localizedText("Thời gian hủy", "Cancelled at")}: {formatServerTimestamp(cancelledAt)}</p>
                               )}
                               {cancelledBy && (
                                 <p>{localizedText("Người hủy", "Cancelled by")}: {String(cancelledBy)}</p>
@@ -1617,7 +1631,7 @@ export default function BookingListWorkspace() {
                                   const subTotal = Number(serviceRequest.subTotal ?? Number(price ?? 0) * quantity);
                                   const usedAt = serviceRequest.used === true ? serviceRequest.usedAt : null;
                                   return <div key={`${serviceId}-${serviceIndex}`} className="grid grid-cols-[minmax(0,1fr)_3rem_5rem_6rem] items-center gap-3 border-b border-slate-50 py-1 last:border-0 text-slate-500">
-                                    <span className="min-w-0 truncate" title={usedAt ? `${localizedText("Dùng", "Used")}: ${formatDate(usedAt)}` : undefined}>{serviceName}</span>
+                                    <span className="min-w-0 truncate" title={usedAt ? `${localizedText("Dùng", "Used")}: ${formatServerTimestamp(usedAt)}` : undefined}>{serviceName}</span>
                                     <span className="whitespace-nowrap text-right tabular-nums">{quantity}</span>
                                     <strong className="whitespace-nowrap text-right tabular-nums text-blue-700">{price !== undefined ? money(Number(price)) : "-"}</strong>
                                     <strong className="whitespace-nowrap text-right tabular-nums text-slate-700">{Number.isFinite(subTotal) ? money(subTotal) : "-"}</strong>
@@ -1711,7 +1725,7 @@ export default function BookingListWorkspace() {
                               setCashAmountPaid(event.target.value);
                               setCashAmountTouched(true);
                             }} placeholder={localizedText("Nhập số tiền khách đưa", "Enter the amount received")} className="h-10 w-full rounded-lg border border-emerald-200 bg-white px-3 pr-10 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
-                            <span className="pointer-events-none absolute right-3 top-2.5 text-sm text-slate-400">{i18n.language.startsWith("en") ? "VND" : "đ"}</span>
+                            <span className="pointer-events-none absolute right-3 top-2.5 text-sm text-slate-400">{i18n.language.startsWith("en") ? "VND" : "VNĐ"}</span>
                           </div>
                           <span className="mt-1 block text-xs font-normal text-slate-500">
                             {(() => {
@@ -1798,7 +1812,7 @@ export default function BookingListWorkspace() {
                     }`}
                   >
                     {isCancelledBooking(selectedBooking) ? (
-                      "Đơn đặt phòng đã bị hủy"
+                      localizedText("Đơn đặt phòng đã bị hủy", "Booking has been cancelled")
                     ) : paymentBlocked ? (
                       (() => {
                         const finalAmount = selectedBookingTotal;

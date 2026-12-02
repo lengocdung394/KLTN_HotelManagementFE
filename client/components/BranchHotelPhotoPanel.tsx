@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { Images } from "lucide-react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Images, Maximize2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { useGetPublicBranchImagesQuery } from "../services/branchHotelApi";
 import { optimizeCloudinaryImage } from "../lib/cloudinaryImage";
+import { Dialog, DialogContent, DialogTitle } from "./ui/dialog";
 
 export default function BranchHotelPhotoPanel({
   hotelId,
@@ -19,19 +19,11 @@ export default function BranchHotelPhotoPanel({
     isError,
   } = useGetPublicBranchImagesQuery(hotelId ?? "", { skip: !hotelId });
   const photos = images;
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    setActiveIndex(0);
+    setActiveIndex(null);
   }, [hotelId]);
-
-  useEffect(() => {
-    if (photos.length < 2) return;
-    const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % photos.length);
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, [photos.length, hotelId]);
 
   const showPhoto = (index: number) => {
     setActiveIndex((index + photos.length) % photos.length);
@@ -55,47 +47,105 @@ export default function BranchHotelPhotoPanel({
       ) : photos.length === 0 ? (
         <p className="px-5 py-7 text-sm text-slate-500">{t("branchPhotos.empty")}</p>
       ) : (
-        <div className="p-4">
-          <div className="group relative h-56 overflow-hidden rounded-xl bg-slate-100 sm:h-72">
-            {photos.map((image, index) => (
-              <img
-                key={`${image}-${index}`}
-                src={optimizeCloudinaryImage(image, 1920)}
-                alt={t("branchPhotos.imageAlt", { hotel: hotelName || t("branchPhotos.hotelFallback"), index: index + 1 })}
-                loading={index === activeIndex ? "eager" : "lazy"}
-                className={`absolute inset-0 h-full w-full bg-slate-100 object-contain transition-opacity duration-700 ${
-                  index === activeIndex ? "opacity-100" : "opacity-0"
-                }`}
-                aria-hidden={index !== activeIndex}
-              />
-            ))}
-            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
-            <div className="absolute inset-x-4 bottom-4 flex items-end justify-between text-white sm:inset-x-6 sm:bottom-5">
-              <div>
-                <p className="text-lg font-semibold">{hotelName || t("branchPhotos.hotelFallback")}</p>
-                <p className="mt-1 text-xs text-white/80">{t("branchPhotos.imageCounter", { current: activeIndex + 1, total: photos.length })}</p>
-              </div>
-              <div className="flex items-center gap-2">
+            <div className="relative p-4">
+              <div className="grid h-64 grid-cols-4 grid-rows-2 gap-2 overflow-hidden rounded-xl sm:h-80 lg:h-[420px]">
                 <button
                   type="button"
-                  onClick={() => showPhoto(activeIndex - 1)}
-                  aria-label={t("branchPhotos.previousImage")}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white/20 backdrop-blur transition hover:bg-white/35"
+                  onClick={() => setActiveIndex(0)}
+                  className={`group relative col-span-2 row-span-2 overflow-hidden bg-slate-100 text-left ${photos.length === 1 ? "col-span-4" : ""}`}
                 >
-                  <ChevronLeft size={20} />
+                  <img
+                    src={optimizeCloudinaryImage(photos[0], 1920)}
+                    alt={t("branchPhotos.imageAlt", { hotel: hotelName || t("branchPhotos.hotelFallback"), index: 1 })}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent" />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-amber-400 px-3 py-1 text-xs font-bold text-slate-950 shadow">
+                    {t("branchPhotos.imageCounter", { current: 1, total: photos.length })}
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => showPhoto(activeIndex + 1)}
-                  aria-label={t("branchPhotos.nextImage")}
-                  className="grid h-9 w-9 place-items-center rounded-full bg-white/20 backdrop-blur transition hover:bg-white/35"
-                >
-                  <ChevronRight size={20} />
-                </button>
+                {photos.slice(1, 5).map((image, index) => {
+                  const photoIndex = index + 1;
+                  const layout = photos.length === 2
+                    ? "col-span-2 row-span-2"
+                    : photos.length === 3
+                      ? "col-span-2 row-span-1"
+                      : photos.length === 4 && index === 0
+                        ? "col-span-2 row-span-1"
+                        : "col-span-1 row-span-1";
+                  const hasMorePhotos = index === 3 && photos.length > 5;
+
+                  return (
+                    <button
+                      key={`${image}-${photoIndex}`}
+                      type="button"
+                      onClick={() => setActiveIndex(photoIndex)}
+                      aria-label={t("branchPhotos.imageAlt", { hotel: hotelName || t("branchPhotos.hotelFallback"), index: photoIndex + 1 })}
+                      className={`group relative overflow-hidden bg-slate-100 ${layout}`}
+                    >
+                      <img
+                        src={optimizeCloudinaryImage(image, 960)}
+                        alt=""
+                        loading="lazy"
+                        className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                      {hasMorePhotos && (
+                        <span className="absolute inset-0 flex items-center justify-center bg-slate-950/60 text-lg font-bold text-white">
+                          +{photos.length - 5}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
               </div>
+              <button
+                type="button"
+                onClick={() => setActiveIndex(0)}
+                className="absolute bottom-7 right-7 inline-flex items-center gap-2 rounded-xl bg-white/95 px-4 py-2.5 text-xs font-bold text-slate-800 shadow-lg backdrop-blur transition hover:bg-amber-400"
+              >
+                <Maximize2 size={15} />
+                {t("branchPhotos.viewAll", { count: photos.length })}
+              </button>
+              <Dialog open={activeIndex !== null} onOpenChange={(open) => !open && setActiveIndex(null)}>
+                <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-5xl border-0 bg-slate-950 p-3 text-white sm:p-5">
+                  <DialogTitle className="sr-only">
+                    {t("branchPhotos.titleSuffix")} · {hotelName || t("branchPhotos.hotelFallback")}
+                  </DialogTitle>
+                  {activeIndex !== null && (
+                    <div className="relative flex min-h-0 flex-col items-center justify-center">
+                      <img
+                        src={optimizeCloudinaryImage(photos[activeIndex], 1920)}
+                        alt={t("branchPhotos.imageAlt", { hotel: hotelName || t("branchPhotos.hotelFallback"), index: activeIndex + 1 })}
+                        className="max-h-[75vh] w-full rounded-lg object-contain"
+                      />
+                      {photos.length > 1 && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => showPhoto(activeIndex - 1)}
+                            aria-label={t("branchPhotos.previousImage")}
+                            className="absolute left-2 grid h-10 w-10 place-items-center rounded-full bg-white/20 backdrop-blur hover:bg-white/35 sm:left-4"
+                          >
+                            <ChevronLeft size={22} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => showPhoto(activeIndex + 1)}
+                            aria-label={t("branchPhotos.nextImage")}
+                            className="absolute right-2 grid h-10 w-10 place-items-center rounded-full bg-white/20 backdrop-blur hover:bg-white/35 sm:right-4"
+                          >
+                            <ChevronRight size={22} />
+                          </button>
+                        </>
+                      )}
+                      <p className="pt-3 text-sm text-white/80">
+                        {t("branchPhotos.imageCounter", { current: activeIndex + 1, total: photos.length })}
+                      </p>
+                    </div>
+                  )}
+                </DialogContent>
+              </Dialog>
             </div>
-          </div>
-        </div>
       )}
     </section>
   );

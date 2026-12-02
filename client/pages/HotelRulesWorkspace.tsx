@@ -1,5 +1,6 @@
 import {
   AlarmClock,
+  Award,
   Banknote,
   Ban,
   CalendarCheck,
@@ -29,6 +30,21 @@ const getRuleSections = () => [
     points: [
       localizedText("Giá và tình trạng phòng được áp dụng theo booking đã xác nhận.", "The confirmed booking determines the applicable room rate and availability."),
       localizedText("Các dịch vụ đặt kèm được tính theo số lượng và đơn giá ghi trên booking.", "Booked add-on services are charged according to the quantity and unit price on the booking."),
+    ],
+  },
+  {
+    title: localizedText("Hạng khách hàng thân thiết", "Customer loyalty tiers"),
+    description: localizedText(
+      "Hạng được xét theo tổng chi tiêu tích lũy từ các booking đã hoàn tất; booking đang chờ, chưa hoàn tất hoặc đã hủy không được tính.",
+      "Tier is based on cumulative spending from completed bookings; pending, incomplete, and canceled bookings do not count.",
+    ),
+    icon: Award,
+    tone: "amber",
+    points: [
+      localizedText("Hạng Đồng: tổng chi tiêu dưới 5.000.000 VNĐ.", "Bronze: cumulative spend below VND 5,000,000."),
+      localizedText("Hạng Bạc: từ 5.000.000 VNĐ đến dưới 15.000.000 VNĐ.", "Silver: from VND 5,000,000 to under VND 15,000,000."),
+      localizedText("Hạng Vàng: từ 15.000.000 VNĐ đến dưới 40.000.000 VNĐ.", "Gold: from VND 15,000,000 to under VND 40,000,000."),
+      localizedText("Hạng Bạch Kim: từ 40.000.000 VNĐ trở lên.", "Platinum: VND 40,000,000 or more."),
     ],
   },
   {
