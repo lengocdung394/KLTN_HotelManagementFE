@@ -10,6 +10,7 @@ export type ShiftAssignment = {
   shiftTime: string;
   role: string;
   task: string;
+  status?: string;
 };
 
 export type DailyShiftSummary = {
