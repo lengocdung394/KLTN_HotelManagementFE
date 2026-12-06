@@ -543,7 +543,7 @@ export default function EmployeeDirectory() {
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-600">{localizedText("Nhân viên", "Employee")}</p>
-            <h3 className="mt-1 font-serif text-lg font-bold text-slate-900">{localizedText("Thêm nhân viên", "Add employee")}</h3>
+            <h3 className="mt-1 text-lg font-bold text-slate-900">{localizedText("Thêm nhân viên", "Add employee")}</h3>
             <p className="mt-1 text-sm leading-5 text-slate-500">{localizedText("Ảnh được tải trực tiếp từ trình duyệt lên Cloudinary theo thư mục chi nhánh.", "Photos are uploaded directly from the browser to the branch folder in Cloudinary.")}</p>
           </div>
           <button type="button" onClick={closeForm} disabled={isAddingEmployee || isSaving} className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50" aria-label={localizedText("Đóng", "Close")}><X size={18} /></button>

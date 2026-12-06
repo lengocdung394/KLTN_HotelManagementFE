@@ -147,11 +147,11 @@ export default function BatchStayCard({ mode, title, description, bookingCode, i
               </span>
               <span className="ml-auto flex shrink-0 items-center gap-2">
                 {alreadyConfirmed ? (
-                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-semibold text-emerald-700">{localizedText("Đã xác nhận", "Confirmed")}</span>
+                  <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-semibold text-emerald-700">{localizedText("Đã xác nhận", "Confirmed")}</span>
                 ) : isCheckIn ? (
-                  <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${selected ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{selected ? localizedText("Đã chọn", "Selected") : localizedText("Chờ check-in", "Awaiting check-in")}</span>
+                  <span className={`rounded-full px-2 py-1 text-xs font-semibold ${selected ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}>{selected ? localizedText("Đã chọn", "Selected") : localizedText("Chờ check-in", "Awaiting check-in")}</span>
                 ) : (
-                  <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${selected ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500"}`}>{selected ? localizedText("Đã chọn", "Selected") : localizedText("Chờ check-out", "Awaiting check-out")}</span>
+                  <span className={`rounded-full px-2 py-1 text-xs font-semibold ${selected ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-500"}`}>{selected ? localizedText("Đã chọn", "Selected") : localizedText("Chờ check-out", "Awaiting check-out")}</span>
                 )}
               </span>
             </button>;
@@ -171,7 +171,7 @@ export default function BatchStayCard({ mode, title, description, bookingCode, i
             type="button"
             disabled={!hasDraftSelection}
             onClick={handleClearDraft}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {localizedText("Bỏ chọn", "Clear selection")}
           </button>

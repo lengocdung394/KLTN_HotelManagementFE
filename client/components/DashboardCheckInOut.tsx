@@ -96,7 +96,7 @@ function ScheduleList({
               <span className="truncate">{record.nameCustomer ?? t("dashboard.guestFallback")}</span>
               {record.phone && <span className="shrink-0 text-slate-400">· {record.phone}</span>}
             </span>
-            <span className="mt-1 block truncate text-[11px] text-slate-400">
+            <span className="mt-1 block truncate text-xs text-slate-400">
               {t("dashboard.bookingLabel")} {record.bookingId ?? "—"} · {formatDetailStatus(record.bookingDetailStatus, flow, t)}
             </span>
           </span>
@@ -270,11 +270,11 @@ function EarlyCheckInList({
               <span className="truncate text-xs text-slate-500">{record.roomName ?? record.roomTypeName ?? t("dashboard.roomFallback")}</span>
             </span>
             <span className="mt-1 block truncate text-xs text-slate-600">{record.nameCustomer ?? t("dashboard.guestFallback")} · {t("dashboard.bookingLabel")} {record.bookingId ?? "—"}</span>
-            <span className="mt-1 block text-[11px] text-slate-400">{t("dashboard.expectedTime")}: {formatTime(record.checkInTime, i18n.language)}</span>
+            <span className="mt-1 block text-xs text-slate-400">{t("dashboard.expectedTime")}: {formatTime(record.checkInTime, i18n.language)}</span>
           </span>
           <span className="shrink-0 text-right">
             <span className="block text-xs font-bold text-emerald-700">{t("dashboard.checkedInAt")} {formatTime(record.actualCheckInTime, i18n.language)}</span>
-            <span className="mt-1 block text-[11px] text-slate-500">
+            <span className="mt-1 block text-xs text-slate-500">
               {t("dashboard.surcharge")} {formatVnd(Number(record.earlyCheckInFee ?? 0), i18n.language)}
             </span>
           </span>

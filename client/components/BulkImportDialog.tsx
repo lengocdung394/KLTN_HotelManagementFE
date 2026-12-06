@@ -101,7 +101,7 @@ export default function BulkImportDialog({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{eyebrow}</p>
-            <h4 id={titleId} className="mt-1 font-serif text-lg font-bold text-slate-900">{title}</h4>
+            <h4 id={titleId} className="mt-1 text-lg font-bold text-slate-900">{title}</h4>
             <p className="mt-1 text-sm leading-5 text-slate-500">{description}</p>
           </div>
           <button

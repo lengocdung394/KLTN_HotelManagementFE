@@ -66,11 +66,11 @@ const sidebarOrder: Record<string, string> = {
   "/rooms": "order-4",
   "/services": "order-5",
   "/promotions": "order-6",
-  "/customers": "order-7",
-  "/invoices": "order-8",
-  "/refund-approvals": "order-9",
-  "/reports": "order-10",
-  "/hotel-rules": "order-11",
+  "/hotel-rules": "order-7",
+  "/customers": "order-8",
+  "/invoices": "order-9",
+  "/refund-approvals": "order-10",
+  "/reports": "order-11",
 };
 
 export default function AppSidebar({
@@ -182,7 +182,7 @@ export default function AppSidebar({
       <div className="mt-2 min-w-0 px-3">
         <div className="flex h-11 min-h-11 w-full min-w-0 items-center justify-between overflow-hidden rounded-xl border border-blue-300/20 bg-blue-900/70 px-3 text-left text-sm font-semibold text-white shadow-sm shadow-blue-950/20">
           <span className="flex w-0 min-w-0 flex-1 items-center gap-2.5">
-            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber-300 text-[11px] font-bold text-amber-950">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-amber-300 text-xs font-bold text-amber-950">
               M
             </span>
             <span className="truncate" title={branchLabel}>
@@ -210,7 +210,7 @@ export default function AppSidebar({
                 {t(`navigation.${label}`)}
               </span>
               {href === "/check-in-out" && pendingCheckInOutCount > 0 && (
-                <span className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold leading-4 text-white" aria-label={`${pendingCheckInOutCount} ${t("navigation.checkInOut")}`}>
+                <span className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold leading-4 text-white" aria-label={`${pendingCheckInOutCount} ${t("navigation.checkInOut")}`}>
                   {pendingCheckInOutCount}
                 </span>
               )}
@@ -269,14 +269,14 @@ export default function AppSidebar({
           {canAccess("refundApprovals") && <Link
             to="/refund-approvals"
             onClick={onCloseMobile}
-            className={`order-8 flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${location.pathname === "/refund-approvals" ? "bg-blue-600 text-white shadow-lg shadow-violet-950/30" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
+            className={`${sidebarOrder["/refund-approvals"]} flex items-center justify-between gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${location.pathname === "/refund-approvals" ? "bg-blue-600 text-white shadow-lg shadow-violet-950/30" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
           >
             <span className="flex items-center gap-3">
               <ClipboardCheck size={17} />
               {t("navigation.refundApprovals", "Phê duyệt hoàn tiền")}
             </span>
             {pendingRefundApprovalCount > 0 && (
-              <span className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold leading-4 text-white" aria-label={`${pendingRefundApprovalCount} ${t("navigation.refundApprovals", "Phê duyệt hoàn tiền")}`}>
+              <span className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold leading-4 text-white" aria-label={`${pendingRefundApprovalCount} ${t("navigation.refundApprovals", "Phê duyệt hoàn tiền")}`}>
                 {pendingRefundApprovalCount}
               </span>
             )}
@@ -284,7 +284,7 @@ export default function AppSidebar({
           {canAccess("hotelRules") && <Link
             to="/hotel-rules"
             onClick={onCloseMobile}
-            className={`order-10 flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${location.pathname === "/hotel-rules" ? "bg-blue-600 text-white shadow-lg shadow-violet-950/30" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
+            className={`${sidebarOrder["/hotel-rules"]} flex items-center gap-3 whitespace-nowrap rounded-xl px-3 py-2.5 text-sm font-medium transition ${location.pathname === "/hotel-rules" ? "bg-blue-600 text-white shadow-lg shadow-violet-950/30" : "text-slate-400 hover:bg-white/5 hover:text-white"}`}
           >
             <ClipboardList size={17} />
             {t("navigation.hotelRules", "Nội quy khách sạn")}
@@ -415,7 +415,7 @@ export default function AppSidebar({
           </div>}
         </nav>
         {(canViewAnyStaffMenu || canViewAdminMenu) && (
-          <p className="mb-2 mt-8 px-3 text-[10px] font-bold uppercase tracking-[.16em] text-slate-500">
+          <p className="mb-2 mt-8 px-3 text-xs font-bold uppercase tracking-[.16em] text-slate-500">
             {t("common.administration")}
           </p>
         )}
@@ -500,7 +500,7 @@ export default function AppSidebar({
                       {t("staff.assignTasks")}
                       {pendingHousekeepingTaskCount > 0 && (
                         <span
-                          className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold leading-4 text-white"
+                          className="shrink-0 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-bold leading-4 text-white"
                           aria-label={`${pendingHousekeepingTaskCount} ${t("staff.assignTasks")}`}
                           title={localizedText(
                             `${pendingHousekeepingTaskCount} phòng đang chờ phân công`,

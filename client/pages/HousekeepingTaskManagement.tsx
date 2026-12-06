@@ -224,7 +224,7 @@ function HousekeepingTaskCard({
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h4 className="font-semibold text-slate-900">{localizedText("Phòng", "Room")} {task.roomNumber}</h4>
-            <span className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${isPending ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-700"}`}>
+            <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${isPending ? "bg-amber-100 text-amber-800" : "bg-blue-100 text-blue-700"}`}>
               {statusLabel(task.status)}
             </span>
           </div>

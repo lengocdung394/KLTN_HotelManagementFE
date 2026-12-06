@@ -38,7 +38,7 @@ export interface ChatHistoryResponse {
   messages: ChatHistoryItem[];
 }
 
-const AI_BASE_URL = "http://127.0.0.1:8000";
+const AI_BASE_URL = (import.meta.env.VITE_AI_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
 
 export async function sendChatMessageApi(req: ChatRequest): Promise<{ code: number; message: string; result: ChatResponse }> {
   const urls = [`${AI_BASE_URL}/api/admin-ai/chat`, `/api/admin-ai/chat`, `${AI_BASE_URL}/admin-ai/chat`];

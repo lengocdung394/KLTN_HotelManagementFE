@@ -1985,7 +1985,7 @@ export default function CheckInOutWorkspace() {
           <p className="mt-2 text-xl font-bold tracking-tight">
             {isCheckInOutSummaryLoading ? "—" : isCheckInOutSummaryError ? "!" : String(card.value ?? 0).padStart(2, "0")}
           </p>
-          <p className={`mt-1 text-[11px] ${index === 0 ? "text-blue-200" : "text-slate-400"}`}>
+          <p className={`mt-1 text-xs ${index === 0 ? "text-blue-200" : "text-slate-400"}`}>
             {isCheckInOutSummaryError ? localizedText("Không tải được dữ liệu", "Could not load data") : localizedText("Theo ngày đã chọn", "For selected date")}
           </p>
         </article>
@@ -2862,7 +2862,7 @@ export default function CheckInOutWorkspace() {
                     <span className="flex items-center justify-between text-xs font-semibold text-slate-500">
                       <span>{localizedText("Phòng", "Room")}</span>
                       <span
-                        className={`rounded-full px-2 py-1 text-[10px] ${checkedIn ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
+                        className={`rounded-full px-2 py-1 text-xs ${checkedIn ? "bg-emerald-100 text-emerald-700" : "bg-slate-100 text-slate-500"}`}
                       >
                         {checkedIn ? localizedText("Đã check-in", "Checked in") : localizedText("Chờ check-in", "Awaiting check-in")}
                       </span>

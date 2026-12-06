@@ -1231,7 +1231,7 @@ export default function ChatWidget() {
       >
         {open ? <X className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
         {!open && unreadTotal > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-[11px] font-bold text-white shadow border-2 border-white animate-bounce">
+          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white shadow border-2 border-white animate-bounce">
             {unreadTotal}
           </span>
         ) : !open ? (
@@ -1301,11 +1301,11 @@ export default function ChatWidget() {
               <div>
                 <div className="text-sm font-semibold leading-tight flex items-center gap-1.5 min-w-0">
                   <span className="truncate whitespace-nowrap">{activeTab === "ai" ? (isEn ? "AI Admin Copilot" : "Trợ lý AI Quản trị") : (isEn ? "Customer Live Chat" : "Tư vấn Khách hàng (Live)")}</span>
-                  <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-[10px] font-medium text-emerald-200 truncate max-w-[140px] shrink-0">
+                  <span className="rounded-full bg-emerald-500/20 border border-emerald-400/30 px-2 py-0.5 text-xs font-medium text-emerald-200 truncate max-w-[140px] shrink-0">
                     {isSuperAdmin ? "Toàn hệ thống Sen Việt" : (auth?.hotelName || "Chi nhánh Sen Việt")}
                   </span>
                 </div>
-                <div className="text-[11px] text-blue-100/80">
+                <div className="text-xs text-blue-100/80">
                   {activeTab === "ai" ? "Điều hành chuỗi khách sạn · Google Gemini RAG" : "Kênh chat trực tuyến 2 chiều qua Socket.IO"}
                 </div>
               </div>
@@ -1368,7 +1368,7 @@ export default function ChatWidget() {
               <MessageCircle className="h-4 w-4" />
               <span>Khách hàng Chat (Live)</span>
               {unreadTotal > 0 && (
-                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white animate-pulse">
+                <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-xs font-bold text-white animate-pulse">
                   {unreadTotal}
                 </span>
               )}
@@ -1382,7 +1382,7 @@ export default function ChatWidget() {
           <div
             ref={scrollRef}
             className={`flex-1 space-y-3.5 overflow-y-auto leading-relaxed bg-slate-50/50 ${
-              isExpanded ? "px-6 py-5 text-[15px]" : "px-4 py-3.5 text-[14px]"
+              isExpanded ? "px-6 py-5 text-base" : "px-4 py-3.5 text-sm"
             }`}
           >
             {messages.map((m) => {
@@ -1424,7 +1424,7 @@ export default function ChatWidget() {
                           <Building2 className="h-4 w-4 text-blue-600" />
                           <span className="font-semibold text-slate-800 text-sm">{bookingCard.hotelName}</span>
                         </div>
-                        <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-[11px] font-medium text-blue-700">
+                        <span className="rounded-full bg-blue-100 px-2.5 py-0.5 text-xs font-medium text-blue-700">
                           {bookingCard.roomTypeName || bookingCard.roomType}
                         </span>
                       </div>
@@ -1524,7 +1524,7 @@ export default function ChatWidget() {
           {/* Quick reply suggestions */}
           <div className="border-t border-slate-100 bg-white px-3 py-2">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-              <span className="text-[11px] font-medium text-slate-400 shrink-0">Gợi ý:</span>
+              <span className="text-xs font-medium text-slate-400 shrink-0">Gợi ý:</span>
               {quickReplies.map((q, idx) => (
                 <button
                   key={idx}
@@ -1611,7 +1611,7 @@ export default function ChatWidget() {
               )}
             </div>
             {selectedSession && (
-              <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+              <span className="shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                 {selectedSession.branchName && selectedSession.branchName !== "Tổng đài CSKH Toàn hệ thống Sen Việt" ? selectedSession.branchName : (auth?.hotelName || "Sen Việt Đà Nẵng")}
               </span>
             )}
@@ -1621,7 +1621,7 @@ export default function ChatWidget() {
           <div
             ref={customerScrollRef}
             className={`flex-1 space-y-3.5 overflow-y-auto leading-relaxed bg-slate-50/50 ${
-              isExpanded ? "px-6 py-5 text-[15px]" : "px-4 py-3.5 text-[14px]"
+              isExpanded ? "px-6 py-5 text-base" : "px-4 py-3.5 text-sm"
             }`}
           >
             {!selectedSession || selectedSession.messages.length === 0 ? (
@@ -1639,7 +1639,7 @@ export default function ChatWidget() {
                 if (m.sender === "staff") {
                   return (
                     <div key={m.id} className="space-y-1">
-                      <div className="text-right text-[11px] text-slate-400 font-medium">
+                      <div className="text-right text-xs text-slate-400 font-medium">
                         {m.senderName} (Bạn) · {new Date(m.timestamp).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}
                       </div>
                       <div className="flex justify-end">
@@ -1656,7 +1656,7 @@ export default function ChatWidget() {
                 }
                 return (
                   <div key={m.id} className="space-y-1">
-                    <div className="text-left text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+                    <div className="text-left text-xs text-slate-500 font-medium flex items-center gap-1.5">
                       <span className="font-semibold text-indigo-700">{m.senderName}</span>
                       <span>·</span>
                       <span className="text-slate-400">{new Date(m.timestamp).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}</span>
@@ -1677,7 +1677,7 @@ export default function ChatWidget() {
           {/* Staff quick replies */}
           <div className="border-t border-slate-100 bg-white px-3 py-2">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs">
-              <span className="text-[11px] font-medium text-slate-400 shrink-0">Trả lời nhanh:</span>
+              <span className="text-xs font-medium text-slate-400 shrink-0">Trả lời nhanh:</span>
               {[
                 "Dạ Sen Việt xin chào quý khách!",
                 "Dạ em đã kiểm tra thông tin trên hệ thống ạ.",
