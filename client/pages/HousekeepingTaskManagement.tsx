@@ -50,7 +50,7 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
   const assign = async (task: HousekeepingTask) => {
     const employeeId = selectedEmployees[task.id] ?? "";
     if (!employeeId) {
-      setError(localizedText(`Vui lòng chọn nhân viên trong ca làm phù hợp cho phòng ${task.roomNumber}.`, `Select an eligible employee on shift for room ${task.roomNumber}.`));
+      setError(localizedText(`Vui lòng chọn nhân viên buồng phòng đã được xếp lịch trong ngày cho phòng ${task.roomNumber}.`, `Select a housekeeping employee scheduled that day for room ${task.roomNumber}.`));
       return;
     }
 
@@ -108,7 +108,7 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
                 <h3 className="font-bold text-slate-900">{localizedText("Cần phân công", "Awaiting assignment")}</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   {employeeMode
-                    ? localizedText("Chọn nhân viên buồng phòng đang trong ca tại thời điểm checkout.", "Select a housekeeping employee who was on shift at checkout.")
+                    ? localizedText("Chọn nhân viên buồng phòng đã được xếp lịch trong ngày checkout.", "Select a housekeeping employee scheduled on the checkout workday.")
                     : localizedText("Các phòng checkout đang chờ quản lý chọn nhân viên.", "Checked-out rooms waiting for a manager to assign an employee.")}
                 </p>
               </div>
@@ -207,13 +207,7 @@ function HousekeepingTaskCard({
     ?.assignments.filter((assignment) => {
       const normalizedRole = assignment.role.trim().toLocaleLowerCase("vi");
       if (!normalizedRole.includes("buồng") && !normalizedRole.includes("buong") && !normalizedRole.includes("housekeeping")) return false;
-
-      const times = Array.from(assignment.shiftTime.matchAll(/(\d{1,2}):(\d{2})/g), (match) => Number(match[1]) * 60 + Number(match[2]));
-      if (times.length < 2) return false;
-      const taskDate = new Date(task.createdAt);
-      const taskMinutes = taskDate.getHours() * 60 + taskDate.getMinutes();
-      const [start, end] = times;
-      return start < end ? taskMinutes >= start && taskMinutes < end : taskMinutes >= start || taskMinutes < end;
+      return assignment.status === "SCHEDULED";
     }) ?? [];
   const currentEmployeeListed = shiftAssignments.some((assignment) => assignment.employeeId === task.assignedEmployeeId);
   const changedAssignee = Boolean(task.assignedEmployeeId && selectedEmployeeId !== task.assignedEmployeeId);
@@ -249,7 +243,7 @@ function HousekeepingTaskCard({
             disabled={isLoading || isError || isAssigning || isCompleting || shiftAssignments.length === 0}
             className="h-10 w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-100"
           >
-            <option value="">{isLoading ? localizedText("Đang tải nhân viên trong ca...", "Loading on-shift employees...") : localizedText("Chọn nhân viên trong ca", "Select an on-shift employee")}</option>
+            <option value="">{isLoading ? localizedText("Đang tải nhân viên theo lịch ca...", "Loading scheduled employees...") : localizedText("Chọn nhân viên theo lịch ca", "Select a scheduled employee")}</option>
             {task.assignedEmployeeId && !currentEmployeeListed && (
               <option value={task.assignedEmployeeId} disabled>{task.assignedEmployeeName} · {localizedText("đã phân công", "assigned")}</option>
             )}
@@ -260,9 +254,9 @@ function HousekeepingTaskCard({
             ))}
           </select>
           {!isLoading && !isError && shiftAssignments.length === 0 && (
-            <p className="mt-1 text-xs text-amber-700">{localizedText("Chưa có nhân viên buồng phòng được phân ca vào thời điểm checkout này.", "No housekeeping employees were scheduled at this checkout time.")}</p>
+            <p className="mt-1 text-xs text-amber-700">{localizedText("Chưa có nhân viên buồng phòng được xếp lịch trong ngày checkout này.", "No housekeeping employees were scheduled on this checkout workday.")}</p>
           )}
-          {isError && <p role="alert" className="mt-1 text-xs text-rose-700">{localizedText("Không tải được lịch phân ca cho thời điểm checkout này.", "Could not load the shift schedule for this checkout time.")}</p>}
+          {isError && <p role="alert" className="mt-1 text-xs text-rose-700">{localizedText("Không tải được lịch phân ca cho ngày checkout này.", "Could not load the shift schedule for this checkout workday.")}</p>}
         </div>
         {(isPending || changedAssignee) && (
           <button
