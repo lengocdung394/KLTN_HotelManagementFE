@@ -73,6 +73,8 @@ services:
       context: .
       args:
         VITE_API_URL: http://localhost:8081
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:8085}
+        VITE_AI_SERVICE_URL: ${VITE_AI_SERVICE_URL:-http://localhost:8000}
         VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-${CLOUD_NAME:-}}
         VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET:-}
     restart: unless-stopped

@@ -38,10 +38,19 @@ export interface ChatHistoryResponse {
   messages: ChatHistoryItem[];
 }
 
-const AI_BASE_URL = "http://127.0.0.1:8000";
+const AI_BASE_URL =
+  import.meta.env.VITE_AI_SERVICE_URL || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
+
+function getAIBaseUrl() {
+  if (!AI_BASE_URL) {
+    throw new Error("[Admin AI] Missing VITE_AI_SERVICE_URL in the production environment.");
+  }
+  return AI_BASE_URL;
+}
 
 export async function sendChatMessageApi(req: ChatRequest): Promise<{ code: number; message: string; result: ChatResponse }> {
-  const urls = [`${AI_BASE_URL}/api/admin-ai/chat`, `/api/admin-ai/chat`, `${AI_BASE_URL}/admin-ai/chat`];
+  const baseUrl = getAIBaseUrl();
+  const urls = [`${baseUrl}/api/admin-ai/chat`, `/api/admin-ai/chat`, `${baseUrl}/admin-ai/chat`];
   let lastError: any = null;
   for (const url of urls) {
     try {
@@ -61,7 +70,8 @@ export async function sendChatMessageApi(req: ChatRequest): Promise<{ code: numb
 }
 
 export async function getChatHistoryApi(sessionId: string): Promise<{ code: number; message: string; result: ChatHistoryResponse }> {
-  const urls = [`${AI_BASE_URL}/admin-ai/chat/history/${sessionId}`, `/api/admin-ai/chat/history/${sessionId}`, `${AI_BASE_URL}/api/admin-ai/chat/history/${sessionId}`];
+  const baseUrl = getAIBaseUrl();
+  const urls = [`${baseUrl}/admin-ai/chat/history/${sessionId}`, `/api/admin-ai/chat/history/${sessionId}`, `${baseUrl}/api/admin-ai/chat/history/${sessionId}`];
   let lastError: any = null;
   for (const url of urls) {
     try {
@@ -80,7 +90,8 @@ export async function getChatHistoryApi(sessionId: string): Promise<{ code: numb
 }
 
 export async function deleteChatHistoryApi(sessionId: string): Promise<{ code: number; message: string; result: any }> {
-  const urls = [`${AI_BASE_URL}/admin-ai/chat/history/${sessionId}`, `/api/admin-ai/chat/history/${sessionId}`, `${AI_BASE_URL}/api/admin-ai/chat/history/${sessionId}`];
+  const baseUrl = getAIBaseUrl();
+  const urls = [`${baseUrl}/admin-ai/chat/history/${sessionId}`, `/api/admin-ai/chat/history/${sessionId}`, `${baseUrl}/api/admin-ai/chat/history/${sessionId}`];
   let lastError: any = null;
   for (const url of urls) {
     try {

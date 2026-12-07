@@ -2,7 +2,8 @@ import { io, type Socket } from "socket.io-client";
 import { store } from "../store";
 import { baseApi } from "../services/baseApi";
 
-const SOCKET_URL = "http://localhost:8085";
+const SOCKET_URL =
+  import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? "http://localhost:8085" : "");
 
 let socket: Socket | null = null;
 let requestedHotelRoomId: string | null = null;
@@ -220,7 +221,22 @@ export const bindHotelSocketEvents = (handlers: HotelSocketHandlers = {}) => {
 };
 
 const attachHotelSocketHandlers = () => {
-  // Handlers are dynamically dispatched via hotelSubscribers
+  if (!socket) return;
+
+  const registrations: [string, keyof HandlerMap][] = [
+    ["room_import_progress", "onRoomImportProgress"],
+    ["service_import_progress", "onServiceImportProgress"],
+    ["service_created", "onServiceChanged"],
+    ["service_updated", "onServiceChanged"],
+    ["new_service_notification", "onServiceChanged"],
+    ["update_service_notification", "onServiceChanged"],
+    ["new_promotion_notification", "onPromotionCreate"],
+    ["update_promotion_notification", "onPromotionUpdate"],
+  ];
+
+  registrations.forEach(([event, handler]) => {
+    socket?.on(event, (data) => dispatchToSubscribers(handler, data));
+  });
 };
 
 const attachSuperAdminSocketHandlers = () => {
@@ -342,6 +358,11 @@ export const bindSuperAdminSocketEvents = (handlers: SuperAdminSocketHandlers) =
 
 export const initSocket = (token: string | null) => {
   if (!token) return null;
+
+  if (!SOCKET_URL) {
+    console.error("[Socket] Missing VITE_SOCKET_URL in the production environment.");
+    return null;
+  }
 
   if (socket && socket.connected) {
     return socket;
@@ -506,18 +527,22 @@ export const initSocket = (token: string | null) => {
     const payload = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
     const roomName = payload.hotelId != null ? `hotel_${payload.hotelId}` : "global";
     console.log("👤 [Socket] customer_created matched room:", roomName);
+    dispatchToSubscribers("onCustomerCreated", data);
   });
 
   socket.on("seasonal_rate_announcement", (data) => {
     console.log("📢 [Socket] seasonal_rate_announcement:", data);
+    dispatchToSubscribers("onSeasonalRateAnnouncement", data);
   });
 
   socket.on(SEASONAL_RATE_UPDATE_EVENT, (data) => {
     console.log("📢 [Socket] seasonal_rate_announcement_update:", data);
+    dispatchToSubscribers("onSeasonalRateAnnouncementUpdate", data);
   });
 
   socket.on("late_check_out_calendar", (data) => {
     console.log("📅 [Socket] late_check_out_calendar:", data);
+    dispatchToSubscribers("onLateCheckOutCalendar", data);
   });
 
   socket.off("customer_staff_chat_message");
