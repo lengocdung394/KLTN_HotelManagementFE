@@ -373,10 +373,8 @@ export const initSocket = (token: string | null) => {
   }
 
   socket = io(SOCKET_URL, {
-    transports: ["websocket"],
     query: { token },
     reconnection: true,
-    reconnectionAttempts: 5,
   });
 
   hotelSocketEventSubscribers.forEach((handlers, event) => {
