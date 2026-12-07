@@ -176,7 +176,7 @@ export default function DatePickerPopover({
           </button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold uppercase tracking-[0.08em] text-slate-400">
           {weekDays.map((day) => (
             <span key={day} className="py-1">
               {day}

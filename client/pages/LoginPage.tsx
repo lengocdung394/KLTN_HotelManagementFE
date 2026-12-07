@@ -263,7 +263,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
             </span>
             <div>
               <p className="text-lg font-extrabold tracking-[0.18em]">SEN VIET</p>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-blue-100/70">Hotel management</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-100/70">Hotel management</p>
             </div>
           </div>
           <div className="relative z-10 pb-5">
@@ -280,7 +280,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
           <div className="mx-auto w-full max-w-sm">
             <div className="mb-9 flex items-center gap-3 lg:hidden">
               <span className="grid h-11 w-11 place-items-center rounded-2xl bg-blue-950 text-amber-300"><Building2 size={22} /></span>
-              <div><p className="font-extrabold tracking-[0.16em] text-slate-950">SEN VIET</p><p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">Hotel management</p></div>
+              <div><p className="font-extrabold tracking-[0.16em] text-slate-950">SEN VIET</p><p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Hotel management</p></div>
             </div>
             {view === "login" && <>
             <div>
@@ -383,7 +383,7 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
                 <button type="button" disabled={isRequestingOtp} onClick={() => void sendPasswordResetOtp()} className="w-full text-center text-xs font-semibold text-blue-700 hover:text-blue-900 disabled:opacity-50">{isRequestingOtp ? "Đang gửi lại mã..." : "Gửi lại mã OTP"}</button>
               </form>
             </>}
-            <p className="mt-10 text-center text-[10px] font-medium tracking-wide text-slate-300">© SEN VIET · HOTEL MANAGEMENT</p>
+            <p className="mt-10 text-center text-xs font-medium tracking-wide text-slate-300">© SEN VIET · HOTEL MANAGEMENT</p>
           </div>
         </section>
       </div>

@@ -217,7 +217,7 @@ export default function SuperAdminProfileSettings({ onLogout }: SuperAdminProfil
               />
             </label>
             <label className="grid gap-1.5 text-sm font-semibold text-slate-700">
-              <span>{localizedText("Mật khẩu mới", "New password")} <span className="font-normal text-slate-400">({localizedText("không bắt buộc", "optional")})</span></span>
+              <span>{localizedText("Mật khẩu mới", "New password")}</span>
               <input
                 type="password"
                 autoComplete="new-password"

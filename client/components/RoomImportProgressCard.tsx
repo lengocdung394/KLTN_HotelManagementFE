@@ -86,7 +86,7 @@ export default function RoomImportProgressCard({
                       style={{ width: `${liveProgress.percent}%` }}
                     />
                   </div>
-                  <p className="mt-1 text-right text-[11px] text-slate-500">{liveProgress.percent}%</p>
+                  <p className="mt-1 text-right text-xs text-slate-500">{liveProgress.percent}%</p>
                 </div>
               )}
 

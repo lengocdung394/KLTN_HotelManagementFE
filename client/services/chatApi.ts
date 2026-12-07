@@ -39,13 +39,17 @@ export interface ChatHistoryResponse {
 }
 
 const AI_BASE_URL =
-  import.meta.env.VITE_AI_SERVICE_URL || (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
+  import.meta.env.VITE_AI_SERVICE_URL ||
+  import.meta.env.VITE_AI_URL ||
+  (import.meta.env.DEV ? "http://127.0.0.1:8000" : "");
 
 function getAIBaseUrl() {
   if (!AI_BASE_URL) {
-    throw new Error("[Admin AI] Missing VITE_AI_SERVICE_URL in the production environment.");
+    throw new Error(
+      "[Admin AI] Missing VITE_AI_SERVICE_URL or VITE_AI_URL in the production environment.",
+    );
   }
-  return AI_BASE_URL;
+  return AI_BASE_URL.replace(/\/$/, "");
 }
 
 export async function sendChatMessageApi(req: ChatRequest): Promise<{ code: number; message: string; result: ChatResponse }> {

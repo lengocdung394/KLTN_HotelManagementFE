@@ -659,7 +659,7 @@ export default function EventPricingCalendar() {
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-lg font-bold text-slate-900 tracking-tight">{t("eventPricing.listTitle")}</h4>
-              <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-[10px] font-bold text-violet-700 uppercase tracking-wider">
+              <span className="rounded-full bg-violet-100 px-2.5 py-0.5 text-xs font-bold text-violet-700 uppercase tracking-wider">
                 Event Pricing
               </span>
             </div>
@@ -791,7 +791,7 @@ export default function EventPricingCalendar() {
       ) : (
         <div className="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
           <table className="w-full min-w-[1160px] text-left text-xs">
-            <thead className="bg-slate-50 text-[11px] font-bold uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="whitespace-nowrap px-4 py-3">{t("common.serialNumber")}</th>
                 <th scope="col" className="whitespace-nowrap px-4 py-3">{t("eventPricing.eventColumn")}</th>
@@ -819,7 +819,7 @@ export default function EventPricingCalendar() {
                       {evt.name === defaultEventName ? t("eventPricing.seasonalPricing") : evt.name}
                     </th>
                     <td className="whitespace-nowrap px-4 py-3">
-                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ring-inset ${statusClass}`}>
+                      <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-bold ring-1 ring-inset ${statusClass}`}>
                         {getEventStatusLabel(status)}
                       </span>
                     </td>
@@ -962,7 +962,7 @@ export default function EventPricingCalendar() {
                 <div className="flex items-center justify-between">
                   <div>
                     <h4 className="font-bold text-slate-800 text-xs sm:text-sm">{t("eventPricing.groupPricingTitle")}</h4>
-                    <p className="text-[11px] text-slate-500">{t("eventPricing.groupPricingDescription")}</p>
+                    <p className="text-xs text-slate-500">{t("eventPricing.groupPricingDescription")}</p>
                   </div>
                 </div>
 
@@ -976,7 +976,7 @@ export default function EventPricingCalendar() {
                     <div key={group.id} className="relative space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
                       <div className="flex items-center justify-between border-b border-slate-200/80 pb-2">
                         <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-violet-700">
-                          <span className="grid h-5 w-5 place-items-center rounded-full bg-violet-600 text-[10px] font-bold text-white">
+                          <span className="grid h-5 w-5 place-items-center rounded-full bg-violet-600 text-xs font-bold text-white">
                             {groupIdx + 1}
                           </span>
                           {t("eventPricing.roomGroup", { number: groupIdx + 1 })}
@@ -985,7 +985,7 @@ export default function EventPricingCalendar() {
                           <button
                             type="button"
                             onClick={() => setPricingGroups((current) => current.filter((g) => g.id !== group.id))}
-                            className="flex items-center gap-1 text-[11px] font-semibold text-rose-600 hover:text-rose-700"
+                            className="flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700"
                           >
                             <Trash2 size={13} /> {t("eventPricing.removeGroup")}
                           </button>
@@ -1062,7 +1062,7 @@ export default function EventPricingCalendar() {
                           />
                           <span className="shrink-0 text-xs font-bold text-slate-500">{t("room.pricingConfig.currency")}</span>
                         </div>
-                        <p className="mt-1 text-[11px] text-slate-400">
+                        <p className="mt-1 text-xs text-slate-400">
                           {Number(group.percentValue) > 0
                             ? t("eventPricing.fixedPrice", { price: formatMoney(Number(group.percentValue)) })
                             : t("eventPricing.enterFixedPrice")}

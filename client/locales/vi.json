@@ -492,7 +492,7 @@
     "customerListNoMatches": "Không tìm thấy khách hàng phù hợp.",
     "registeredCustomer": "Đã đăng ký",
     "walkInCustomer": "Khách vãng lai",
-    "emailConfirmation": "Email nhận thông báo booking (không bắt buộc)",
+    "emailConfirmation": "Email nhận thông báo booking",
     "emailConfirmationHelp": "Nếu nhập email, khách sẽ nhận được email xác nhận booking. Có thể để trống.",
     "createCustomer": "Tạo khách hàng",
     "creatingCustomer": "Đang tạo khách hàng...",

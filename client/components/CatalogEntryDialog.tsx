@@ -40,7 +40,7 @@ export default function CatalogEntryDialog({
       >
         <header className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
           <div>
-            <h2 id="catalog-entry-title" className="font-serif text-lg font-bold text-slate-900">{title}</h2>
+            <h2 id="catalog-entry-title" className="text-lg font-bold text-slate-900">{title}</h2>
             <p className="mt-1 text-sm leading-5 text-slate-500">{description}</p>
           </div>
           <button type="button" onClick={onClose} aria-label={localizedText("Đóng", "Close")} className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">

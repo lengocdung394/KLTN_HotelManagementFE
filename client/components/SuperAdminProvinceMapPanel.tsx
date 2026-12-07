@@ -190,12 +190,12 @@ export default function SuperAdminProvinceMapPanel({
                 </g>
               ))}
             </svg>
-            <div className="absolute bottom-3 left-3 flex flex-wrap gap-3 rounded-lg bg-white/90 px-3 py-2 text-[11px] font-medium text-slate-600 shadow-sm backdrop-blur">
+            <div className="absolute bottom-3 left-3 flex flex-wrap gap-3 rounded-lg bg-white/90 px-3 py-2 text-xs font-medium text-slate-600 shadow-sm backdrop-blur">
               <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="fill-blue-600 text-blue-700" />{localizedText("Chi nhánh có địa chỉ", "Branch with address")}</span>
               <span className="inline-flex items-center gap-1.5"><i className="h-2.5 w-2.5 rounded-full bg-slate-400" />{localizedText("Chưa có", "None")}</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-[11px] font-medium text-slate-600 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-100 bg-slate-50/80 p-3 text-xs font-medium text-slate-600 sm:grid-cols-4">
             <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-blue-300" />{localizedText("Miền Bắc", "Northern Vietnam")}</span>
             <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-cyan-300" />{localizedText("Bắc Trung Bộ", "North Central Coast")}</span>
             <span className="inline-flex items-center gap-1.5"><i className="h-3 w-3 rounded-sm bg-amber-300" />{localizedText("Miền Trung & Tây Nguyên", "Central Highlands and Central Vietnam")}</span>
@@ -244,7 +244,7 @@ export default function SuperAdminProvinceMapPanel({
               );
             })}
           </ul>
-          <p className="mt-3 text-[11px] leading-5 text-slate-400">
+          <p className="mt-3 text-xs leading-5 text-slate-400">
             {localizedText("Địa chỉ chưa có tọa độ GPS nên ghim được đặt gần trung tâm tỉnh/thành, không phải vị trí chính xác của khách sạn.", "Addresses do not include GPS coordinates, so pins are placed near the center of each province/city and do not show the hotel's exact location.")}
           </p>
         </div>

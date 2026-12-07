@@ -366,7 +366,7 @@ export default function GuestRoomForms({ rooms, guest, onGuestChange, onRoomGues
                       <span className="block truncate font-semibold text-slate-700">{customer.name}</span>
                       <span className="mt-0.5 block text-xs text-slate-400">{customer.phone}</span>
                     </span>
-                    <span className={`shrink-0 rounded-full px-2 py-1 text-[11px] font-semibold ${customer.registered ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>
+                    <span className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${customer.registered ? "bg-blue-50 text-blue-700" : "bg-amber-50 text-amber-700"}`}>
                       {t(customer.registered ? "booking.registeredCustomer" : "booking.walkInCustomer")}
                     </span>
                   </button>

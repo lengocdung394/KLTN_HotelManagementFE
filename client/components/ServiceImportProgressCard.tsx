@@ -182,7 +182,7 @@ export default function ServiceImportProgressCard({
                 />
               </div>
               {typeof processed === "number" && typeof total === "number" && (
-                <p className="mt-1 text-right text-[11px] text-slate-500">{t("serviceWorkspace.importItemsProcessed", { processed, total })}</p>
+                <p className="mt-1 text-right text-xs text-slate-500">{t("serviceWorkspace.importItemsProcessed", { processed, total })}</p>
               )}
               {validationRows.length > 0 && (
                 <>
@@ -220,7 +220,7 @@ export default function ServiceImportProgressCard({
                     </ul>
                   )}
                   {validationFinished && (
-                    <p className="mt-2 text-[11px] leading-4 text-slate-500">
+                    <p className="mt-2 text-xs leading-4 text-slate-500">
                       {t("serviceWorkspace.importValidationNote")}
                     </p>
                   )}

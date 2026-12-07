@@ -66,11 +66,11 @@ function PromotionRail({ promotions, source, title, loading, error, emptyMessage
         return <article key={`${source}-${promotion.id}`} className={`flex min-h-21.25 min-w-0 snap-start flex-col rounded-lg border p-1.5 transition ${expired ? "border-slate-300 bg-slate-100" : appliedPromotion?.id === promotion.id && appliedSource === source ? "border-emerald-400 bg-emerald-50/50" : "border-slate-200 bg-white"}`}>
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-1">
-            <p className="flex min-w-0 items-baseline gap-1 text-[11px] leading-4">
+            <p className="flex min-w-0 items-baseline gap-1 text-xs leading-4">
               <span className="shrink-0 text-slate-500">{t("promotion.nameLabel")}</span>
               <strong title={promotion.name} className={`truncate text-sm font-bold ${expired ? "text-slate-500" : "text-slate-900"}`}>{promotion.name}</strong>
             </p>
-            <p className="flex min-w-0 items-baseline gap-1 text-[11px] leading-4">
+            <p className="flex min-w-0 items-baseline gap-1 text-xs leading-4">
               <span className="shrink-0 text-slate-500">{t("promotion.codeLabel")}</span>
               <span title={promotion.code} className={`truncate font-mono font-bold ${expired ? "text-slate-500" : "text-slate-800"}`}>{promotion.code}</span>
             </p>

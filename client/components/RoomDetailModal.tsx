@@ -72,7 +72,7 @@ export default function RoomDetailModal({ room, onClose }: { room: RoomDetailsDa
     <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
       <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">{t("room.roomInformation")}</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{t("room.roomInformation")}</p>
           <h3 className="text-lg font-bold text-slate-900">{t("room.roomLabel")} {room.id} · {localizedRoomName}</h3>
           <p className="text-xs text-slate-500">{floorName} · {room.size === "Chưa cập nhật" ? t("room.areaNotUpdated") : room.size} · {bedName(room.beds)}</p>
         </div>
@@ -87,10 +87,10 @@ export default function RoomDetailModal({ room, onClose }: { room: RoomDetailsDa
           <div className="rounded-xl border border-slate-200 p-3.5">
             <h4 className="text-xs font-bold uppercase tracking-wide text-slate-500">{t("room.roomSpecifications")}</h4>
             <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-              <div><p className="text-[11px] text-slate-400">{t("room.roomType")}</p><p className="font-semibold text-slate-800">{localizedRoomName}</p></div>
-              <div><p className="text-[11px] text-slate-400">{t("room.beds")}</p><p className="font-semibold text-slate-800">{bedName(room.beds)}</p></div>
-              <div><p className="text-[11px] text-slate-400">{t("room.area")}</p><p className="font-semibold text-slate-800">{room.size === "Chưa cập nhật" ? t("room.areaNotUpdated") : room.size}</p></div>
-              <div><p className="text-[11px] text-slate-400">{t("room.locationLabel")}</p><p className="font-semibold text-slate-800">{floorName}</p></div>
+              <div><p className="text-xs text-slate-400">{t("room.roomType")}</p><p className="font-semibold text-slate-800">{localizedRoomName}</p></div>
+              <div><p className="text-xs text-slate-400">{t("room.beds")}</p><p className="font-semibold text-slate-800">{bedName(room.beds)}</p></div>
+              <div><p className="text-xs text-slate-400">{t("room.area")}</p><p className="font-semibold text-slate-800">{room.size === "Chưa cập nhật" ? t("room.areaNotUpdated") : room.size}</p></div>
+              <div><p className="text-xs text-slate-400">{t("room.locationLabel")}</p><p className="font-semibold text-slate-800">{floorName}</p></div>
             </div>
           </div>
         </div>
@@ -100,7 +100,7 @@ export default function RoomDetailModal({ room, onClose }: { room: RoomDetailsDa
             <div>
               <div className="flex items-center justify-between gap-2">
                 <p className="text-xs font-bold text-slate-700">{t("room.currentStatus")}</p>
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ${statusStyle[room.status] ?? "bg-slate-100 text-slate-600"}`}>
+                <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-semibold ${statusStyle[room.status] ?? "bg-slate-100 text-slate-600"}`}>
                   <span className="h-1.5 w-1.5 rounded-full bg-current" />{statusName(room.status)}
                 </span>
               </div>
@@ -118,7 +118,7 @@ export default function RoomDetailModal({ room, onClose }: { room: RoomDetailsDa
               <div className="flex justify-between gap-2"><span className="text-slate-600">{t("room.editForm.maxExtraGuests")}</span><strong className="text-slate-900">{room.maxExtraGuests} {t("room.capacityUnit")}</strong></div>
               <div className="flex justify-between gap-2 border-t border-amber-200 pt-1.5"><span className="text-slate-600">{t("room.adultSurcharge")}</span><strong className="text-amber-800">{money(room.extraAdultFee)}</strong></div>
               <div className="flex justify-between gap-2"><span className="text-slate-600">{t("room.childSurcharge")}</span><strong className="text-amber-800">{money(room.extraChildFee)}</strong></div>
-              <p className="border-t border-amber-200 pt-1 text-[11px] text-slate-500">{t("room.infantFreeNotice")}</p>
+              <p className="border-t border-amber-200 pt-1 text-xs text-slate-500">{t("room.infantFreeNotice")}</p>
             </div>
           </div>
         </div>
@@ -144,7 +144,7 @@ export default function RoomDetailModal({ room, onClose }: { room: RoomDetailsDa
         <div className="w-full max-w-4xl" onMouseDown={(event) => event.stopPropagation()}>
           <div className="flex items-center justify-between text-white">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-300">{t("room.gallery")}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-300">{t("room.gallery")}</p>
               <h4 className="mt-0.5 text-lg font-bold">{t("room.roomLabel")} {room.id} · {localizedRoomName}</h4>
             </div>
             <button type="button" onClick={() => setShowGallery(false)} className="text-2xl leading-none text-white/70 hover:text-white" aria-label={t("common.close")}>×</button>

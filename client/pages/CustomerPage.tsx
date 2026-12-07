@@ -33,7 +33,7 @@ export default function CustomerPage({ onLogout }: { onLogout: () => void }) {
           <p className="mb-1 text-sm font-semibold text-blue-600">
             {t("pages.customers.eyebrow")}
           </p>
-          <h2 className="text-[28px] font-bold tracking-tight text-slate-900">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-900">
             {t("pages.customers.title")}
           </h2>
           <p className="mt-2 text-sm text-slate-500">

@@ -817,7 +817,7 @@ function DesktopCalendar({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold uppercase tracking-[0.08em] text-slate-400">
+                <div className="grid grid-cols-7 gap-1 text-center text-xs font-bold uppercase tracking-[0.08em] text-slate-400">
                   {['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'].map((day) => (
                     <span key={day} className="py-1">{day}</span>
                   ))}
@@ -889,7 +889,7 @@ function DesktopCalendar({
         <div className="min-w-fit" style={{ width: `${260 + totalDays * 96}px` }}>
           {/* Days Header Row */}
           <div className="grid border-b border-slate-200 bg-slate-50/90 relative" style={{ gridTemplateColumns: `260px repeat(${totalDays}, minmax(96px, 1fr))` }}>
-            <div className="sticky left-0 top-0 z-30 flex items-center border-r border-slate-200 bg-slate-50 px-4 py-3 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
+            <div className="sticky left-0 top-0 z-30 flex items-center border-r border-slate-200 bg-slate-50 px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-slate-500 shadow-[2px_0_5px_-2px_rgba(0,0,0,0.05)]">
               {t("booking.roomTypeLabel", "Phòng & Loại phòng")}
             </div>
             {stableTimeline.map((date) => {
@@ -907,7 +907,7 @@ function DesktopCalendar({
                       : ""
                   }`}
                 >
-                  <p className={`text-[10px] font-extrabold uppercase ${isWeekend ? "text-amber-700" : isToday ? "text-blue-700" : "text-slate-400"}`}>
+                  <p className={`text-xs font-extrabold uppercase ${isWeekend ? "text-amber-700" : isToday ? "text-blue-700" : "text-slate-400"}`}>
                     {date.day}
                   </p>
                   <p className={`mt-0.5 text-xs font-extrabold ${isPastDate(date.value) ? "text-slate-400" : isToday ? "text-blue-900" : "text-slate-800"}`}>
@@ -971,7 +971,7 @@ function DesktopCalendar({
                   ) ? "cursor-not-allowed opacity-60" : ""}`}
                 >
                   <span
-                    className={`grid h-10 min-w-[54px] shrink-0 place-items-center rounded-xl px-2 text-[11px] font-extrabold whitespace-nowrap transition-all ${
+                    className={`grid h-10 min-w-[54px] shrink-0 place-items-center rounded-xl px-2 text-xs font-extrabold whitespace-nowrap transition-all ${
                       selected.includes(room.id)
                         ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-xs shadow-blue-300"
                         : "bg-slate-100 text-slate-700"
@@ -981,7 +981,7 @@ function DesktopCalendar({
                   </span>
                   <span className="min-w-0 flex-1 text-left">
                     <strong className="block truncate text-xs font-bold text-slate-800">{room.type}</strong>
-                    <small className="mt-0.5 block truncate text-[10px] text-slate-500">{localizeBedDescription(room.beds, (key) => t(key))} · {room.size}</small>
+                    <small className="mt-0.5 block truncate text-xs text-slate-500">{localizeBedDescription(room.beds, (key) => t(key))} · {room.size}</small>
                   </span>
                 </button>
                 <div className="my-auto mr-2 flex shrink-0 items-center gap-1">
@@ -993,7 +993,7 @@ function DesktopCalendar({
                       aria-label={`${isChangingRoom && room.id === roomChangeTargetRoomId ? t("booking.cancelRoomChange") : t("booking.changeRoom")} ${room.roomNumber ?? room.id}`}
                       onClick={() => onStartRoomChange?.(room)}
                       aria-pressed={isChangingRoom && room.id === roomChangeTargetRoomId}
-                      className={`flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-[10px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent ${isChangingRoom && room.id === roomChangeTargetRoomId ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300 shadow-sm" : "text-blue-600 hover:bg-blue-50"}`}
+                      className={`flex h-8 shrink-0 items-center gap-1 rounded-md px-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:text-slate-300 disabled:hover:bg-transparent ${isChangingRoom && room.id === roomChangeTargetRoomId ? "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300 shadow-sm" : "text-blue-600 hover:bg-blue-50"}`}
                     >
                       <RefreshCw size={13} />
                       <span>{isChangingRoom && room.id === roomChangeTargetRoomId ? t("common.cancel") : t("booking.changeRoom")}</span>
@@ -1069,7 +1069,7 @@ function DesktopCalendar({
                         ? "border-blue-200 bg-blue-100/80 text-blue-900 font-bold"
                         : "border-slate-200/90 bg-white text-slate-700 hover:border-blue-400 hover:bg-blue-50/80 hover:text-blue-900 shadow-2xs"
                     }`}>
-                      <span className="whitespace-nowrap text-center text-[10px] font-extrabold">
+                      <span className="whitespace-nowrap text-center text-xs font-extrabold">
                         {reservation || matrixReserved
                           ? bookedGuestName ?? "Đã đặt"
                           : money(roomPriceForDay(room, day))}
@@ -2169,7 +2169,7 @@ export default function BookingWorkspace() {
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${item.active ? "bg-violet-600 text-white" : item.complete ? "bg-emerald-500 text-white" : "bg-slate-100 text-slate-400"}`}>
                   {item.complete ? <Check size={14} /> : index + 1}
                 </span>
-                <span className={`truncate text-[10px] font-semibold sm:text-xs ${item.active ? "text-slate-700" : "text-slate-500"}`}>{item.label}</span>
+                <span className={`truncate text-xs font-semibold sm:text-xs ${item.active ? "text-slate-700" : "text-slate-500"}`}>{item.label}</span>
               </div>
             </div>
           ))}
@@ -2214,7 +2214,7 @@ export default function BookingWorkspace() {
               <SearchableFilter value={building} options={buildingOptions.map((item) => ({ value: item, label: item === allBuildingsLabel ? localizedText("Tất cả các tòa", "All buildings") : localizeBuildingOption(item) }))} onChange={(value) => { setBuilding(value); setFloor(allFloorsLabel); }} searchPlaceholder={localizedText("Tìm tòa nhà...", "Search buildings...")} emptyMessage={localizedText("Không tìm thấy tòa nhà.", "No buildings found.")} ariaLabel={localizedText("Lọc theo tòa nhà", "Filter by building")} />
               {hasRoomFilter && <div className="flex items-center xl:justify-center"><FilterResetButton onClick={() => { setQuery(""); setRoomType(allRoomTypesLabel); setBuilding(allBuildingsLabel); setFloor(allFloorsLabel); }} label={localizedText("Xóa tất cả bộ lọc", "Clear all filters")} /></div>}
             </div>
-            <div className="flex w-full flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-[11px] text-slate-600">
+            <div className="flex w-full flex-wrap items-center gap-3 border-t border-slate-100 pt-3 text-xs text-slate-600">
               <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-full bg-slate-300 ring-1 ring-slate-200" />{t("booking.unavailable")}</span>
               <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" />{t("booking.available")}</span>
               <span className="inline-flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-full bg-violet-500" />{t("booking.selecting")}</span>
@@ -2466,12 +2466,12 @@ export default function BookingWorkspace() {
                 return <div key={room.id} className="overflow-hidden rounded-xl border border-blue-100 bg-blue-50/40 text-xs">
                   <button type="button" onClick={() => setCollapsedSummaryRooms((current) => isSummaryRoomCollapsed ? current.filter((id) => id !== room.id) : [...current, room.id])} aria-expanded={!isSummaryRoomCollapsed} className="flex w-full items-start justify-between gap-3 border-b border-blue-100 bg-white/70 px-3 py-3 text-left transition hover:bg-white">
                     <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">{room.type}</p>
+                      <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{room.type}</p>
                       <strong className="mt-1 block text-base font-bold text-blue-700">{room.roomNumber}</strong>
                     </div>
                     <span className="flex shrink-0 items-center gap-2"><strong className="text-sm text-blue-700">{money(roomSubtotal)}</strong><ChevronDown size={16} className={`text-blue-500 transition-transform ${isSummaryRoomCollapsed ? "-rotate-90" : ""}`} /></span>
                   </button>
-                  <button type="button" onClick={() => removeSelectedRoom(room)} disabled={Boolean(initialBooking) && !canChangeBookingRoom(roomBookingDetail)} title={initialBooking ? canChangeBookingRoom(roomBookingDetail) ? t("booking.roomCancelledOnSave") : t("booking.cannotRemoveRoom") : undefined} className="mx-3 mt-2 rounded-md border border-rose-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white">{t("booking.removeSelectedRoom")}</button>
+                  <button type="button" onClick={() => removeSelectedRoom(room)} disabled={Boolean(initialBooking) && !canChangeBookingRoom(roomBookingDetail)} title={initialBooking ? canChangeBookingRoom(roomBookingDetail) ? t("booking.roomCancelledOnSave") : t("booking.cannotRemoveRoom") : undefined} className="mx-3 mt-2 rounded-md border border-rose-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:text-slate-300 disabled:hover:bg-white">{t("booking.removeSelectedRoom")}</button>
                   {!isSummaryRoomCollapsed && <div className="space-y-2 px-3 py-3 text-slate-600">
                     <div className="flex items-center gap-2"><CalendarDays size={14} className="shrink-0 text-blue-600" /><span>{t("booking.checkInDate", "Nhận")}: {formatDateLabel(range.checkIn, "", i18n.language)}</span></div>
                     <div className="flex items-center gap-2"><CalendarDays size={14} className="shrink-0 text-blue-600" /><span>{t("booking.checkOutDate", "Trả")}: {formatDateLabel(range.checkOut, "", i18n.language)}</span></div>
@@ -2499,7 +2499,7 @@ export default function BookingWorkspace() {
               <span className="text-violet-700">{money(bookingEstimate.total)}</span>
             </div>
             {false && <>
-              <p className="mt-4 text-[10px] font-bold uppercase tracking-wider text-violet-500">Thông tin thanh toán</p>
+              <p className="mt-4 text-xs font-bold uppercase tracking-wider text-violet-500">Thông tin thanh toán</p>
               <div className="mt-3 rounded-lg border border-violet-200 bg-violet-50 p-3">
               <p className="mt-1 text-sm font-bold text-violet-800">{paymentMethod === "cash" ? t("booking.cash") : paymentMethod === "bank" ? t("booking.bankQr") : paymentMethod === "wallet" ? t("booking.wallet") : "Chưa chọn phương thức"}</p>
               <p className="mt-0.5 text-xs text-violet-600">Số tiền cần thanh toán: {money(bookingEstimate.total)}</p>
