@@ -149,7 +149,7 @@ export default function PermissionsWorkspace() {
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-bold">{translateRoleName(role.code, role.name)}</span>
-                    <span className="mt-0.5 block truncate text-[10px] opacity-70">{role.code}</span>
+                    <span className="mt-0.5 block truncate text-xs opacity-70">{role.code}</span>
                   </span>
                   {isSelected && <Check size={16} className="ml-auto shrink-0 text-blue-600" />}
                 </button>
@@ -217,7 +217,7 @@ export default function PermissionsWorkspace() {
                     <ShieldCheck size={21} />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-blue-600">{localizedText("Đang xem quyền của", "Viewing permissions for")}</p>
+                    <p className="text-xs font-bold uppercase tracking-wider text-blue-600">{localizedText("Đang xem quyền của", "Viewing permissions for")}</p>
                     <h4 className="mt-0.5 truncate text-lg font-bold text-slate-900">{translateRoleName(selectedRole.code, selectedRole.name)}</h4>
                     {selectedRole.description && <p className="mt-0.5 text-sm text-slate-500">{translateRoleDescription(selectedRole.code, selectedRole.description)}</p>}
                   </div>
@@ -275,7 +275,7 @@ export default function PermissionsWorkspace() {
                               </span>
                               <span className="min-w-0">
                                 <span className="block text-xs font-semibold leading-5 text-slate-700">{translateDisplayText(permission.name)}</span>
-                                {permission.description && <span className="mt-0.5 line-clamp-2 block text-[11px] leading-4 text-slate-500">{translateDisplayText(permission.description)}</span>}
+                                {permission.description && <span className="mt-0.5 line-clamp-2 block text-xs leading-4 text-slate-500">{translateDisplayText(permission.description)}</span>}
                               </span>
                             </div>
                           ))}

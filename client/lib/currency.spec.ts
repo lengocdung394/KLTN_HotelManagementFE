@@ -7,8 +7,8 @@ describe("formatVnd", () => {
   });
 
   it("uses the Vietnamese number format and currency code", () => {
-    expect(formatVnd(2000, "vi")).toBe("2.000 VNĐ");
-    expect(formatVnd(500, "vi")).toBe("500 VNĐ");
+    expect(formatVnd(2000, "vi")).toBe("2.000 VND");
+    expect(formatVnd(500, "vi")).toBe("500 VND");
   });
 
   it("returns a placeholder for non-finite amounts", () => {

@@ -12,5 +12,5 @@ export function formatVnd(
     maximumFractionDigits: 0,
   }).format(amount);
 
-  return `${formattedAmount} ${language.startsWith("en") ? "VND" : "VNĐ"}`;
+  return `${formattedAmount} VND`;
 }

@@ -259,7 +259,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
               <p className="mb-1 text-sm font-semibold text-blue-600">
                 {t("dashboard.branchOverview")}
               </p>
-              <h2 className="text-[28px] font-bold tracking-tight text-slate-900">
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
                 {t("dashboard.whatsNew")}
               </h2>
             </div>
@@ -279,7 +279,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
               <p className="text-sm font-medium text-blue-100">
                 {t("dashboard.todayRevenue")}
               </p>
-              <p className="mt-4 text-[26px] font-bold">
+              <p className="mt-4 text-2xl font-bold">
                 {reportLoading
                   ? "—"
                   : reportError
@@ -295,7 +295,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
               <p className="text-sm font-medium text-slate-500">
                 {t("dashboard.roomOccupancy")}
               </p>
-              <p className="mt-4 text-[26px] font-bold">
+              <p className="mt-4 text-2xl font-bold">
                 {roomsLoading ? "—" : roomsError ? t("dashboard.error") : `${occupancyRate}%`}
               </p>
               <p className="mt-1 text-xs text-slate-400">
@@ -306,7 +306,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
               <p className="text-sm font-medium text-slate-500">
                 {t("dashboard.currentGuests")}
               </p>
-              <p className="mt-4 text-[26px] font-bold">
+              <p className="mt-4 text-2xl font-bold">
                 {bookingsLoading || roomsLoading ? "—" : bookingsError || roomsError ? t("dashboard.error") : currentGuestCount ?? "—"}{" "}
                 <span className="text-lg font-medium text-slate-400">
                   {t("common.guestCount")}
@@ -329,7 +329,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
                   <ConciergeBell size={17} className="text-blue-600" />
                   <h3 className="font-bold text-slate-900">{t("dashboard.servicesToConfirm")}</h3>
                   {!bookingsLoading && !bookingsError && (
-                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700">
+                    <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
                       {pendingServiceConfirmations.length}
                     </span>
                   )}
@@ -420,7 +420,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
                             {t("dashboard.roomStatus")} {task.roomNumber}
                             {task.assignedEmployeeName ? ` · ${task.assignedEmployeeName}` : ""}
                           </p>
-                          <span className={`text-[10px] font-semibold ${needsAssignment ? "text-amber-700" : "text-blue-700"}`}>
+                          <span className={`text-xs font-semibold ${needsAssignment ? "text-amber-700" : "text-blue-700"}`}>
                             {formatTaskStatus(task.status.toUpperCase())}
                           </span>
                         </div>
@@ -454,7 +454,7 @@ export default function Index({ onLogout }: { onLogout: () => void }) {
                     <span className="text-xs font-semibold text-slate-700">
                       {room.roomNumber ?? room.roomCode ?? "—"}
                     </span>
-                    <span className={`text-[10px] font-semibold ${roomStatusColor(room.roomStatus ?? room.status)}`}>
+                    <span className={`text-xs font-semibold ${roomStatusColor(room.roomStatus ?? room.status)}`}>
                       {roomStatusLabel(room.roomStatus ?? room.status)}
                     </span>
                   </div>

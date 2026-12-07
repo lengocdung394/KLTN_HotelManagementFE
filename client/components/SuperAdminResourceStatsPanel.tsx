@@ -646,7 +646,7 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
                         : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                     }`}
                   >
-                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-[10px] ${
+                    <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-xs ${
                       activeReportSection === item.id ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
                     }`}>
                       {index + 1}
@@ -813,7 +813,7 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
               <div className="mb-5 flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu booking theo ${reportPeriodLabel}`, `Booking revenue by ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText(`Gồm doanh thu phòng và dịch vụ · Tổng hợp ${reportScopeLabel} · VNĐ`, `Includes room and service revenue · Summary for ${reportScopeLabel} · VND`)}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText(`Gồm doanh thu phòng và dịch vụ · Tổng hợp ${reportScopeLabel} · VND`, `Includes room and service revenue · Summary for ${reportScopeLabel} · VND`)}</p>
                 </div>
                 <BedDouble size={18} className="text-blue-600" />
               </div>
@@ -853,7 +853,7 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
               <div className="mb-5 flex items-start justify-between gap-3">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu dịch vụ theo ${reportPeriodLabel}`, `Service revenue by ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText(`Tổng hợp ${reportScopeLabel} · VNĐ`, `Summary for ${reportScopeLabel} · VND`)}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText(`Tổng hợp ${reportScopeLabel} · VND`, `Summary for ${reportScopeLabel} · VND`)}</p>
                 </div>
                 <ConciergeBell size={18} className="text-violet-600" />
               </div>
@@ -1164,7 +1164,7 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
                         ) : (
                           <div>
                             <p className="text-sm font-semibold tabular-nums text-slate-800">{formatMoney(Number(report?.cashReceived ?? 0))}</p>
-                            <p className="mt-1 text-[11px] tabular-nums text-slate-500">
+                            <p className="mt-1 text-xs tabular-nums text-slate-500">
                               <span className="text-green-700">{localizedText("Tiền mặt", "Cash")} {formatMoney(Number(report?.cashReceivedCash ?? 0))}</span>
                               <span className="mx-1.5 text-slate-300">·</span>
                               <span className="text-sky-700">{localizedText("Chuyển khoản", "Bank transfer")} {formatMoney(Number(report?.cashReceivedBank ?? 0))}</span>

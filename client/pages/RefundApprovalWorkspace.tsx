@@ -133,7 +133,7 @@ const actionDescription: Record<CancellationAction, [string, string]> = {
   approve: ["Đối chiếu chính sách và số tiền hoàn, xác nhận với khách tài khoản nhận tiền rồi mới duyệt.", "Review the refund policy and amount, confirm the recipient account with the guest, then approve."],
   reject: ["Yêu cầu hoàn tiền sẽ bị từ chối. Vui lòng ghi rõ lý do.", "The refund request will be rejected. Please provide a reason."],
   payout: ["PayOS sẽ nhận lệnh chuyển tiền thật. Chỉ tiếp tục sau khi đã kiểm tra đúng số tiền và tài khoản khách.", "PayOS will receive a real money-transfer request. Continue only after verifying the amount and guest account."],
-  "manual-confirm": ["Xác nhận đã hoàn tiền bên ngoài hệ thống. Mã giao dịch có thể nhập để đối soát, không bắt buộc.", "Confirm that the refund was completed outside the system. A transaction reference is optional."],
+  "manual-confirm": ["Xác nhận đã hoàn tiền bên ngoài hệ thống. Có thể nhập mã giao dịch để đối soát.", "Confirm that the refund was completed outside the system. You may enter a transaction reference for reconciliation."],
   "bank-details": ["Nhập thông tin khách cung cấp. Khách không cần có tài khoản trên website.", "Enter the details provided by the guest. The guest does not need a website account."],
 };
 
@@ -577,7 +577,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                 <Icon size={20} />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block font-serif text-base font-semibold text-slate-900">{queue.title}</span>
+                <span className="block text-base font-semibold text-slate-900">{queue.title}</span>
                 <span className="mt-0.5 block text-xs text-slate-500">{queue.description}</span>
               </span>
               <span className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
@@ -783,7 +783,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                 <col style={{ width: "64px" }} />
                 {shownColumns.map((column) => <col key={column.id} style={{ width: `${column.width}px` }} />)}
               </colgroup>
-              <thead className="bg-blue-50 text-[11px] uppercase tracking-wide text-blue-800">
+              <thead className="bg-blue-50 text-xs font-semibold uppercase tracking-wide text-blue-800">
                 <tr>
                   <th scope="col" className="whitespace-nowrap px-3 py-3">{localizedText("STT", "No.")}</th>
                   {shownColumns.map((column) => <th key={column.id} className="px-3 py-3">{localizedText(column.label[0], column.label[1])}</th>)}
@@ -804,23 +804,23 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                     </td>}
                     {visibleColumns.channel && <td className="px-3 py-4">
                       {cancellation.bookingChannel ? (
-                        <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${
+                        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
                           cancellation.bookingChannel === "ONLINE" ? "bg-sky-50 text-sky-700" : "bg-violet-50 text-violet-700"
                         }`}>
                           {cancellation.bookingChannel === "ONLINE" ? "Online" : localizedText("Tại quầy", "Front desk")}
                         </span>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-sm text-slate-400">—</span>
                       )}
                     </td>}
-                    {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-xs leading-5 text-slate-600">{dateTime(cancellation.requestedAt)}</td>}
+                    {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-sm leading-5 text-slate-600">{dateTime(cancellation.requestedAt)}</td>}
                     {visibleColumns.reason && <td className="px-3 py-4">
                       {cancellation.reason ? (
-                        <p className="line-clamp-3 break-words text-xs leading-4 text-slate-600" title={cancellation.reason}>
+                        <p className="line-clamp-3 break-words text-sm leading-5 text-slate-600" title={cancellation.reason}>
                           {cancellation.reason}
                         </p>
                       ) : (
-                        <span className="text-xs text-slate-400">—</span>
+                        <span className="text-sm text-slate-400">—</span>
                       )}
                     </td>}
                     {visibleColumns.account && <td className="px-3 py-4">
@@ -866,8 +866,8 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                       )}
                     </td>}
                     {visibleColumns.amount && <td className="px-3 py-4">
-                      <p className="text-base font-bold tabular-nums text-slate-900">{money(cancellation.refundAmount)}</p>
-                      <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">{localizedText("Tổng tiền hoàn", "Total refund")}</p>
+                      <p className="text-sm font-bold tabular-nums text-slate-900">{money(cancellation.refundAmount)}</p>
+                      <p className="mb-2 text-xs font-medium text-slate-400">{localizedText("Tổng tiền hoàn", "Total refund")}</p>
                       {Number(cancellation.refundAmount ?? 0) > 0 ? (
                         <div className="space-y-1 border-t border-slate-100 pt-2 text-xs">
                           <div className="flex justify-between gap-2">
@@ -1264,7 +1264,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                   <span>{localizedText("Tôi xác nhận khoản hoàn tiền này đã được chuyển cho khách.", "I confirm that this refund has already been transferred to the guest.")}</span>
                 </label>
                 <label className="mt-3 block text-sm font-semibold text-slate-700">
-                  {localizedText("Mã giao dịch (không bắt buộc)", "Transaction reference (optional)")}
+                  {localizedText("Mã giao dịch", "Transaction reference")}
                   <input
                     value={actionNote}
                     onChange={(event) => setActionNote(event.target.value)}
@@ -1279,7 +1279,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
             {activeAction === "bank-details" ? (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
-                  {localizedText("Email nhận thông báo (không bắt buộc)", "Notification email (optional)")}
+                  {localizedText("Email nhận thông báo", "Notification email")}
                   <input
                     type="email"
                     value={refundEmail}

@@ -1071,7 +1071,7 @@ export default function WeeklyShiftPrototype() {
               >
                 <span className={`h-5 w-5 shrink-0 rounded-md border ${option.swatch}`} />
                 <span className="text-xs font-semibold text-slate-800">{option.label}</span>
-                <span className="text-[11px] text-slate-500">{option.detail}</span>
+                <span className="text-xs text-slate-500">{option.detail}</span>
               </button>
             ))}
           </div>
@@ -1097,7 +1097,7 @@ export default function WeeklyShiftPrototype() {
                   <span className="mt-0.5 text-xs text-slate-600">
                     {formatDate(date)}
                   </span>
-                  <span className="min-h-4 text-[10px] font-semibold text-teal-700">
+                  <span className="min-h-4 text-xs font-semibold text-teal-700">
                     {dateKey(date) === todayKey
                       ? localizedText("Hôm nay", "Today")
                       : ""}
@@ -1138,7 +1138,7 @@ export default function WeeklyShiftPrototype() {
                         <span className="block whitespace-normal break-words text-xs font-semibold leading-tight text-slate-800">
                           {employee.fullName}
                         </span>
-                        <span className="block whitespace-normal break-words text-[11px] leading-tight text-slate-500">
+                        <span className="block whitespace-normal break-words text-xs leading-tight text-slate-500">
                           {role ? localizedRole(role) : employee.position}
                         </span>
                       </span>
@@ -1167,19 +1167,19 @@ export default function WeeklyShiftPrototype() {
                             {shift?.shortLabel ?? "+"}
                           </span>
                           {shift && (
-                            <span className="text-[10px]">{shift.time}</span>
+                            <span className="text-xs">{shift.time}</span>
                           )}
                         </button>
                       );
                     })}
                     <div className="flex flex-col items-center gap-1">
                       <span
-                        className={`rounded-full px-1.5 py-1 text-[11px] font-bold ${hoursStyle}`}
+                        className={`rounded-full px-1.5 py-1 text-xs font-bold ${hoursStyle}`}
                       >
                         {hours} {localizedText("giờ", "hours")}
                       </span>
                       <span
-                        className={`min-h-4 text-[10px] font-semibold ${hours > 48 ? "text-rose-700" : "text-slate-500"}`}
+                        className={`min-h-4 text-xs font-semibold ${hours > 48 ? "text-rose-700" : "text-slate-500"}`}
                       >
                         {hours > 48
                           ? localizedText("Vượt 48 giờ", "Over 48 hours")
@@ -1213,7 +1213,7 @@ export default function WeeklyShiftPrototype() {
                     <span className="block text-xs font-semibold text-slate-800">
                       {localizedShift(code)} · {localizedRole(role)}
                     </span>
-                    <span className="block text-[10px] text-slate-500">
+                    <span className="block text-xs text-slate-500">
                       {localizedText(
                         `Cần ${required} người`,
                         `Needs ${required} employees`,
@@ -1243,7 +1243,7 @@ export default function WeeklyShiftPrototype() {
                       <span className="text-xs font-bold">
                         {count} / {required}
                       </span>
-                      <span className="text-[10px] font-semibold">
+                      <span className="text-xs font-semibold">
                         {missing > 0
                           ? localizedText(
                               `Thiếu ${missing}`,

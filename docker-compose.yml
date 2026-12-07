@@ -18,9 +18,10 @@ services:
 
   hotel-be:
     build:
-      context: ../HotelManagement_BE
+      context: ../KLTN_HotelManagementBE
     restart: unless-stopped
     environment:
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
       DB_HOST: postgres
       DB_PORT: "5432"
       DB_NAME: ${DB_NAME:-hotelmanagement}
@@ -60,6 +61,8 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.docker}
       GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in .env.docker}
       CHROMA_PERSIST_DIR: /app/chroma_data
+      BACKEND_URL: http://hotel-be:8081
+      CUSTOMER_FE_URL: ${CUSTOMER_FE_URL:-http://localhost:8080}
     ports:
       - "8000:8000"
     volumes:
@@ -67,12 +70,15 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
+      hotel-be:
+        condition: service_started
 
   staff-fe:
     build:
       context: .
       args:
-        VITE_API_URL: http://localhost:8081
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8081}
+        VITE_AI_URL: ${VITE_AI_URL:-http://localhost:8000}
         VITE_CLOUDINARY_CLOUD_NAME: ${VITE_CLOUDINARY_CLOUD_NAME:-${CLOUD_NAME:-}}
         VITE_CLOUDINARY_UPLOAD_PRESET: ${VITE_CLOUDINARY_UPLOAD_PRESET:-}
     restart: unless-stopped
@@ -85,8 +91,9 @@ services:
     build:
       context: ../SenViet_Customer_FE
       args:
-        VITE_API_URL: http://localhost:8081
-        VITE_SOCKET_URL: http://localhost:8085
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8081}
+        VITE_SOCKET_URL: ${VITE_SOCKET_URL:-http://localhost:8085}
+        VITE_AI_URL: ${VITE_AI_URL:-http://localhost:8000}
     restart: unless-stopped
     ports:
       - "8080:3000"

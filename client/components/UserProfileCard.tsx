@@ -27,7 +27,7 @@ export default function UserProfileCard({ onLogout, fullName, position }: UserPr
         </div>
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-white">{displayName}</p>
-            <p className="text-[10px] text-slate-400">{position?.trim() || auth.position?.trim() || t("common.branchManager")}</p>
+            <p className="text-xs text-slate-400">{position?.trim() || auth.position?.trim() || t("common.branchManager")}</p>
         </div>
         <button
           type="button"

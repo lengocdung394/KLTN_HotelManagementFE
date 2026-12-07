@@ -286,16 +286,16 @@ export default function CustomerWorkspace() {
                     <span className="min-w-0">
                       <span className="flex flex-wrap items-center gap-2">
                         <span className="font-semibold text-slate-900">{customer.name}</span>
-                        <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${tierStyle[customer.tier]}`}>{tierLabel(customer.tier)}</span>
+                        <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${tierStyle[customer.tier]}`}>{tierLabel(customer.tier)}</span>
                       </span>
                       <span className="mt-1 block truncate text-xs text-slate-500"><Phone size={12} className="mr-1 inline" />{customer.phone}</span>
                     </span>
                   </button>
                   <div className="grid flex-1 grid-cols-2 gap-3 border-t border-slate-200 pt-3 sm:grid-cols-4 xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-                    <div><span className="block text-[11px] text-slate-500">{t("customer.bookingCount")}</span><strong className="text-sm text-slate-800">{customer.visits}</strong></div>
-                    <div><span className="block text-[11px] text-slate-500">{t("customer.cancelledBookings")}</span><strong className="text-sm text-slate-800">{customer.cancelledBookings}</strong></div>
-                    <div><span className="block text-[11px] text-slate-500">{t("customer.bookingValue")}</span><strong className="text-sm text-slate-800">{formatMoney(customer.totalSpend)}</strong></div>
-                    <div><span className="block text-[11px] text-slate-500"><CalendarDays size={12} className="mr-1 inline" />{t("customer.latestBooking")}</span><strong className="text-xs text-slate-800">{formatBookingDate(customer.latestBookingAt)}</strong></div>
+                    <div><span className="block text-xs text-slate-500">{t("customer.bookingCount")}</span><strong className="text-sm text-slate-800">{customer.visits}</strong></div>
+                    <div><span className="block text-xs text-slate-500">{t("customer.cancelledBookings")}</span><strong className="text-sm text-slate-800">{customer.cancelledBookings}</strong></div>
+                    <div><span className="block text-xs text-slate-500">{t("customer.bookingValue")}</span><strong className="text-sm text-slate-800">{formatMoney(customer.totalSpend)}</strong></div>
+                    <div><span className="block text-xs text-slate-500"><CalendarDays size={12} className="mr-1 inline" />{t("customer.latestBooking")}</span><strong className="text-xs text-slate-800">{formatBookingDate(customer.latestBookingAt)}</strong></div>
                   </div>
                   <div className="flex items-center gap-2 xl:shrink-0">
                     <button
@@ -383,17 +383,17 @@ export default function CustomerWorkspace() {
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span className={`font-medium ${isInHouse ? "text-blue-800" : isCheckedOut ? "text-orange-800" : "text-slate-700"}`}><BedDouble size={13} className="mr-1 inline" />{t("customer.room")} {roomNumber}</span>
                                     {isCancelled && (
-                                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                                      <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                                         {t("customer.bookingStatuses.cancelled")}
                                       </span>
                                     )}
                                     {isInHouse && (
-                                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-xs font-semibold text-blue-700">
                                         {t("customer.bookingStatuses.inHouse")}
                                       </span>
                                     )}
                                     {isCheckedOut && (
-                                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700">
+                                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-xs font-semibold text-orange-700">
                                         {t("customer.bookingStatuses.checkedOut")}
                                       </span>
                                     )}
@@ -405,12 +405,12 @@ export default function CustomerWorkspace() {
                                   </p>
                                 </div>
                                 <div className="text-right">
-                                  <span className="block text-[10px] text-slate-500">{t("customer.roomCharge")}</span>
+                                  <span className="block text-xs text-slate-500">{t("customer.roomCharge")}</span>
                                   <strong className={`mt-0.5 block ${isCancelled ? "text-rose-700" : "text-slate-800"}`}>
                                     {formatMoney(Number.isFinite(roomPrice) ? roomPrice : 0)}
                                   </strong>
                                   {Number.isFinite(earlyCheckInFee) && earlyCheckInFee > 0 && (
-                                    <span className="mt-1 block text-[10px] font-medium text-amber-700">
+                                    <span className="mt-1 block text-xs font-medium text-amber-700">
                                       {i18n.language.startsWith("en") ? "Early check-in fee" : "Phí check-in sớm"}: {formatMoney(earlyCheckInFee)}
                                     </span>
                                   )}
@@ -442,7 +442,7 @@ export default function CustomerWorkspace() {
                 <BedDouble size={13} className="mr-1 inline" />{t("customer.room")} {roomNumber}
               </span>
               {isCancelled && (
-                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                   {t("customer.bookingStatuses.cancelled")}
                 </span>
               )}
@@ -454,7 +454,7 @@ export default function CustomerWorkspace() {
             </p>
           </div>
           <div className="text-right">
-            <span className="block text-[10px] text-slate-500">{t("customer.roomCharge")}</span>
+            <span className="block text-xs text-slate-500">{t("customer.roomCharge")}</span>
             <strong className={`mt-0.5 block ${isCancelled ? "text-rose-700" : "text-slate-800"}`}>
               {formatMoney(Number.isFinite(roomPrice) ? roomPrice : 0)}
             </strong>

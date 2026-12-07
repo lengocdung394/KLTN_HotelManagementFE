@@ -440,14 +440,14 @@ export default function ManagerShiftPlanner({ onDraftStatusChange }: { onDraftSt
             <article key={date} className="overflow-hidden rounded-xl border border-slate-200">
               <h3 className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 bg-slate-50 px-4 py-3 text-sm font-bold capitalize text-slate-800">
                 <span>{formatDay(date)}</span>
-                {date <= today && <span className="rounded-full bg-slate-200 px-2.5 py-1 text-[10px] font-semibold normal-case text-slate-600">{date === today ? localizedText("Hôm nay · chỉ xem", "Today · read-only") : localizedText("Đã qua · chỉ xem", "Past · read-only")}</span>}
+                {date <= today && <span className="rounded-full bg-slate-200 px-2.5 py-1 text-xs font-semibold normal-case text-slate-600">{date === today ? localizedText("Hôm nay · chỉ xem", "Today · read-only") : localizedText("Đã qua · chỉ xem", "Past · read-only")}</span>}
               </h3>
               <div className="grid gap-3 p-3 xl:grid-cols-3">
                 {shifts.map((shift) => (
                   <section key={shift.type} className="rounded-lg border border-slate-100 p-3">
                     <div className="mb-3 flex items-center justify-between">
                       <h4 className="text-sm font-bold text-slate-800">{shift.type === "Ca sáng" ? localizedText(shift.type, "Morning shift") : shift.type === "Ca chiều" ? localizedText(shift.type, "Afternoon shift") : localizedText(shift.type, "Night shift")}</h4>
-                      <span className="text-[11px] text-slate-500">{shift.time}</span>
+                      <span className="text-xs text-slate-500">{shift.time}</span>
                     </div>
                     <div className="space-y-3">
                       {roles.map((role) => (
@@ -481,7 +481,7 @@ export default function ManagerShiftPlanner({ onDraftStatusChange }: { onDraftSt
                             })}
                           </div>
                           {employeesForRole(role.name).length < role.count * shifts.length
-                            && <p className="mt-1 text-[10px] text-amber-700">{localizedText(`Chi nhánh có ${employeesForRole(role.name).length} người; cần ${role.count * shifts.length} người/ngày để bố trí đủ 3 ca.`, `The branch has ${employeesForRole(role.name).length} employees; ${role.count * shifts.length} per day are needed to cover all 3 shifts.`)}</p>}
+                            && <p className="mt-1 text-xs text-amber-700">{localizedText(`Chi nhánh có ${employeesForRole(role.name).length} người; cần ${role.count * shifts.length} người/ngày để bố trí đủ 3 ca.`, `The branch has ${employeesForRole(role.name).length} employees; ${role.count * shifts.length} per day are needed to cover all 3 shifts.`)}</p>}
                         </div>
                       ))}
                     </div>

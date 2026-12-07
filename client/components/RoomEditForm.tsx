@@ -235,10 +235,10 @@ export default function RoomEditForm({
                 {draft.images.map((image, index) => (
                   <div key={`${image}-${index}`} className="relative overflow-hidden rounded-lg border border-slate-200">
                     <img src={image} alt={t("room.editForm.roomImageAlt", { count: index + 1 })} className="h-24 w-full object-cover" />
-                    <button type="button" onClick={() => patch({ defaultImageIndex: index })} className={`absolute right-1 top-1 rounded-full px-2 py-1 text-[10px] font-bold ${draft.defaultImageIndex === index ? "bg-amber-400 text-white" : "bg-black/60 text-white"}`}>
+                    <button type="button" onClick={() => patch({ defaultImageIndex: index })} className={`absolute right-1 top-1 rounded-full px-2 py-1 text-xs font-bold ${draft.defaultImageIndex === index ? "bg-amber-400 text-white" : "bg-black/60 text-white"}`}>
                       {draft.defaultImageIndex === index ? t("room.editForm.defaultImage") : t("room.editForm.setDefaultImage")}
                     </button>
-                    <button type="button" onClick={() => removeImage(index)} className="absolute left-1 top-1 rounded-full bg-black/60 px-2 py-1 text-[10px] font-bold text-white">{t("common.delete")}</button>
+                    <button type="button" onClick={() => removeImage(index)} className="absolute left-1 top-1 rounded-full bg-black/60 px-2 py-1 text-xs font-bold text-white">{t("common.delete")}</button>
                   </div>
                 ))}
               </div>

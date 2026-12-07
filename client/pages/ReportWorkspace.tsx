@@ -627,7 +627,7 @@ export default function ReportWorkspace() {
                           : "text-slate-500 hover:bg-slate-50 hover:text-slate-800"
                       }`}
                     >
-                      <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-[10px] ${
+                      <span className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-md text-xs ${
                         activeReportSection === item.id ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-500"
                       }`}>
                         {index + 1}
@@ -758,7 +758,7 @@ export default function ReportWorkspace() {
                 <span className="text-slate-500">{localizedText("Tiền mặt", "Cash")}: <strong className="font-semibold text-green-700">{formatMoney(cashReceivedCash)}</strong></span>
                 <span className="text-slate-500">{localizedText("Chuyển khoản", "Bank transfer")}: <strong className="font-semibold text-sky-700">{formatMoney(cashReceivedBank)}</strong></span>
               </div>
-              <p className="mt-1 text-[11px] text-slate-400">{localizedText("Các giao dịch thu tiền thành công trong kỳ", "Successful payment transactions during this period")}</p>
+              <p className="mt-1 text-xs text-slate-400">{localizedText("Các giao dịch thu tiền thành công trong kỳ", "Successful payment transactions during this period")}</p>
             </article>
             <article className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-sm">
               <div className="flex items-center gap-2 text-rose-600">
@@ -793,7 +793,7 @@ export default function ReportWorkspace() {
               <div className="mb-5 flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu booking ${reportPeriodLabel}`, `Booking revenue ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText("Gồm doanh thu phòng và dịch vụ · VNĐ", "Room and service revenue · VND")}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText("Gồm doanh thu phòng và dịch vụ · VND", "Room and service revenue · VND")}</p>
                 </div>
                 <BedDouble size={18} className="text-blue-600" />
               </div>
@@ -833,7 +833,7 @@ export default function ReportWorkspace() {
               <div className="mb-5 flex items-start justify-between">
                 <div>
                   <h3 className="font-bold text-slate-900">{localizedText(`Doanh thu dịch vụ ${reportPeriodLabel}`, `Service revenue ${reportPeriodLabel}`)}</h3>
-                  <p className="mt-1 text-xs text-slate-400">{localizedText("Tính theo ngày xác nhận dịch vụ · VNĐ", "Based on the service confirmation date · VND")}</p>
+                  <p className="mt-1 text-xs text-slate-400">{localizedText("Tính theo ngày xác nhận dịch vụ · VND", "Based on the service confirmation date · VND")}</p>
                 </div>
                 <TrendingUp size={18} className="text-emerald-500" />
               </div>
@@ -1014,7 +1014,7 @@ export default function ReportWorkspace() {
                       <p className="text-xs font-semibold text-slate-500">{item.name}</p>
                     </div>
                     <p className="mt-3 text-2xl font-bold text-slate-900">{item.roomCount}</p>
-                    <p className="mt-1 text-[10px] text-slate-400">{t("report.rooms")}</p>
+                    <p className="mt-1 text-xs text-slate-400">{t("report.rooms")}</p>
                   </div>
                 ))}
               </div>

@@ -215,7 +215,7 @@ export default function InvoiceWorkspace() {
       {!isLoading && !isError && completedBookings.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1120px] table-fixed text-left">
-            <thead className="border-b border-slate-100 bg-slate-50/70 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+            <thead className="border-b border-slate-100 bg-slate-50/70 text-xs font-bold uppercase tracking-wider text-slate-400">
               <tr className="whitespace-nowrap">
                 <th className="w-16 whitespace-nowrap px-4 py-3">{localizedText("STT", "No.")}</th>
                 <th className="w-[14%] px-5 py-3">{localizedText("Khách hàng", "Guest")}</th>
@@ -243,7 +243,7 @@ export default function InvoiceWorkspace() {
                     <td className="whitespace-nowrap px-4 py-4 tabular-nums text-slate-500">{(safePage - 1) * pageSize + index + 1}</td>
                     <td className="px-5 py-4">
                       <p className="text-sm font-bold text-slate-900">{booking.customerName ?? localizedText("Khách hàng", "Guest")}</p>
-                      <span className="mt-1.5 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                      <span className="mt-1.5 inline-flex rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                         {localizedText("Đã check-out đủ", "Fully checked out")}
                       </span>
                     </td>

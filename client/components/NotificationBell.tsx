@@ -312,7 +312,7 @@ export default function NotificationBell() {
       >
         <Bell size={20} />
         {unreadCount > 0 && (
-          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold leading-none text-white ring-2 ring-white">
+          <span className="absolute right-0.5 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-xs font-bold leading-none text-white ring-2 ring-white">
             {unreadCount > 99 ? "99+" : unreadCount}
           </span>
         )}
@@ -427,7 +427,7 @@ export default function NotificationBell() {
                     <span className="mt-1 block whitespace-pre-line text-xs leading-5 text-slate-600">
                       {formatToastDescription(localizeNotificationDescription(notification.type, notification.description))}
                     </span>
-                    <span className="mt-1.5 block text-[11px] text-slate-400">{formatOccurredAt(notification.createdAt)}</span>
+                    <span className="mt-1.5 block text-xs text-slate-400">{formatOccurredAt(notification.createdAt)}</span>
                   </span>
                 </span>
               </button>

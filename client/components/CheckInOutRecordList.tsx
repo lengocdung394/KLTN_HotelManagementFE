@@ -126,7 +126,7 @@ export default function CheckInOutRecordList({
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                   <h4 className="truncate text-sm font-bold text-slate-900">{record.guest}</h4>
                   {record.identityNumber && <span className="text-xs text-slate-500">{localizedText("CCCD", "National ID")} <strong className="font-semibold text-slate-700">{record.identityNumber}</strong></span>}
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${record.roomPaid ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${record.roomPaid ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${record.roomPaid ? "bg-emerald-500" : "bg-rose-500"}`} />
                     {record.roomPaid ? localizedText("Đã thanh toán", "Paid") : localizedText("Chưa thanh toán đủ", "Payment incomplete")}
                   </span>
@@ -145,15 +145,15 @@ export default function CheckInOutRecordList({
             )}
             <div className="mt-4 grid gap-2 rounded-xl bg-slate-50 p-3 sm:grid-cols-3">
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{localizedText("Phòng", "Room")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{localizedText("Phòng", "Room")}</p>
                 <p className="mt-1 text-sm font-bold text-blue-700">{record.room.split(" · ")[0]} <span className="font-medium text-slate-500">{record.room.split(" · ")[1] ?? ""}</span></p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{localizedText("Số khách", "Guests")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{localizedText("Số khách", "Guests")}</p>
                 <p className="mt-1 text-sm font-semibold text-slate-800">{record.guests ?? 0}</p>
               </div>
               <div>
-                <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">{localizedText("Tổng tiền", "Total")}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{localizedText("Tổng tiền", "Total")}</p>
                 <p className="mt-1 text-sm font-bold text-slate-900">{formatVnd(totalAmount, i18n.language)}</p>
               </div>
             </div>
@@ -209,7 +209,7 @@ export default function CheckInOutRecordList({
             {!isCompleted && <Clock3 size={14} className="text-amber-600" />}
             {title} ({totalCount})
           </p>
-          <span className={`rounded-full px-2 py-1 text-[10px] font-semibold ${isCompleted ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{isCompleted ? localizedText("Đã xử lý", "Completed") : localizedText("Chờ xử lý", "Pending")}</span>
+          <span className={`rounded-full px-2 py-1 text-xs font-semibold ${isCompleted ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{isCompleted ? localizedText("Đã xử lý", "Completed") : localizedText("Chờ xử lý", "Pending")}</span>
         </div>
         {groupedRecords.map(renderRecord)}
         {groupedBookings.map((group) => {
@@ -296,7 +296,7 @@ export default function CheckInOutRecordList({
       <div className="border-b border-slate-100 last:border-0">
         <div className="flex items-center justify-between bg-slate-50 px-5 py-3">
           <p className="text-xs font-bold uppercase tracking-[0.08em] text-slate-500">{completedTitle} ({completedCount})</p>
-          <span className="rounded-full bg-emerald-50 px-2 py-1 text-[10px] font-semibold text-emerald-700">{localizedText("Đã xử lý", "Completed")}</span>
+          <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-semibold text-emerald-700">{localizedText("Đã xử lý", "Completed")}</span>
         </div>
         {paginatedCompletedEntries.map(({ group, record }) => {
           if (!group) return record ? renderRecord(record) : null;

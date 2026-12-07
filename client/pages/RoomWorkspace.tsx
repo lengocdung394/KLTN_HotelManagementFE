@@ -1914,8 +1914,8 @@ export default function RoomWorkspace() {
                   <div className="w-full max-w-lg rounded-[28px] border border-slate-200 bg-white p-5 shadow-[0_18px_60px_rgba(15,23,42,0.12)]" onMouseDown={(event) => event.stopPropagation()}>
                     <div className="mb-4 flex items-start justify-between gap-3">
                       <div>
-                        <h3 className="mt-2 text-[18px] font-bold leading-none tracking-[-0.02em] text-slate-600">{t("room.pricingConfig.editRoomType")}</h3>
-                        <h3 className="mt-2 text-[16px] font-black leading-none tracking-[-0.03em] text-slate-900">{localizedRoomType(entry.roomType)}</h3>
+                        <h3 className="mt-2 text-lg font-bold leading-none tracking-[-0.02em] text-slate-600">{t("room.pricingConfig.editRoomType")}</h3>
+                        <h3 className="mt-2 text-base font-black leading-none tracking-[-0.03em] text-slate-900">{localizedRoomType(entry.roomType)}</h3>
                       </div>
                       <button type="button" onClick={() => setEditingPricingType(null)} className="grid h-11 w-11 place-items-center rounded-2xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700">
                         <X size={20} />
@@ -1924,7 +1924,7 @@ export default function RoomWorkspace() {
 
                     <div className="space-y-3 text-sm">
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                           {t("room.pricingConfig.standardCapacity")}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
@@ -1933,12 +1933,12 @@ export default function RoomWorkspace() {
                           min="1"
                           value={draft.standardCapacity}
                           onChange={(event) => handlePricingDraftChange(entry.roomType, "standardCapacity", event.target.value)}
-                          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-[15px] font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-base font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                           {t("room.pricingConfig.extraGuestCapacity")}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
@@ -1947,12 +1947,12 @@ export default function RoomWorkspace() {
                           min="0"
                           value={draft.maxExtraGuests}
                           onChange={(event) => handlePricingDraftChange(entry.roomType, "maxExtraGuests", event.target.value)}
-                          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-[15px] font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                          className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-base font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                           {t("room.pricingConfig.pricePerNight")}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
@@ -1963,14 +1963,14 @@ export default function RoomWorkspace() {
                             step="1000"
                             value={draft.price}
                             onChange={(event) => handlePricingDraftChange(entry.roomType, "price", event.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-[15px] font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-base font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
                         </div>
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                           {t("room.pricingConfig.extraAdultFee")}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
@@ -1981,14 +1981,14 @@ export default function RoomWorkspace() {
                             step="1000"
                             value={draft.extraAdultFee}
                             onChange={(event) => handlePricingDraftChange(entry.roomType, "extraAdultFee", event.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-[15px] font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-base font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
                         </div>
                       </div>
 
                       <div>
-                        <label className="mb-1.5 block text-[13px] font-semibold text-slate-700">
+                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                           {t("room.pricingConfig.extraChildFee")}
                           <span className="ml-1 text-red-500">*</span>
                         </label>
@@ -1999,9 +1999,9 @@ export default function RoomWorkspace() {
                             step="1000"
                             value={draft.extraChildFee}
                             onChange={(event) => handlePricingDraftChange(entry.roomType, "extraChildFee", event.target.value)}
-                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-[15px] font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 pr-12 text-base font-semibold text-slate-800 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                           />
-                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
+                          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">{t("room.pricingConfig.currency")}</span>
                         </div>
                       </div>
                     </div>
@@ -2092,7 +2092,7 @@ export default function RoomWorkspace() {
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
+                          <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
                             {t("room.pricingConfig.roomCount", { count: entry.count })}
                           </span>
                           <button
@@ -2144,7 +2144,7 @@ export default function RoomWorkspace() {
     {showCreateBuilding && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-[1px]" onMouseDown={() => { if (!isCreatingBuilding) closeCreateBuildingModal(); }}>
       <div role="dialog" aria-modal="true" className="my-auto w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onMouseDown={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">{localizedText("Quản lý cơ sở vật chất", "FACILITY MANAGEMENT")}</p><h3 className="mt-1 font-serif text-lg font-bold text-slate-900">{editingBuildingId ? localizedText("Sửa tòa nhà", "Edit building") : localizedText("Tạo tòa nhà mới", "Create new building")}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{editingBuildingId ? localizedText("Cập nhật tên tòa nhà.", "Update the building name.") : localizedText("Nhập tên tòa nhà; mã sẽ được tạo sau khi lưu.", "Enter a building name; its code will be generated when saved.")}</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">{localizedText("Quản lý cơ sở vật chất", "FACILITY MANAGEMENT")}</p><h3 className="mt-1 text-lg font-bold text-slate-900">{editingBuildingId ? localizedText("Sửa tòa nhà", "Edit building") : localizedText("Tạo tòa nhà mới", "Create new building")}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{editingBuildingId ? localizedText("Cập nhật tên tòa nhà.", "Update the building name.") : localizedText("Nhập tên tòa nhà; mã sẽ được tạo sau khi lưu.", "Enter a building name; its code will be generated when saved.")}</p></div>
         <div className="flex shrink-0 items-center gap-2">
           {!editingBuildingId && <button type="button" onClick={() => setStructureImportTarget("buildings")} disabled={isCreatingBuilding} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"><Upload size={14} />{localizedText("Nhập từ Excel", "Import from Excel")}</button>}
           <button type="button" onClick={closeCreateBuildingModal} disabled={isCreatingBuilding || isUpdatingBuilding} aria-label={localizedText("Đóng", "Close")} className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"><X size={18} /></button>
@@ -2166,7 +2166,7 @@ export default function RoomWorkspace() {
     {showCreateFloor && <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/70 p-4 backdrop-blur-[1px]" onMouseDown={() => { if (!isCreatingFloor && !isUpdatingFloor) closeCreateFloorModal(); }}>
       <div role="dialog" aria-modal="true" className="my-auto w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl sm:p-6" onMouseDown={(event) => event.stopPropagation()}>
         <div className="flex items-start justify-between gap-4">
-          <div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">{t("room.floorManagement")}</p><h3 className="mt-1 font-serif text-lg font-bold text-slate-900">{editingFloor ? t("room.editFloor") : t("room.createFloor")}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{editingFloor ? t("room.editFloorDescription") : t("room.createFloorDescription")}</p></div>
+          <div><p className="text-xs font-bold uppercase tracking-wider text-blue-600">{t("room.floorManagement")}</p><h3 className="mt-1 text-lg font-bold text-slate-900">{editingFloor ? t("room.editFloor") : t("room.createFloor")}</h3><p className="mt-1 text-sm leading-5 text-slate-500">{editingFloor ? t("room.editFloorDescription") : t("room.createFloorDescription")}</p></div>
         <div className="flex shrink-0 items-center gap-2">
           {!editingFloor && <button type="button" onClick={() => setStructureImportTarget("floors")} disabled={isCreatingFloor || isUpdatingFloor} className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-100 disabled:opacity-50"><Upload size={14} />{localizedText("Nhập từ Excel", "Import from Excel")}</button>}
           <button type="button" onClick={closeCreateFloorModal} disabled={isCreatingFloor || isUpdatingFloor} aria-label={localizedText("Đóng", "Close")} className="shrink-0 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"><X size={18} /></button>
@@ -2189,11 +2189,11 @@ export default function RoomWorkspace() {
         <div className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-[26px] border border-slate-200 bg-[#f3f4f6] shadow-2xl" onMouseDown={(event) => event.stopPropagation()}>
           <div className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-4">
             <div>
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-blue-600">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
                 <span className="inline-flex h-2 w-2 rounded-full bg-blue-500" />
                 <span>{t(editingRoomId ? "room.editRoomBadge" : "room.createRoomBadge")}</span>
               </div>
-              <h3 className="mt-2 text-[28px] font-bold tracking-tight text-slate-900">{t(editingRoomId ? "room.editRoomTitle" : "room.createRoomTitle")}</h3>
+              <h3 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{t(editingRoomId ? "room.editRoomTitle" : "room.createRoomTitle")}</h3>
             </div>
             <button type="button" onClick={closeCreateRoomModal} aria-label={t("common.cancel")} className="rounded-xl p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700">
               <X size={20} />
@@ -2337,7 +2337,7 @@ export default function RoomWorkspace() {
                                 className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                               />
                               <span className="truncate">{localizedBedTypeName(String(bedType.name ?? bedType.bedTypeName ?? ""))}</span>
-                              {bedType.isExtraBed && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">{t("room.createForm.extraBed")}</span>}
+                              {bedType.isExtraBed && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">{t("room.createForm.extraBed")}</span>}
                             </label>
                             {selected && (
                               <label className="flex shrink-0 items-center gap-2 text-xs text-slate-500">
@@ -2501,7 +2501,7 @@ export default function RoomWorkspace() {
                     <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">{t("room.createForm.preview")}</p>
                     <h4 className="mt-2 text-xl font-bold text-slate-900">{localizedRoomType(createRoomForm.roomType)}</h4>
                   </div>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${statusStyle[createRoomForm.status] ?? "bg-emerald-50 text-emerald-700"}`}>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyle[createRoomForm.status] ?? "bg-emerald-50 text-emerald-700"}`}>
                     <span className="h-1.5 w-1.5 rounded-full bg-current" />
                     {localizedRoomStatus(createRoomForm.status)}
                   </span>
@@ -2611,7 +2611,7 @@ export default function RoomWorkspace() {
                 instructions={
                   <>
                     <p className="font-bold">{t("room.importDialog.zipStructure")}</p>
-                    <pre className="my-2 overflow-x-auto rounded-lg bg-amber-100/70 p-3 font-mono text-[11px] leading-5 text-amber-950">{`dulieuphong.zip
+                    <pre className="my-2 overflow-x-auto rounded-lg bg-amber-100/70 p-3 font-mono text-xs leading-5 text-amber-950">{`dulieuphong.zip
 └── dulieuphong/
     ├── phong.xlsx
     └── images/

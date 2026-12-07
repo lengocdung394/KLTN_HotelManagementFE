@@ -101,7 +101,7 @@ export default function LateCheckoutPreview({ records, isLoading = false, isErro
         <>
           <div className="overflow-x-auto rounded-lg border border-slate-200">
             <table className="w-full min-w-[900px] border-collapse text-left text-xs">
-            <thead className="bg-slate-50 text-[10px] font-bold uppercase tracking-wide text-slate-500">
+            <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wide text-slate-500">
               <tr>
                 <th className="whitespace-nowrap px-3 py-2.5">{localizedText("STT", "No.")}</th>
                 <th className="px-3 py-2.5">{localizedText("Phòng", "Room")}</th>
@@ -125,7 +125,7 @@ export default function LateCheckoutPreview({ records, isLoading = false, isErro
                   <td className="whitespace-nowrap px-3 py-2.5">{formatDateTime(record.scheduledCheckout, language)}</td>
                   <td className="whitespace-nowrap px-3 py-2.5">{formatDateTime(record.currentTime, language)}</td>
                   <td className="whitespace-nowrap px-3 py-2.5 font-semibold">{record.overdueDuration}</td>
-                  <td className="whitespace-nowrap px-3 py-2.5"><span title={`${localizedText("Dự kiến", "Scheduled")}: ${formatDateTime(record.scheduledCheckout, language)} · ${localizedText("Hiện tại", "Current")}: ${formatDateTime(record.currentTime, language)}`} className={`inline-flex rounded-full px-2 py-1 text-[10px] font-semibold ring-1 ring-inset ${levelStyle(record.level)}`}>{record.level}</span></td>
+                  <td className="whitespace-nowrap px-3 py-2.5"><span title={`${localizedText("Dự kiến", "Scheduled")}: ${formatDateTime(record.scheduledCheckout, language)} · ${localizedText("Hiện tại", "Current")}: ${formatDateTime(record.currentTime, language)}`} className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ring-1 ring-inset ${levelStyle(record.level)}`}>{record.level}</span></td>
                   <td className="whitespace-nowrap px-3 py-2.5 font-semibold">{record.currentSurcharge == null ? "-" : formatVnd(record.currentSurcharge, language)}</td>
                   <td className="whitespace-nowrap px-3 py-2 text-right"><button type="button" onClick={() => onCheckout?.(record)} className="inline-flex h-9 items-center gap-1.5 rounded-md bg-amber-600 px-3 text-xs font-semibold text-white transition hover:bg-amber-700"><LogOut size={14} />Check-out</button></td>
                 </tr>

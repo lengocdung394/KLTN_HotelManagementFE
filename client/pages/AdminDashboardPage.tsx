@@ -1500,12 +1500,12 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
               <Icon size={15} />
               {label}
               {id === "notifications" && notifications.some((notification) => !notification.read) && (
-                <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] text-white">
+                <span className="rounded-full bg-rose-500 px-1.5 py-0.5 text-xs text-white">
                   {notifications.filter((notification) => !notification.read).length}
                 </span>
               )}
               {id === "refund-approvals" && showRefundCount && (
-                <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
+                <span className="rounded-full bg-amber-400 px-1.5 py-0.5 text-xs font-bold text-amber-950">
                   {pendingRefundCount}
                 </span>
               )}
@@ -1678,7 +1678,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
 
               <div className="mt-5 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-2.5">
-                  <span className="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">{localizedText("Loại thông báo", "Notification type")}</span>
+                  <span className="mr-1 text-xs font-bold uppercase tracking-wider text-slate-500">{localizedText("Loại thông báo", "Notification type")}</span>
                   {(Object.keys(notificationCategoryLabels) as NotificationCategoryFilter[]).map((category) => (
                     <button
                       key={category}
@@ -1696,7 +1696,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                       }`}
                     >
                       {notificationCategoryLabels[category]}
-                      <span className={`ml-1.5 inline-flex min-w-5 justify-center rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
+                      <span className={`ml-1.5 inline-flex min-w-5 justify-center rounded-full px-1.5 py-0.5 text-xs leading-none ${
                         notificationCategoryFilter === category ? "bg-white/20" : "bg-black/5"
                       }`}>
                         {notificationCountForCategory(category)}
@@ -1766,7 +1766,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className={`break-words text-sm text-slate-900 ${notification.read ? "font-medium" : "font-bold"}`}>{localizeNotificationTitle(notification.type, notification.title)}</h3>
-                          <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${notificationCategoryStyles[notification.category].badge}`}>
+                          <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${notificationCategoryStyles[notification.category].badge}`}>
                             {notificationCategoryLabels[notification.category]}
                           </span>
                           {!notification.read && <span className="h-2 w-2 rounded-full bg-blue-600" aria-label={localizedText("Chưa đọc", "Unread")} />}
@@ -2017,7 +2017,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                       </label>
                       <label className="block text-sm font-semibold text-slate-700">
                         {localizedText("Mô tả", "Description")}
-                        <input value={bedTypeForm.description} onChange={(event) => setBedTypeForm({ ...bedTypeForm, description: event.target.value })} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-blue-400" placeholder={localizedText("Mô tả ngắn (không bắt buộc)", "Short description (optional)")} />
+                        <input value={bedTypeForm.description} onChange={(event) => setBedTypeForm({ ...bedTypeForm, description: event.target.value })} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 px-3 text-sm font-normal outline-none focus:border-blue-400" placeholder={localizedText("Mô tả ngắn", "Short description")} />
                       </label>
                       <label className="block text-sm font-semibold text-slate-700">
                         {localizedText("Loại giường", "Bed type")}
@@ -2350,7 +2350,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
               {branchPolicyError && <p role="alert" className="mt-2 text-xs text-rose-600">{branchPolicyError}</p>}
             </section>}
             <section className="mt-4 rounded-xl border border-slate-200 p-4">
-              <h3 className="font-semibold text-slate-900">{localizedText("Tài khoản admin chi nhánh", "Branch admin account")} <span className="font-mono text-xs font-medium text-slate-500">(ROLE_ADMIN)</span></h3>
+              <h3 className="font-semibold text-slate-900">{localizedText("Tài khoản admin chi nhánh", "Branch admin account")} <span className="text-xs font-medium text-slate-500">(ROLE_ADMIN)</span></h3>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {branchAdminAccountFields.map((field) => {
                   const errorKey = branchAdminErrorKeys[field.key];
@@ -2381,7 +2381,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
             </section>
             {branchAccountSections.map(({ key, title }) => (
               <section key={key} className="mt-4 rounded-xl border border-slate-200 p-4">
-                <h3 className="font-semibold text-slate-900">{localizedText(title, "Branch manager account")} <span className="font-mono text-xs font-medium text-slate-500">(ROLE_MANAGER)</span></h3>
+                <h3 className="font-semibold text-slate-900">{localizedText(title, "Branch manager account")} <span className="text-xs font-medium text-slate-500">(ROLE_MANAGER)</span></h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {branchAccountFields.map((field) => {
                     const errorKey = branchManagerErrorKeys[field.key];
@@ -3390,7 +3390,7 @@ function RoomPolicyEditor({
                   <td className="w-14 min-w-14 whitespace-nowrap px-3 py-3 tabular-nums text-slate-500">{index + 1}</td>
                   <td className="whitespace-nowrap px-3 py-3 font-semibold text-slate-900">{roomTypeName(roomType)}</td>
                   <td className="px-3 py-3">
-                    <span className={`whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${exists ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                    <span className={`whitespace-nowrap rounded-full px-2 py-1 text-xs font-semibold ${exists ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
                       {exists ? localizedText("Đã cấu hình", "Configured") : localizedText("Chưa cấu hình", "Not configured")}
                     </span>
                   </td>
@@ -3428,7 +3428,7 @@ function RoomPolicyEditor({
 
 function PolicyInput({ label, value, min = 0, onChange }: { label: string; value: number; min?: number; onChange: (value: string) => void }) {
   return (
-    <label className="block text-[11px] font-medium text-slate-500">
+    <label className="block text-xs font-medium text-slate-500">
       {label}
       <input type="number" min={min} step="any" value={value} onChange={(event) => onChange(event.target.value)} className="mt-1 h-9 w-full rounded-md border border-slate-200 px-2 text-xs text-slate-800 outline-none focus:border-blue-400" />
     </label>
