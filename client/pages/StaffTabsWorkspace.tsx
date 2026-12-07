@@ -376,7 +376,7 @@ function ManagerShiftOverview({
                             ? localizedText("Ca chiều", "Afternoon shift")
                             : localizedText("Ca đêm", "Night shift")}
                       </span>
-                      <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
+                      <span className="flex items-center gap-1 text-xs font-medium text-slate-500">
                         <Clock3 size={12} />
                         {shiftTime ||
                           localizedText("Chưa có lịch", "No schedule")}
@@ -398,7 +398,7 @@ function ManagerShiftOverview({
                                 ? localizedText(role.label, "Housekeeping")
                                 : localizedText(role.label, "Security")}
                             <span
-                              className={`ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold ${role.badge}`}
+                              className={`ml-auto rounded-full px-2 py-0.5 text-xs font-semibold ${role.badge}`}
                             >
                               {employees.length}
                             </span>
@@ -483,7 +483,7 @@ function ManagerShiftOverview({
                       <p className="text-xs font-bold text-slate-800">
                         {day.dayLabel}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-slate-500">
+                      <p className="mt-0.5 text-xs text-slate-500">
                         {day.dateDisplay}
                       </p>
                     </div>
@@ -515,7 +515,7 @@ function ManagerShiftOverview({
                         <span className="text-xs font-bold text-slate-800">
                           {shift.label}
                         </span>
-                        <span className="mt-1 text-[10px] text-slate-500">
+                        <span className="mt-1 text-xs text-slate-500">
                           {shift.type === "Ca sáng"
                             ? "06:00–14:00"
                             : shift.type === "Ca chiều"
@@ -560,10 +560,10 @@ function ManagerShiftOverview({
                                       className={`h-2 w-2 shrink-0 rounded-full ${roleStyle?.dot ?? shift.dot}`}
                                     />
                                     <span className="min-w-0">
-                                      <span className="block break-words text-[11px] font-semibold leading-tight text-slate-800">
+                                      <span className="block break-words text-xs font-semibold leading-tight text-slate-800">
                                         {assignment.employeeName}
                                       </span>
-                                      <span className="block truncate text-[10px] leading-tight text-slate-500">
+                                      <span className="block truncate text-xs leading-tight text-slate-500">
                                         {roleKey
                                           ? localizedText(
                                               roleStyles[roleKey].label,
@@ -581,7 +581,7 @@ function ManagerShiftOverview({
                                 );
                               })
                             ) : (
-                              <p className="flex min-h-20 items-center justify-center text-center text-[10px] text-slate-400">
+                              <p className="flex min-h-20 items-center justify-center text-center text-xs text-slate-400">
                                 {localizedText("Chưa phân ca", "Unassigned")}
                               </p>
                             )}
@@ -594,12 +594,20 @@ function ManagerShiftOverview({
               </div>
             </div>
           ) : (
-            <p className="rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
-              {localizedText(
-                "Chưa có lịch trực cho tuần này.",
-                "No shifts are scheduled for this week.",
-              )}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-amber-50 p-4 text-sm text-amber-800">
+              <span>
+                {localizedText(
+                  "Chưa có lịch trực cho tuần này.",
+                  "No shifts are scheduled for this week.",
+                )}
+              </span>
+              <Link
+                to="/staff?tab=shifts"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-amber-700"
+              >
+                {localizedText("Lập lịch phân ca", "Open shift planner")}
+              </Link>
+            </div>
           )}
         </section>
       )}
@@ -634,7 +642,7 @@ function EmployeeShiftRow({
   return (
     <div className="flex min-w-0 items-center gap-2.5 rounded-lg border border-white/80 bg-white p-2.5 shadow-sm">
       <span
-        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[10px] font-bold ${avatarClass}`}
+        className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-xs font-bold ${avatarClass}`}
       >
         {initials}
       </span>
@@ -643,13 +651,13 @@ function EmployeeShiftRow({
           {assignment.employeeName}
         </p>
         {translatedTask && (
-          <p className="mt-0.5 truncate text-[10px] text-slate-500">
+          <p className="mt-0.5 truncate text-xs text-slate-500">
             {translatedTask}
           </p>
         )}
       </div>
       <span
-        className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${badgeClass}`}
+        className={`shrink-0 rounded-full px-2 py-1 text-xs font-semibold ${badgeClass}`}
       >
         {localizedText("Đã phân ca", "Assigned")}
       </span>

@@ -156,15 +156,15 @@ export default function OverviewCalendarNew() {
                 {t("calendar.checkOut", "Ngày check-out")}
               </span>
               <span className="inline-flex items-center gap-2">
-                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] font-bold text-white">#1</span>
+                <span className="rounded bg-slate-700 px-1.5 py-0.5 text-xs font-bold text-white">#1</span>
                 {t("calendar.sameBookingMarker", "Cùng mã = cùng một booking")}
               </span>
             </div>
             <div className="grid grid-cols-[175px_repeat(7,minmax(90px,1fr))] border-b border-slate-100 bg-slate-50">
-              <div className="p-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">{t("calendar.room")}</div>
+              <div className="p-3 text-xs font-bold uppercase tracking-wider text-slate-400">{t("calendar.room")}</div>
               {days.map((day) => (
                 <div key={day.date} className={`border-l border-slate-100 p-3 text-center ${day.date === selectedDate ? "bg-blue-50" : ""}`}>
-                  <p className="text-[10px] font-bold uppercase text-slate-400">{day.label}</p>
+                  <p className="text-xs font-bold uppercase text-slate-400">{day.label}</p>
                   <p className={`mt-1 text-sm font-bold ${day.date === selectedDate ? "text-blue-700" : "text-slate-700"}`}>{day.number}</p>
                 </div>
               ))}
@@ -172,12 +172,12 @@ export default function OverviewCalendarNew() {
             {bookedRooms.map((room) => (
               <div key={room.roomId ?? room.roomNumber} className="grid min-h-[74px] grid-cols-[175px_repeat(7,minmax(90px,1fr))] border-b border-slate-100 last:border-0">
                 <div className="flex items-center gap-2.5 px-4">
-                  <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-slate-100 px-1 text-[10px] font-bold text-slate-600">
+                  <span className="grid h-8 min-w-8 place-items-center rounded-lg bg-slate-100 px-1 text-xs font-bold text-slate-600">
                     {room.roomNumber ?? "—"}
                   </span>
                   <span className="min-w-0">
                     <b className="block truncate text-xs text-slate-800">{room.roomTypeName ?? t("calendar.unknownRoomType", "Chưa rõ loại phòng")}</b>
-                    <small className="text-[10px] text-slate-400">{room.schedules?.length ?? 0} {t("calendar.bookingCount", "đặt phòng")}</small>
+                    <small className="text-xs text-slate-400">{room.schedules?.length ?? 0} {t("calendar.bookingCount", "đặt phòng")}</small>
                   </span>
                 </div>
                 {days.map((day) => {
@@ -195,10 +195,10 @@ export default function OverviewCalendarNew() {
                       {schedule && status ? (
                         <div
                           title={`${bookingMarker ? `${t("calendar.bookingMarker", "Booking")} ${bookingMarker} · ` : ""}${schedule.customerName ?? t("calendar.guestNotProvided", "Chưa có tên khách")} · ${schedule.bookingId ?? ""}`}
-                          className={`flex h-full min-h-12 flex-col justify-center rounded-lg px-2 py-1 text-[10px] font-semibold ${scheduleStatusStyle[status]}`}
+                          className={`flex h-full min-h-12 flex-col justify-center rounded-lg px-2 py-1 text-xs font-semibold ${scheduleStatusStyle[status]}`}
                         >
                           <span className="flex min-w-0 items-center gap-1">
-                            {bookingMarker && <span className="shrink-0 rounded bg-slate-700 px-1 py-0.5 text-[9px] leading-none text-white">{bookingMarker}</span>}
+                            {bookingMarker && <span className="shrink-0 rounded bg-slate-700 px-1 py-0.5 text-xs leading-none text-white">{bookingMarker}</span>}
                             <span className="truncate">{schedule.customerName ?? t("calendar.guestNotProvided", "Chưa có tên khách")}</span>
                           </span>
                           <span className="mt-0.5 truncate opacity-75">

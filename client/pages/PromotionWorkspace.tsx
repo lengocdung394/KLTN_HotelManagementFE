@@ -545,7 +545,7 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
               <h3 className="border-b border-blue-100 bg-blue-50 px-5 py-3.5 text-xs font-semibold text-blue-800">{card.label}</h3>
               <div className="px-5 py-4">
                 <p className="text-xl font-bold tracking-tight text-slate-900">{card.displayValue}</p>
-                <p className="mt-1 text-[11px] text-slate-400">{card.description}</p>
+                <p className="mt-1 text-xs text-slate-400">{card.description}</p>
               </div>
             </article>
           ))}
@@ -556,7 +556,7 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
             <div key={card.label} className={`rounded-xl border border-slate-200/80 p-4 shadow-sm ${card.accent ? "bg-[#28233f] text-white" : "bg-white"}`}>
               <p className={`text-xs font-medium ${card.accent ? "text-blue-200" : "text-slate-500"}`}>{card.label}</p>
               <p className="mt-2 text-xl font-bold tracking-tight">{card.displayValue}</p>
-              <p className={`mt-1 text-[11px] ${card.accent ? "text-blue-200" : "text-slate-400"}`}>{card.description}</p>
+              <p className={`mt-1 text-xs ${card.accent ? "text-blue-200" : "text-slate-400"}`}>{card.description}</p>
             </div>
           ))}
         </section>
@@ -1149,7 +1149,7 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
                               type="button"
                               onClick={() => copyCode(promotion.code)}
                               title={label("copyCode")}
-                              className="mt-1 inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600 transition hover:bg-slate-200"
+                              className="mt-1 inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-xs font-bold text-slate-600 transition hover:bg-slate-200"
                             >
                               <Copy size={11} />
                               {copied === promotion.code ? label("copied") : promotion.code}

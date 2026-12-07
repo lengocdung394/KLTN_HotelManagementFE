@@ -1093,10 +1093,10 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                             {visibleRoleColumns.name && <td className="break-words px-4 py-3 font-semibold text-slate-900">
                             <div className="flex flex-wrap items-center gap-2">
                               <span>{translateRoleName(role.code, role.name)}</span>
-                              {role.system && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">{localizedText("Hệ thống", "System")}</span>}
+                              {role.system && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">{localizedText("Hệ thống", "System")}</span>}
                             </div>
                             </td>}
-                            {visibleRoleColumns.code && <td className="break-all px-4 py-3 font-mono text-xs text-slate-600">{role.code}</td>}
+                            {visibleRoleColumns.code && <td className="break-all px-4 py-3 text-sm text-slate-600">{role.code}</td>}
                             {visibleRoleColumns.description && <td className="break-words px-4 py-3 text-slate-600">{translateRoleDescription(role.code, role.description) || "—"}</td>}
                             {visibleRoleColumns.count && <td className="px-4 py-3 text-center">
                             <span className="whitespace-nowrap rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700">
@@ -1337,7 +1337,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                               <td className="px-4 py-3 font-semibold text-slate-900">{permissionNameLabel(permission.name)}</td>
                             )}
                             {visibleCatalogColumns.code && (
-                              <td className="break-all px-4 py-3 font-mono text-xs text-slate-600">{permission.code}</td>
+                              <td className="break-all px-4 py-3 text-sm text-slate-600">{permission.code}</td>
                             )}
                             {visibleCatalogColumns.description && (
                               <td className="px-4 py-3 text-slate-600">{translateDisplayText(permission.description) || "—"}</td>
@@ -1475,7 +1475,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                       }}
                       placeholder="VIEW_SPECIAL_REPORT"
                       autoComplete="off"
-                      className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-mono text-sm font-normal outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${permissionFieldErrors.code ? "border-rose-400" : "border-slate-200"}`}
+                      className={`mt-1.5 h-10 w-full rounded-lg border px-3 text-sm font-normal outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${permissionFieldErrors.code ? "border-rose-400" : "border-slate-200"}`}
                     />
                     {permissionFieldErrors.code && <span id="permission-code-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{permissionFieldErrors.code}</span>}
                   </label>
@@ -1513,7 +1513,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                   {permissionFieldErrors.category && <span id="permission-category-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{permissionFieldErrors.category}</span>}
                 </label>
                 <label className="mt-3 block text-sm font-semibold text-slate-700">
-                  {localizedText("Mô tả (không bắt buộc)", "Description (optional)")}
+                  {localizedText("Mô tả", "Description")}
                   <textarea
                     value={permissionDescription}
                     aria-invalid={Boolean(permissionFieldErrors.description)}
@@ -1530,18 +1530,20 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                   {permissionFieldErrors.description && <span id="permission-description-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{permissionFieldErrors.description}</span>}
                 </label>
                 {catalogError && <p role="alert" className="mt-3 text-sm text-rose-600">{catalogError}</p>}
-                <button
-                  type="submit"
-                  disabled={isCreatingPermission || isUpdatingPermission || isPermissionCatalogLoading || isPermissionCatalogError}
-                  className={`mt-4 ${addActionButtonClassName}`}
-                >
-                  <Plus size={16} />
-                  {isCreatingPermission || isUpdatingPermission
-                    ? localizedText("Đang lưu...", "Saving...")
-                    : editingPermissionCode
-                      ? localizedText("Lưu thay đổi", "Save changes")
-                      : localizedText("Tạo quyền", "Create permission")}
-                </button>
+                <div className="mt-4 flex justify-end">
+                  <button
+                    type="submit"
+                    disabled={isCreatingPermission || isUpdatingPermission || isPermissionCatalogLoading || isPermissionCatalogError}
+                    className={addActionButtonClassName}
+                  >
+                    <Plus size={16} />
+                    {isCreatingPermission || isUpdatingPermission
+                      ? localizedText("Đang lưu...", "Saving...")
+                      : editingPermissionCode
+                        ? localizedText("Lưu thay đổi", "Save changes")
+                        : localizedText("Tạo quyền", "Create permission")}
+                  </button>
+                </div>
               </form>
             ) : (
               <div>
@@ -1634,7 +1636,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                         }}
                         placeholder="ROLE_RECEPTIONIST"
                         autoComplete="off"
-                        className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-mono text-sm font-normal outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${roleFieldErrors.code ? "border-rose-400" : "border-slate-200"}`}
+                        className={`mt-1.5 h-10 w-full rounded-lg border px-3 text-sm font-normal outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 ${roleFieldErrors.code ? "border-rose-400" : "border-slate-200"}`}
                       />
                       {roleFieldErrors.code && <span id="role-code-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{roleFieldErrors.code}</span>}
                     </label>
@@ -1656,7 +1658,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                       {roleFieldErrors.name && <span id="role-name-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{roleFieldErrors.name}</span>}
                     </label>
                     <label className="block text-sm font-semibold text-slate-700">
-                      {localizedText("Mô tả (không bắt buộc)", "Description (optional)")}
+                      {localizedText("Mô tả", "Description")}
                       <textarea
                         value={roleDescription}
                         disabled={Boolean(createdRoleCodeForPermissionRetry)}
@@ -1746,7 +1748,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                                       />
                                       <span className="min-w-0">
                                         <span className="block font-medium text-slate-800">{permissionNameLabel(permission.name)}</span>
-                                        <span className="block truncate font-mono text-[11px] text-slate-400">{permission.code}</span>
+                                        <span className="block truncate text-xs text-slate-400">{permission.code}</span>
                                       </span>
                                     </label>
                                   ))}
@@ -1838,7 +1840,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                     </span>
                   )}
                 </div>
-                <p className="mt-1 font-mono text-xs text-slate-600">
+                <p className="mt-1 text-xs text-slate-600">
                   {localizedText("Mã role", "Role code")}: {roleDetailsRole.code}
                 </p>
                 {roleDetailsRole.description && (
@@ -1877,7 +1879,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                       {group.permissions.map((permission) => (
                         <tr key={permission.code} className="align-top text-slate-700">
                           <td className="px-3 py-2.5 font-semibold text-slate-900">{permissionNameLabel(permission.name)}</td>
-                          <td className="whitespace-nowrap px-3 py-2.5 font-mono text-xs text-slate-600">{permission.code}</td>
+                          <td className="whitespace-nowrap px-3 py-2.5 text-sm text-slate-600">{permission.code}</td>
                           <td className="px-3 py-2.5 text-slate-600">{translateDisplayText(permission.description) || "—"}</td>
                         </tr>
                       ))}
@@ -2302,10 +2304,10 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                             </td>
                           )}
                           <td className="px-4 py-3 font-semibold text-slate-900">{permissionNameLabel(permission.name)}</td>
-                          <td className="whitespace-nowrap px-4 py-3 font-mono text-xs text-slate-600">{permission.code}</td>
+                          <td className="whitespace-nowrap px-4 py-3 text-sm text-slate-600">{permission.code}</td>
                           <td className="px-4 py-3 text-slate-600">{translateDisplayText(permission.description) || "—"}</td>
                           <td className="min-w-[110px] whitespace-nowrap px-4 py-3">
-                            <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-semibold ${
+                            <span className={`inline-flex whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold ${
                               permission.granted
                                 ? "bg-emerald-50 text-emerald-700"
                                 : "bg-slate-100 text-slate-600"
@@ -2413,17 +2415,17 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
             <div className="rounded-xl border border-slate-200 p-4">
               <h3 className="font-bold text-slate-900">{localizedText("Định dạng file Excel", "Excel file format")}</h3>
               <div className="mt-3 overflow-x-auto">
-                <table className="w-full min-w-[680px] text-left text-xs">
-                  <thead className="bg-slate-50 font-bold text-slate-600">
-                    <tr>{localizedPermissionHeaders.map((header) => <th key={header} className="px-2 py-2">{header}</th>)}</tr>
+                <table className="w-full min-w-[680px] text-left text-sm">
+                  <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <tr>{localizedPermissionHeaders.map((header) => <th key={header} className="px-3 py-2.5">{header}</th>)}</tr>
                   </thead>
                   <tbody>
                     <tr className="border-t border-slate-100 text-slate-600">
-                      <td className="px-2 py-2">{localizedText("Chọn từ danh sách", "Select from list")}</td>
-                      <td className="px-2 py-2">BOOKING_VIEW</td>
-                      <td className="px-2 py-2">{localizedText("Xem đặt phòng", "View bookings")}</td>
-                      <td className="px-2 py-2">{localizedText("Xem danh sách đặt phòng", "View the booking list")}</td>
-                      <td className="px-2 py-2">{localizedText("Đặt phòng", "Bookings")}</td>
+                      <td className="px-3 py-2.5">{localizedText("Chọn từ danh sách", "Select from list")}</td>
+                      <td className="px-3 py-2.5">BOOKING_VIEW</td>
+                      <td className="px-3 py-2.5">{localizedText("Xem đặt phòng", "View bookings")}</td>
+                      <td className="px-3 py-2.5">{localizedText("Xem danh sách đặt phòng", "View the booking list")}</td>
+                      <td className="px-3 py-2.5">{localizedText("Đặt phòng", "Bookings")}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -2441,7 +2443,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
             <h3 className="font-bold text-slate-900">{localizedText("Role có thể gán trong file", "Roles available for assignment in the file")}</h3>
             <div className="mt-3 flex flex-wrap gap-2">
               {roles.map((role) => (
-                <span key={role.code} className="rounded-full bg-slate-100 px-3 py-1.5 font-mono text-xs text-slate-700">
+                <span key={role.code} className="rounded-full bg-slate-100 px-3 py-1.5 text-xs text-slate-700">
                   {role.code}
                 </span>
               ))}
@@ -2548,9 +2550,9 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-2">
                               <h4 className="font-bold text-slate-900">{translateRoleName(role.code, role.name)}</h4>
-                              {role.system && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">{localizedText("Hệ thống", "System")}</span>}
+                              {role.system && <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">{localizedText("Hệ thống", "System")}</span>}
                             </div>
-                            <p className="mt-0.5 truncate font-mono text-xs text-slate-500">{role.code}</p>
+                            <p className="mt-0.5 truncate text-xs text-slate-500">{role.code}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-3">
@@ -2582,7 +2584,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                                         {permission.granted && <Check size={15} className="mt-0.5 shrink-0 text-emerald-600" />}
                                         <div className="min-w-0">
                                           <p className="text-sm font-semibold text-slate-800">{permissionNameLabel(permission.name)}</p>
-                                          <p className="mt-0.5 break-all font-mono text-[11px] text-slate-500">{permission.code}</p>
+                                          <p className="mt-0.5 break-all text-xs text-slate-500">{permission.code}</p>
                                           {permission.description && <p className="mt-1 text-xs leading-5 text-slate-500">{translateDisplayText(permission.description)}</p>}
                                         </div>
                                       </div>

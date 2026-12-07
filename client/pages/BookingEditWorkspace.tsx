@@ -703,7 +703,7 @@ export default function BookingEditWorkspace() {
                       </label>
                       <div className="mt-2 grid grid-cols-2 gap-2">
                         <div>
-                          <span className="text-[11px] text-slate-500">Check-in</span>
+                          <span className="text-xs text-slate-500">Check-in</span>
                           <input
                             type="date"
                             value={currentDateUpdate.checkIn}
@@ -713,7 +713,7 @@ export default function BookingEditWorkspace() {
                           />
                         </div>
                         <div>
-                          <span className="text-[11px] text-slate-500">Check-out</span>
+                          <span className="text-xs text-slate-500">Check-out</span>
                           <input
                             type="date"
                             value={currentDateUpdate.checkOut}
@@ -783,12 +783,12 @@ export default function BookingEditWorkspace() {
                                   <span className={`block truncate font-semibold ${isFullyCancelled ? "line-through" : ""}`}>
                                     {srvName}
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] text-slate-500">
+                                  <span className="mt-0.5 block text-xs text-slate-500">
                                     {localizedText("SL", "Qty")}: {serviceQuantity}
                                     {" · "}
                                     {localizedText("Đơn giá", "Unit price")}: {formatVnd(serviceUnitPrice, i18n.language)}
                                   </span>
-                                  <span className="mt-0.5 block text-[11px] text-slate-500">
+                                  <span className="mt-0.5 block text-xs text-slate-500">
                                     {localizedText("Thành tiền", "Subtotal")}: {formatVnd(serviceSubtotal, i18n.language)}
                                     {usedQuantity > 0 && ` · ${localizedText(`Đã dùng ${usedQuantity}`, `Used ${usedQuantity}`)}`}
                                     {isSrvCancelled && usedQuantity > 0 && ` · ${localizedText("đã bỏ phần chưa dùng", "unused portion removed")}`}

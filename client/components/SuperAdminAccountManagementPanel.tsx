@@ -746,7 +746,7 @@ export default function SuperAdminAccountManagementPanel({ view }: Props) {
                   {selectedAccount.accountId && (
                     <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
                       {localizedText("Mã tài khoản", "Account ID")}
-                      <input readOnly value={selectedAccount.accountId} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 font-mono font-normal text-slate-500" />
+                      <input readOnly value={selectedAccount.accountId} className="mt-1.5 h-10 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm font-normal text-slate-500" />
                     </label>
                   )}
                   {selectedAccount.accountType === "WALK_IN_CUSTOMER" && (

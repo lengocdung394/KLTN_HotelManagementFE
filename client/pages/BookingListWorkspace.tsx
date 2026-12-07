@@ -1553,26 +1553,26 @@ export default function BookingListWorkspace() {
                               <div className="flex flex-wrap items-center gap-2">
                                 <p className="font-bold text-slate-800">{localizedText("Phòng", "Room")}: {String(detail.roomNumber ?? detail.roomId ?? "-")}</p>
                                 {isRoomStayCompleted && (
-                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
+                                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">
                                     <Check size={12} aria-hidden="true" />
                                     {localizedText("Đã hoàn thành", "Completed")}
                                   </span>
                                 )}
                                 {isRoomCancelled && (
-                                  <span className="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-semibold text-rose-700">
+                                  <span className="inline-flex items-center rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                                     {localizedText("Đã hủy", "Cancelled")}
                                   </span>
                                 )}
                               </div>
                               {roomName && <p className="mt-0.5 text-slate-500">{localizedText("Loại phòng", "Room type")}: {roomName}</p>}
                               <div className="mt-1 flex flex-wrap gap-1.5">
-                                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">
+                                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-xs font-semibold text-blue-700">
                                   {localizedText("Người lớn", "Adults")}: {numAdults}
                                 </span>
-                                <span className="rounded-full bg-violet-50 px-2 py-0.5 text-[10px] font-semibold text-violet-700">
+                                <span className="rounded-full bg-violet-50 px-2 py-0.5 text-xs font-semibold text-violet-700">
                                   {localizedText("Trẻ em", "Children")}: {numChildren}
                                 </span>
-                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">
+                                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-700">
                                   {localizedText("Trẻ sơ sinh", "Infants")}: {numInfants}
                                 </span>
                               </div>
@@ -1580,7 +1580,7 @@ export default function BookingListWorkspace() {
                             {(detail.roomSubTotal !== undefined || detail.roomSubtotal !== undefined || hasEarlyCheckinFeeValue || hasLateCheckoutFeeValue || hasOtherSurchargesValue || serviceRequests.length > 0) && (
                               <div className="shrink-0 text-right">
                                 <strong className="text-blue-700">{localizedText("Tạm tính", "Subtotal")}: {money(detailSubtotal)}</strong>
-                                <p className="mt-0.5 text-[10px] text-slate-500">
+                                <p className="mt-0.5 text-xs text-slate-500">
                                   {localizedText("Phòng + phụ thu", "Room + surcharges")} {money(roomSubtotalWithSurcharges)} + {localizedText("dịch vụ", "services")} {money(serviceSubtotal)}
                                 </p>
                               </div>
@@ -1615,7 +1615,7 @@ export default function BookingListWorkspace() {
                             <p className="font-semibold text-slate-600">{localizedText("Dịch vụ", "Services")} ({serviceRequests.length})</p>
                             {serviceRequests.length > 0 ? (
                               <div className="mt-1">
-                                <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_5rem_6rem] gap-3 border-b border-slate-100 pb-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                                <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_5rem_6rem] gap-3 border-b border-slate-100 pb-1 text-xs font-semibold uppercase tracking-wide text-slate-400">
                                   <span>{localizedText("Tên dịch vụ", "Service")}</span>
                                   <span className="whitespace-nowrap text-right">{localizedText("Số lượng", "Quantity")}</span>
                                   <span className="text-right">{localizedText("Đơn giá", "Unit price")}</span>
@@ -1988,7 +1988,7 @@ export default function BookingListWorkspace() {
             </fieldset>
 
             <label className="mt-5 block text-sm font-semibold text-slate-700">
-              {localizedText("Lý do hủy (không bắt buộc)", "Cancellation reason (optional)")}
+              {localizedText("Lý do hủy", "Cancellation reason")}
               <textarea
                 rows={3}
                 maxLength={500}
@@ -2002,7 +2002,7 @@ export default function BookingListWorkspace() {
             <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50/50 p-4">
               {cancelRefundMethod === "BANK" && (
                 <>
-                  <p className="text-sm font-semibold text-slate-800">{localizedText("Thông tin tài khoản nhận hoàn (không bắt buộc)", "Refund bank account (optional)")}</p>
+                  <p className="text-sm font-semibold text-slate-800">{localizedText("Thông tin tài khoản nhận hoàn", "Refund bank account")}</p>
                   <p className="mt-1 text-xs text-slate-500">
                     {localizedText("Hỏi khách và nhập tại đây. Nếu khách vãng lai, nhập email để gửi xác nhận hủy và thông báo hoàn tiền. Nếu chưa có thông tin lúc hủy, có thể bổ sung trong trang Phê duyệt hoàn tiền.", "Ask the guest for these details and enter them here. For walk-in guests, enter an email to send the cancellation and refund updates. Details can also be added later on the Refund Approvals page.")}
                   </p>
@@ -2039,7 +2039,7 @@ export default function BookingListWorkspace() {
                 </>
               )}
               <label className={`${cancelRefundMethod === "BANK" ? "mt-3" : ""} block text-xs font-semibold text-slate-600`}>
-                {localizedText("Email khách nhận thông báo (không bắt buộc)", "Guest notification email (optional)")}
+                {localizedText("Email khách nhận thông báo", "Guest notification email")}
                 <input
                   type="email"
                   value={cancelRefundEmail}

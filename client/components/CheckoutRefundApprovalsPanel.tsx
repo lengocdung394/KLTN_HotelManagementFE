@@ -305,7 +305,7 @@ export default function CheckoutRefundApprovalsPanel({
                   <col style={{ width: "64px" }} />
                   {shownColumns.map((column) => <col key={column.id} style={{ width: `${column.width}px` }} />)}
                 </colgroup>
-                <thead className="bg-blue-50 text-[11px] uppercase tracking-wide text-blue-800">
+                <thead className="bg-blue-50 text-xs font-semibold uppercase tracking-wide text-blue-800">
                   <tr>
                     <th scope="col" className="whitespace-nowrap px-3 py-3">{localizedText("STT", "No.")}</th>
                     {shownColumns.map((column) => <th key={column.id} className="px-3 py-3">{localizedText(column.label[0], column.label[1])}</th>)}
@@ -502,7 +502,7 @@ function CheckoutRefundRow({
         {refund.customerPhone && <p className="mt-0.5 whitespace-nowrap text-xs text-slate-500">{refund.customerPhone}</p>}
       </td>}
       {visibleColumns.channel && <td className="px-3 py-4">
-        <span className={`inline-flex whitespace-nowrap rounded-full px-2 py-1 text-[10px] font-semibold ${
+        <span className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
           refund.bookingChannel === "ONLINE" ? "bg-sky-50 text-sky-700" : "bg-violet-50 text-violet-700"
         }`}>
           {refund.bookingChannel === "ONLINE"
@@ -512,14 +512,14 @@ function CheckoutRefundRow({
               : "—"}
         </span>
       </td>}
-      {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-xs leading-5 text-slate-600">{dateTime(refund.requestedAt)}</td>}
+      {visibleColumns.date && <td className="whitespace-nowrap px-3 py-4 text-sm leading-5 text-slate-600">{dateTime(refund.requestedAt)}</td>}
       {visibleColumns.paid && <td className="space-y-1 px-3 py-4">
-        <p><span className="text-xs text-slate-500">{localizedText("Đã thu", "Paid")}</span><br /><strong>{money(refund.paidAmount)}</strong></p>
-        <p><span className="text-xs text-slate-500">{localizedText("Hóa đơn cuối", "Final invoice")}</span><br /><strong>{money(refund.finalAmount)}</strong></p>
+        <p><span className="text-xs text-slate-500">{localizedText("Đã thu", "Paid")}</span><br /><strong className="text-sm font-semibold text-slate-800">{money(refund.paidAmount)}</strong></p>
+        <p><span className="text-xs text-slate-500">{localizedText("Hóa đơn cuối", "Final invoice")}</span><br /><strong className="text-sm font-semibold text-slate-800">{money(refund.finalAmount)}</strong></p>
       </td>}
       {visibleColumns.amount && <td className="px-3 py-4">
-        <p className="text-base font-bold tabular-nums text-slate-900">{money(refund.refundAmount)}</p>
-        <p className="mb-2 text-[10px] font-medium uppercase tracking-wide text-slate-400">{localizedText("Tổng tiền hoàn", "Total refund")}</p>
+        <p className="text-sm font-bold tabular-nums text-slate-900">{money(refund.refundAmount)}</p>
+        <p className="mb-2 text-xs font-medium text-slate-400">{localizedText("Tổng tiền hoàn", "Total refund")}</p>
       </td>}
       {visibleColumns.account && <td className="px-3 py-4">
         {isCashRefund ? (
@@ -881,7 +881,7 @@ function CheckoutRefundRow({
         <DialogHeader>
           <DialogTitle>{localizedText("Xác nhận hoàn tiền thủ công", "Confirm manual refund")} · {refund.bookingId}</DialogTitle>
           <DialogDescription>
-            {localizedText("Xác nhận đã hoàn tiền bên ngoài hệ thống. Mã giao dịch có thể nhập để đối soát, không bắt buộc.", "Confirm that the refund was completed outside the system. A transaction reference is optional.")}
+            {localizedText("Xác nhận đã hoàn tiền bên ngoài hệ thống. Có thể nhập mã giao dịch để đối soát.", "Confirm that the refund was completed outside the system. You may enter a transaction reference for reconciliation.")}
           </DialogDescription>
         </DialogHeader>
 
@@ -910,7 +910,7 @@ function CheckoutRefundRow({
             <span>{localizedText("Tôi xác nhận khoản hoàn tiền này đã được chuyển cho khách.", "I confirm this refund has been transferred to the guest.")}</span>
           </label>
           <label className="mt-3 block text-sm font-semibold text-slate-700">
-            {localizedText("Mã giao dịch (không bắt buộc)", "Transaction reference (optional)")}
+            {localizedText("Mã giao dịch", "Transaction reference")}
             <input
               value={note}
               onChange={(event) => setNote(event.target.value)}
