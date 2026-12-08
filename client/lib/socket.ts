@@ -1,6 +1,7 @@
 import { io, type Socket } from "socket.io-client";
 import { store } from "../store";
 import { baseApi } from "../services/baseApi";
+import { getAuthSessionItem } from "./authStorage";
 
 const SOCKET_URL =
   import.meta.env.VITE_SOCKET_URL || (import.meta.env.DEV ? "http://localhost:8085" : "");
@@ -154,10 +155,10 @@ const decodeJwtPayload = (token: string) => {
 };
 
 const getCurrentUserId = () => {
-  const directUserId = localStorage.getItem("userId") ?? localStorage.getItem("id");
+  const directUserId = getAuthSessionItem("userId") ?? getAuthSessionItem("id");
   if (directUserId) return directUserId;
 
-  const token = localStorage.getItem("accessToken");
+  const token = getAuthSessionItem("accessToken");
   if (!token) return "";
 
   const payload = decodeJwtPayload(token);
@@ -175,10 +176,10 @@ const getCurrentUserId = () => {
 };
 
 const getCurrentHotelId = () => {
-  const directHotelId = localStorage.getItem("hotelId");
+  const directHotelId = getAuthSessionItem("hotelId");
   if (directHotelId) return directHotelId;
 
-  const token = localStorage.getItem("accessToken");
+  const token = getAuthSessionItem("accessToken");
   if (!token) return "";
 
   const payload = decodeJwtPayload(token);
@@ -645,7 +646,7 @@ export const joinUserRoom = (userId: string | number | null) => {
 };
 
 export const joinHotelRoom = (hotelId: string | number | null) => {
-  const token = localStorage.getItem("accessToken") ?? "";
+  const token = getAuthSessionItem("accessToken") ?? "";
   if (hasJwtRole(token, "ROLE_SUPER_ADMIN")) {
     requestedHotelRoomId = null;
     console.info("🛡️ [Socket] Super Admin does not join a hotel room");

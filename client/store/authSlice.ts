@@ -1,4 +1,5 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { getAuthSessionItem, removeAuthSessionItem, setAuthSessionItem } from "../lib/authStorage";
 
 interface AuthState {
   token: string | null;
@@ -120,22 +121,15 @@ const getEmployeeIdFromToken = (token: string | null) => {
   }
 };
 
-const getStoredItem = (key: string): string | null => {
-  if (typeof window === "undefined" || typeof localStorage === "undefined") {
-    return null;
-  }
-  return localStorage.getItem(key);
-};
-
-const initialToken = getStoredItem("accessToken");
+const initialToken = getAuthSessionItem("accessToken");
 
 const initialState: AuthState = {
   token: initialToken,
-  fullName: getStoredItem("fullName"),
-  email: getStoredItem("email"),
-  position: getStoredItem("position"),
+  fullName: getAuthSessionItem("fullName"),
+  email: getAuthSessionItem("email"),
+  position: getAuthSessionItem("position"),
   ...getHotelFromToken(initialToken),
-  employeeId: getEmployeeIdFromToken(initialToken) ?? getStoredItem("id"),
+  employeeId: getEmployeeIdFromToken(initialToken) ?? getAuthSessionItem("id"),
   roles: getRolesFromToken(initialToken),
 };
 
@@ -156,20 +150,20 @@ const authSlice = createSlice({
       state.roles = getRolesFromToken(action.payload.token);
       if (action.payload.id != null) {
         state.employeeId = String(action.payload.id);
-        localStorage.setItem("id", String(action.payload.id));
+        setAuthSessionItem("id", String(action.payload.id));
       }
-      localStorage.setItem("accessToken", action.payload.token);
-      localStorage.setItem("fullName", action.payload.fullName);
-      localStorage.setItem("email", action.payload.email);
-      localStorage.setItem("position", action.payload.position);
+      setAuthSessionItem("accessToken", action.payload.token);
+      setAuthSessionItem("fullName", action.payload.fullName);
+      setAuthSessionItem("email", action.payload.email);
+      setAuthSessionItem("position", action.payload.position);
     },
     updateProfile: (state, action: PayloadAction<{ fullName: string; email: string; position: string }>) => {
       state.fullName = action.payload.fullName;
       state.email = action.payload.email;
       state.position = action.payload.position;
-      localStorage.setItem("fullName", action.payload.fullName);
-      localStorage.setItem("email", action.payload.email);
-      localStorage.setItem("position", action.payload.position);
+      setAuthSessionItem("fullName", action.payload.fullName);
+      setAuthSessionItem("email", action.payload.email);
+      setAuthSessionItem("position", action.payload.position);
     },
     logout: (state) => {
       state.token = null;
@@ -180,7 +174,8 @@ const authSlice = createSlice({
       state.hotelName = null;
       state.employeeId = null;
       state.roles = [];
-      localStorage.clear();
+      ["accessToken", "fullName", "email", "position", "id", "userId", "hotelId", "employeeId"]
+        .forEach(removeAuthSessionItem);
       sessionStorage.removeItem("accountPassword");
     },
   },

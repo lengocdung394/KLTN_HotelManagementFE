@@ -4,6 +4,7 @@ import { ArrowLeft, Calendar, RefreshCw, Save, Trash2, UserPlus, X } from "lucid
 import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 import { localizedText } from "../i18n";
+import { getAuthSessionItem } from "../lib/authStorage";
 import { formatVnd } from "../lib/currency";
 import { describeBookingModification } from "../lib/bookingModificationSummary";
 import BookingServiceSelector, { type ServiceSelection } from "../components/BookingServiceSelector";
@@ -303,7 +304,7 @@ export default function BookingEditWorkspace() {
   const [showDebugJson, setShowDebugJson] = useState(false);
 
   const currentPayload = useMemo<ManagementBookingModificationRequest>(() => {
-    const currentEmployeeId = String(employeeId ?? localStorage.getItem("id") ?? localStorage.getItem("employeeId") ?? "");
+    const currentEmployeeId = String(employeeId ?? getAuthSessionItem("id") ?? getAuthSessionItem("employeeId") ?? "");
 
     const roomUpdatesByDetailId = new Map<string, ManagementBookingModificationRequest["roomsToChange"][number]>();
     Object.entries(roomChanges)

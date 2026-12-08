@@ -94,7 +94,6 @@ export default function LoginPage({ onLogin }: LoginPageProps) {
     }
     try {
       const result = await login({ email, password }).unwrap();
-      localStorage.setItem("id", String(result.id));
       sessionStorage.removeItem("accountPassword");
       dispatch(setCredentials(result)); // result: { token, email, fullName }
       onLogin();

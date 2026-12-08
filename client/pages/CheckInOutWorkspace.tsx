@@ -17,6 +17,7 @@ import EarlyLateStayNotice from "../components/EarlyLateStayNotice";
 import CheckInOutRecordList, { type DailyRecord, type ServiceCharge } from "../components/CheckInOutRecordList";
 import CheckoutInvoice from "../components/CheckoutInvoice";
 import { useGetAllServicesQuery } from "../services/serviceApi";
+import { getAuthSessionItem } from "../lib/authStorage";
 import {
   useBulkCheckInMutation,
   useBulkCheckOutMutation,
@@ -1316,7 +1317,7 @@ export default function CheckInOutWorkspace() {
   }
 
   const cancelUnusedCheckoutServices = async (records: DailyRecord[]) => {
-    const requestEmployeeId = String(employeeId ?? localStorage.getItem("id") ?? localStorage.getItem("employeeId") ?? "");
+    const requestEmployeeId = String(employeeId ?? getAuthSessionItem("id") ?? getAuthSessionItem("employeeId") ?? "");
     if (!requestEmployeeId) {
       toast({
         variant: "destructive",
@@ -1745,7 +1746,7 @@ export default function CheckInOutWorkspace() {
       return;
     }
     const bookingId = String(linkedRecords.find((record) => record?.bookingId)?.bookingId ?? serviceRecord.bookingId ?? "");
-    const requestEmployeeId = String(employeeId ?? localStorage.getItem("id") ?? localStorage.getItem("employeeId") ?? "");
+    const requestEmployeeId = String(employeeId ?? getAuthSessionItem("id") ?? getAuthSessionItem("employeeId") ?? "");
     if (!bookingId || !requestEmployeeId) {
       toast({
         variant: "destructive",
@@ -1872,7 +1873,7 @@ export default function CheckInOutWorkspace() {
 
   const saveBookingDetailServiceEdits = async (updates: BookingServiceQuantityEdit[]) => {
     const bookingId = String(bookingDetailRecords?.[0]?.bookingId ?? "");
-    const requestEmployeeId = String(employeeId ?? localStorage.getItem("id") ?? localStorage.getItem("employeeId") ?? "");
+    const requestEmployeeId = String(employeeId ?? getAuthSessionItem("id") ?? getAuthSessionItem("employeeId") ?? "");
     if (!bookingId || !requestEmployeeId) {
       toast({
         variant: "destructive",
