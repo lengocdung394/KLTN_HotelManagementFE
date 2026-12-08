@@ -43,6 +43,7 @@ import { baseApi } from "../services/baseApi";
 import i18n, { localizedText } from "../i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { formatVnd } from "../lib/currency";
+import { localizeRefundErrorMessage } from "../lib/refundErrors";
 import { editActionButtonClassName } from "../lib/actionButtonStyles";
 
 const BOOKING_TABLE_COLUMNS = [
@@ -1053,7 +1054,7 @@ export default function BookingListWorkspace() {
           "The refund amount changed since the preview. The booking was not cancelled; review the updated amount.",
         ));
       } else {
-        setCancelError(message);
+        setCancelError(localizeRefundErrorMessage(message));
       }
     }
   };

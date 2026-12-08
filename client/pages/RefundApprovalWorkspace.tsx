@@ -21,6 +21,7 @@ import ListPagination from "../components/ListPagination";
 import FilterResultStatus from "../components/FilterResultStatus";
 import SearchableFilter from "../components/SearchableFilter";
 import { localizedText } from "../i18n";
+import { localizeRefundErrorMessage } from "../lib/refundErrors";
 import { toast } from "@/components/ui/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { useGetSuperAdminBranchDetailsQuery } from "../services/superAdminApi";
@@ -112,13 +113,16 @@ const errorMessage = (error: unknown) => {
     error?: string;
     message?: string;
   };
-  if (typeof apiError.data === "string") return apiError.data;
+  if (typeof apiError.data === "string") return localizeRefundErrorMessage(apiError.data);
   if (apiError.data && typeof apiError.data === "object") {
     const data = apiError.data as { message?: string; result?: { message?: string } };
-    if (data.message) return data.message;
-    if (data.result?.message) return data.result.message;
+    if (data.message) return localizeRefundErrorMessage(data.message);
+    if (data.result?.message) return localizeRefundErrorMessage(data.result.message);
   }
-  return apiError.message ?? apiError.error ?? localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
+  const message = apiError.message ?? apiError.error;
+  return message
+    ? localizeRefundErrorMessage(message)
+    : localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
 };
 
 const actionTitle: Record<CancellationAction, [string, string]> = {
