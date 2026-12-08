@@ -18,6 +18,7 @@ import { useGetAllServicesQuery } from "../services/serviceApi";
 import { useCreateCounterBookingMutation, type BookingListItem, useGetRoomMatrixQuery, type RoomMatrixResponse } from "../services/bookingApi";
 import { useGetCustomerByIdQuery } from "../services/customerApi";
 import { useModifyBookingMutation, type ManagementBookingModificationRequest } from "../services/managementBookingApi";
+import { getAuthSessionItem } from "../lib/authStorage";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
 import ListPagination from "../components/ListPagination";
 import { getServicePriceBreakdown, getServiceQuantityForRoom, sumRoomPriceForRange } from "../lib/bookingPricing";
@@ -1719,7 +1720,7 @@ export default function BookingWorkspace() {
   const submitBooking = async () => {
     if (bookingMutationInFlight.current) return;
     const customerId = bookingGuest.customerId ?? "";
-    const storedEmployeeId = localStorage.getItem("id");
+    const storedEmployeeId = getAuthSessionItem("id");
     const counterEmployeeId = storedEmployeeId ?? employeeId ?? "";
 
     console.log("==========================================");
@@ -2092,7 +2093,7 @@ export default function BookingWorkspace() {
       bookingMutationInFlight.current = false;
     }
   };
-  const storedEmployeeId = localStorage.getItem("id");
+  const storedEmployeeId = getAuthSessionItem("id");
   const bookingEmployeeId = storedEmployeeId ?? employeeId ?? "";
   const hasGuestDetails = isBookingGuestValid(bookingGuest);
   const goToServices = () => {

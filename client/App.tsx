@@ -23,6 +23,7 @@ import { canAccessModule, getModulePermissionForRoute } from "./lib/modulePermis
 import { localizedText } from "./i18n";
 import ChatWidget from "./components/ChatWidget";
 import BranchPhotoLoginSplash from "./components/BranchPhotoLoginSplash";
+import { getAuthSessionItem } from "./lib/authStorage";
 
 type AppRoutesProps = {
   authenticated: boolean;
@@ -166,10 +167,10 @@ function AccessDenied({ onLogout }: { onLogout: () => void }) {
 }
 
 const App = () => {
-  const [authenticated, setAuthenticated] = useState(() => Boolean(window.localStorage.getItem("accessToken")));
+  const [authenticated, setAuthenticated] = useState(() => Boolean(getAuthSessionItem("accessToken")));
 
   useEffect(() => {
-    const token = window.localStorage.getItem("accessToken");
+    const token = getAuthSessionItem("accessToken");
 
     if (authenticated && token) {
       initSocket(token);
@@ -186,7 +187,6 @@ const App = () => {
 
   const handleLogout = () => {
     window.localStorage.removeItem("staywise-authenticated");
-    window.localStorage.removeItem("accessToken");
     window.localStorage.removeItem("senviet_admin_copilot_session_v3");
     window.localStorage.removeItem("senviet_admin_copilot_messages_v3");
     store.dispatch(logout());

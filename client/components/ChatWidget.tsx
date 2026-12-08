@@ -27,6 +27,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { formatDisplayDate, formatDisplayDateTime } from "@/lib/dateTime";
 import { useTranslation } from "react-i18next";
+import { getAuthSessionItem } from "../lib/authStorage";
 import { toast } from "@/components/ui/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { useSendChatMessageMutation, useLazyGetChatHistoryQuery, type ChatMessage as ChatMessageType } from "@/services/chatApi";
@@ -346,7 +347,7 @@ function getUserStorageKey(email?: string | null, employeeId?: string | null): s
   const raw =
     email ||
     employeeId ||
-    (typeof window !== "undefined" ? localStorage.getItem("email") || localStorage.getItem("id") : null) ||
+    (typeof window !== "undefined" ? getAuthSessionItem("email") || getAuthSessionItem("id") : null) ||
     "guest";
   return raw.toLowerCase().trim().replace(/[^a-z0-9_]/g, "_");
 }
