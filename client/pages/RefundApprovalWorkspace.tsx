@@ -1209,7 +1209,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                           }
                         />
                         <label className="text-sm font-semibold text-slate-700">
-                          {localizedText("Tên chủ tài khoản *", "Account holder name *")}
+                          {localizedText("Tên chủ tài khoản", "Account holder name")} <span className="text-rose-600" aria-hidden="true">*</span>
                           <input
                             value={bankDetails.bankAccountName}
                             onChange={(event) => setBankDetails((current) => ({ ...current, bankAccountName: event.target.value }))}
@@ -1218,7 +1218,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                           />
                         </label>
                         <label className="text-sm font-semibold text-slate-700">
-                          {localizedText("Số tài khoản *", "Account number *")}
+                          {localizedText("Số tài khoản", "Account number")} <span className="text-rose-600" aria-hidden="true">*</span>
                           <input
                             inputMode="numeric"
                             value={bankDetails.bankAccountNumber}
@@ -1301,7 +1301,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                   }
                 />
                 <label className="text-sm font-semibold text-slate-700">
-                  {localizedText("Tên chủ tài khoản *", "Account holder name *")}
+                  {localizedText("Tên chủ tài khoản", "Account holder name")} <span className="text-rose-600" aria-hidden="true">*</span>
                   <input
                     value={bankDetails.bankAccountName}
                     onChange={(event) => setBankDetails((current) => ({ ...current, bankAccountName: event.target.value }))}
@@ -1310,7 +1310,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                   />
                 </label>
                 <label className="text-sm font-semibold text-slate-700">
-                  {localizedText("Số tài khoản *", "Account number *")}
+                  {localizedText("Số tài khoản", "Account number")} <span className="text-rose-600" aria-hidden="true">*</span>
                   <input
                     inputMode="numeric"
                     value={bankDetails.bankAccountNumber}

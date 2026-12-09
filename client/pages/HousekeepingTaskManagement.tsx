@@ -6,7 +6,7 @@ import {
   useAssignHousekeepingTaskMutation,
   useCompleteHousekeepingTaskByManagerMutation,
   useGetHotelHousekeepingTasksQuery,
-  useGetWeeklyShiftScheduleQuery,
+  useGetOnDutyHousekeepingAssignmentsQuery,
   type HousekeepingTask,
 } from "../services/shiftApi";
 
@@ -16,22 +16,6 @@ const statusLabel = (status: string) => {
   if (status === "NEEDS_ASSIGNMENT") return localizedText("Chờ phân công", "Awaiting assignment");
   if (status === "REASSIGNED") return localizedText("Đã phân công lại", "Reassigned");
   return localizedText("Đã giao việc", "Assigned");
-};
-
-const formatDate = (date: Date) =>
-  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-
-const mondayOf = (date: Date) => {
-  const monday = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-  return monday;
-};
-
-const getShiftWorkDate = (value: string) => {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return null;
-  if (date.getHours() < 6) date.setDate(date.getDate() - 1);
-  return formatDate(date);
 };
 
 export default function HousekeepingTaskManagement({ employeeMode = false }: { employeeMode?: boolean }) {
@@ -44,13 +28,18 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
   const [completeTaskByBranch, { isLoading: isCompleting }] = useCompleteHousekeepingTaskByManagerMutation();
   const [selectedEmployees, setSelectedEmployees] = useState<Record<string, string>>({});
   const [error, setError] = useState("");
+  const {
+    data: onDutyAssignments = [],
+    isLoading: isOnDutyLoading,
+    isError: isOnDutyError,
+  } = useGetOnDutyHousekeepingAssignmentsQuery(undefined, { pollingInterval: 30000 });
   const pendingTasks = tasks.filter((task) => task.status === "NEEDS_ASSIGNMENT");
   const assignedTasks = tasks.filter((task) => task.status !== "NEEDS_ASSIGNMENT");
 
   const assign = async (task: HousekeepingTask) => {
     const employeeId = selectedEmployees[task.id] ?? "";
     if (!employeeId) {
-      setError(localizedText(`Vui lòng chọn nhân viên buồng phòng đã được xếp lịch trong ngày cho phòng ${task.roomNumber}.`, `Select a housekeeping employee scheduled that day for room ${task.roomNumber}.`));
+      setError(localizedText(`Vui lòng chọn nhân viên buồng phòng đang trong ca trực cho phòng ${task.roomNumber}.`, `Select a housekeeping employee who is on duty for room ${task.roomNumber}.`));
       return;
     }
 
@@ -108,8 +97,8 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
                 <h3 className="font-bold text-slate-900">{localizedText("Cần phân công", "Awaiting assignment")}</h3>
                 <p className="mt-1 text-xs text-slate-500">
                   {employeeMode
-                    ? localizedText("Chọn nhân viên buồng phòng đã được xếp lịch trong ngày checkout.", "Select a housekeeping employee scheduled on the checkout workday.")
-                    : localizedText("Các phòng checkout đang chờ quản lý chọn nhân viên.", "Checked-out rooms waiting for a manager to assign an employee.")}
+                    ? localizedText("Chọn nhân viên buồng phòng đang trong ca trực hiện tại.", "Select a housekeeping employee who is on duty now.")
+                    : localizedText("Các phòng checkout đang chờ lễ tân hoặc quản lý chọn nhân viên.", "Checked-out rooms waiting for reception or a manager to assign an employee.")}
                 </p>
               </div>
               <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-800">{pendingTasks.length}</span>
@@ -131,6 +120,9 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
                   isCompleting={isCompleting}
                   employeeMode={employeeMode}
                   canComplete={Boolean(task.assignedEmployeeId)}
+                  onDutyAssignments={onDutyAssignments}
+                  isOnDutyLoading={isOnDutyLoading}
+                  isOnDutyError={isOnDutyError}
                 />
               ))}
               {pendingTasks.length === 0 && <p className="rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500">{localizedText("Không có phòng nào đang chờ phân công.", "No rooms are waiting for assignment.")}</p>}
@@ -161,6 +153,9 @@ export default function HousekeepingTaskManagement({ employeeMode = false }: { e
                   isCompleting={isCompleting}
                   employeeMode={employeeMode}
                   canComplete={Boolean(task.assignedEmployeeId)}
+                  onDutyAssignments={onDutyAssignments}
+                  isOnDutyLoading={isOnDutyLoading}
+                  isOnDutyError={isOnDutyError}
                 />
               ))}
               {assignedTasks.length === 0 && <p className="rounded-lg bg-slate-50 p-4 text-center text-sm text-slate-500">{localizedText("Chưa có công việc được giao.", "No tasks have been assigned.")}</p>}
@@ -183,6 +178,9 @@ function HousekeepingTaskCard({
   isCompleting,
   employeeMode = false,
   canComplete = false,
+  onDutyAssignments,
+  isOnDutyLoading,
+  isOnDutyError,
 }: {
   task: HousekeepingTask;
   isPending?: boolean;
@@ -194,21 +192,13 @@ function HousekeepingTaskCard({
   isCompleting: boolean;
   employeeMode?: boolean;
   canComplete?: boolean;
+  onDutyAssignments: Array<{ employeeId: string; employeeName: string; shiftType: string }>;
+  isOnDutyLoading: boolean;
+  isOnDutyError: boolean;
 }) {
-  const workDate = getShiftWorkDate(task.createdAt);
-  const weekStartDate = workDate ? formatDate(mondayOf(new Date(`${workDate}T00:00:00`))) : "";
-  const {
-    data: schedule,
-    isLoading,
-    isError,
-  } = useGetWeeklyShiftScheduleQuery(weekStartDate, { skip: !weekStartDate });
-  const shiftAssignments = schedule?.days
-    .find((day) => day.date === workDate)
-    ?.assignments.filter((assignment) => {
-      const normalizedRole = assignment.role.trim().toLocaleLowerCase("vi");
-      if (!normalizedRole.includes("buồng") && !normalizedRole.includes("buong") && !normalizedRole.includes("housekeeping")) return false;
-      return assignment.status === "SCHEDULED";
-    }) ?? [];
+  const isLoading = isOnDutyLoading;
+  const isError = isOnDutyError;
+  const shiftAssignments = onDutyAssignments;
   const currentEmployeeListed = shiftAssignments.some((assignment) => assignment.employeeId === task.assignedEmployeeId);
   const changedAssignee = Boolean(task.assignedEmployeeId && selectedEmployeeId !== task.assignedEmployeeId);
 
@@ -254,9 +244,9 @@ function HousekeepingTaskCard({
             ))}
           </select>
           {!isLoading && !isError && shiftAssignments.length === 0 && (
-            <p className="mt-1 text-xs text-amber-700">{localizedText("Chưa có nhân viên buồng phòng được xếp lịch trong ngày checkout này.", "No housekeeping employees were scheduled on this checkout workday.")}</p>
+            <p className="mt-1 text-xs text-amber-700">{localizedText("Hiện chưa có nhân viên buồng phòng trong ca trực.", "No housekeeping employees are currently on duty.")}</p>
           )}
-          {isError && <p role="alert" className="mt-1 text-xs text-rose-700">{localizedText("Không tải được lịch phân ca cho ngày checkout này.", "Could not load the shift schedule for this checkout workday.")}</p>}
+          {isError && <p role="alert" className="mt-1 text-xs text-rose-700">{localizedText("Không tải được danh sách nhân viên buồng phòng đang trực.", "Could not load housekeeping employees currently on duty.")}</p>}
         </div>
         {(isPending || changedAssignee) && (
           <button
