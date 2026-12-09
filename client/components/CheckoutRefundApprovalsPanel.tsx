@@ -6,6 +6,7 @@ import BankSelectionField from "./BankSelectionField";
 import ListPagination from "./ListPagination";
 import SearchableFilter from "./SearchableFilter";
 import { localizedText } from "../i18n";
+import { localizeRefundErrorMessage } from "../lib/refundErrors";
 import { toast } from "@/components/ui/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "./ui/dialog";
@@ -37,7 +38,10 @@ const dateTime = (value?: string | null) => {
 const getErrorMessage = (error: unknown) => {
   if (!error || typeof error !== "object") return localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
   const apiError = error as { data?: { message?: string }; error?: string; message?: string };
-  return apiError.data?.message ?? apiError.message ?? apiError.error ?? localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
+  const message = apiError.data?.message ?? apiError.message ?? apiError.error;
+  return message
+    ? localizeRefundErrorMessage(message)
+    : localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
 };
 
 const CHECKOUT_REFUND_COLUMNS = [

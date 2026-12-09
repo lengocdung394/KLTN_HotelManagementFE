@@ -49,6 +49,24 @@ describe("localizeNotificationDescription", () => {
     )).toBe("Booking #BK202611274090 was cancelled: Payment window expired");
   });
 
+  it("translates refund request and completion notifications", () => {
+    expect(localizeNotificationDescription(
+      "BOOKING_REFUND_REQUESTED",
+      "Booking #BK202612089703 có yêu cầu hoàn 7.500đ (trạng thái: REFUND_REVIEW_PENDING). Dự kiến xử lý trong vòng 1–3 ngày.",
+    )).toBe("Booking #BK202612089703 refund requested: 7.500 VND (status: Pending refund review). Expected processing time: 1–3 days.");
+    expect(localizeNotificationDescription(
+      "BOOKING_REFUND_COMPLETED",
+      "Đã xác nhận hoàn 7.500đ cho booking #BK202612089703.",
+    )).toBe("Refund of 7.500 VND confirmed for booking #BK202612089703.");
+  });
+
+  it("translates staff cancellation reasons in booking notifications", () => {
+    expect(localizeNotificationDescription(
+      "BOOKING_CANCELLED",
+      "Booking #BK202612089703 đã bị hủy: Nhân viên yêu cầu hủy booking",
+    )).toBe("Booking #BK202612089703 was cancelled: Staff requested cancellation");
+  });
+
   it("translates service notification labels and status", () => {
     expect(localizeNotificationDescription(
       "SERVICE_CREATED",

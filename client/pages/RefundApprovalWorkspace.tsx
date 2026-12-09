@@ -21,6 +21,7 @@ import ListPagination from "../components/ListPagination";
 import FilterResultStatus from "../components/FilterResultStatus";
 import SearchableFilter from "../components/SearchableFilter";
 import { localizedText } from "../i18n";
+import { localizeRefundErrorMessage } from "../lib/refundErrors";
 import { toast } from "@/components/ui/use-toast";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { useGetSuperAdminBranchDetailsQuery } from "../services/superAdminApi";
@@ -112,13 +113,16 @@ const errorMessage = (error: unknown) => {
     error?: string;
     message?: string;
   };
-  if (typeof apiError.data === "string") return apiError.data;
+  if (typeof apiError.data === "string") return localizeRefundErrorMessage(apiError.data);
   if (apiError.data && typeof apiError.data === "object") {
     const data = apiError.data as { message?: string; result?: { message?: string } };
-    if (data.message) return data.message;
-    if (data.result?.message) return data.result.message;
+    if (data.message) return localizeRefundErrorMessage(data.message);
+    if (data.result?.message) return localizeRefundErrorMessage(data.result.message);
   }
-  return apiError.message ?? apiError.error ?? localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
+  const message = apiError.message ?? apiError.error;
+  return message
+    ? localizeRefundErrorMessage(message)
+    : localizedText("Đã xảy ra lỗi. Vui lòng thử lại.", "Something went wrong. Please try again.");
 };
 
 const actionTitle: Record<CancellationAction, [string, string]> = {
@@ -1205,7 +1209,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                           }
                         />
                         <label className="text-sm font-semibold text-slate-700">
-                          {localizedText("Tên chủ tài khoản *", "Account holder name *")}
+                          {localizedText("Tên chủ tài khoản", "Account holder name")} <span className="text-rose-600" aria-hidden="true">*</span>
                           <input
                             value={bankDetails.bankAccountName}
                             onChange={(event) => setBankDetails((current) => ({ ...current, bankAccountName: event.target.value }))}
@@ -1214,7 +1218,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                           />
                         </label>
                         <label className="text-sm font-semibold text-slate-700">
-                          {localizedText("Số tài khoản *", "Account number *")}
+                          {localizedText("Số tài khoản", "Account number")} <span className="text-rose-600" aria-hidden="true">*</span>
                           <input
                             inputMode="numeric"
                             value={bankDetails.bankAccountNumber}
@@ -1297,7 +1301,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                   }
                 />
                 <label className="text-sm font-semibold text-slate-700">
-                  {localizedText("Tên chủ tài khoản *", "Account holder name *")}
+                  {localizedText("Tên chủ tài khoản", "Account holder name")} <span className="text-rose-600" aria-hidden="true">*</span>
                   <input
                     value={bankDetails.bankAccountName}
                     onChange={(event) => setBankDetails((current) => ({ ...current, bankAccountName: event.target.value }))}
@@ -1306,7 +1310,7 @@ export default function RefundApprovalWorkspace({ branches }: Props) {
                   />
                 </label>
                 <label className="text-sm font-semibold text-slate-700">
-                  {localizedText("Số tài khoản *", "Account number *")}
+                  {localizedText("Số tài khoản", "Account number")} <span className="text-rose-600" aria-hidden="true">*</span>
                   <input
                     inputMode="numeric"
                     value={bankDetails.bankAccountNumber}

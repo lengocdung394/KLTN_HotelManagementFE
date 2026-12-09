@@ -129,6 +129,28 @@ const localizeBookingDescription = (description: string) =>
     .replace(/Phương thức:/gi, "Payment method:")
     .replace(/Nội dung cập nhật:/gi, "Update details:")
     .replace(/Booking #([^\s]+) đã bị hủy/gi, "Booking #$1 was cancelled")
+    .replace(/Khách hàng yêu cầu hủy booking/gi, "Guest requested cancellation")
+    .replace(/Nhân viên yêu cầu hủy booking/gi, "Staff requested cancellation")
+    .replace(
+      /Booking #(\S+) có yêu cầu hoàn (.+?)đ \(trạng thái: ([A-Z_]+)\)\. Dự kiến xử lý trong vòng 1[–-]3 ngày\.?/gi,
+      (_, bookingId: string, amount: string, status: string) => {
+        const refundStatus = {
+          REFUND_BANK_DETAILS_REQUIRED: "Bank details required",
+          REFUND_REVIEW_PENDING: "Pending refund review",
+          REFUND_APPROVED: "Approved",
+          REFUND_REJECTED: "Rejected",
+          PAYOUT_PROCESSING: "Payout processing",
+          PAYOUT_FAILED: "Payout failed",
+          REFUNDED: "Refunded",
+          NO_REFUND_REQUIRED: "No refund required",
+        }[status] ?? status.replace(/_/g, " ").toLocaleLowerCase();
+        return `Booking #${bookingId} refund requested: ${amount} VND (status: ${refundStatus}). Expected processing time: 1–3 days.`;
+      },
+    )
+    .replace(
+      /Đã xác nhận hoàn (.+?)đ cho booking #([^\s.]+)\.?/gi,
+      "Refund of $1 VND confirmed for booking #$2.",
+    )
     .replace(/Quá thời gian chờ thanh toán/gi, "Payment window expired")
     .replace(/điều chỉnh (\d+) phòng\/khung ngày\/số khách/gi, (_, count: string) =>
       `adjust ${count} ${Number(count) === 1 ? "room" : "rooms"}, stay dates, or guest count`,

@@ -65,6 +65,11 @@ export const shiftApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<ShiftAssignment[]>) => response.result,
       providesTags: ["Staff"],
     }),
+    getOnDutyHousekeepingAssignments: builder.query<ShiftAssignment[], void>({
+      query: () => ({ url: "/staff-shifts/on-duty-housekeeping", method: "GET" }),
+      transformResponse: (response: ApiResponse<ShiftAssignment[]>) => response.result,
+      providesTags: ["Staff"],
+    }),
     getWeeklyShiftSchedule: builder.query<WeeklyShiftSchedule, string>({
       query: (weekStartDate) => ({
         url: "/staff-shifts/weekly",
@@ -145,6 +150,7 @@ export const shiftApi = baseApi.injectEndpoints({
 
 export const {
   useGetTodayShiftAssignmentsQuery,
+  useGetOnDutyHousekeepingAssignmentsQuery,
   useGetWeeklyShiftScheduleQuery,
   useSaveWeeklyShiftScheduleMutation,
   useClearWeeklyShiftScheduleMutation,
