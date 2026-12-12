@@ -17,6 +17,7 @@ import ClearSearchButton from "../components/ClearSearchButton";
 import FilterResultStatus from "../components/FilterResultStatus";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { localizedText } from "../i18n";
+import { hasBranchManagementRole } from "../lib/employeeRoles";
 
 const PROMOTION_TABLE_COLUMNS = [
   { id: "program", labelKey: "promotion.programName", width: 320 },
@@ -132,7 +133,7 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
   const dispatch = useAppDispatch();
   const { hotelId, roles } = useAppSelector((state) => state.auth);
   const isSystemAdmin = roles.includes("ROLE_SUPER_ADMIN");
-  const canManagePromotions = roles.includes("ROLE_MANAGER") || roles.includes("ROLE_SUPER_ADMIN");
+  const canManagePromotions = hasBranchManagementRole(roles) || roles.includes("ROLE_SUPER_ADMIN");
   const canViewPromotionUsage = roles.some((role) => ["ROLE_MANAGER", "ROLE_ADMIN", "ROLE_SUPER_ADMIN"].includes(role));
   const hasHotelId = Boolean(hotelId) && !Number.isNaN(Number(hotelId));
   const [selectedBranchId, setSelectedBranchId] = useState("");

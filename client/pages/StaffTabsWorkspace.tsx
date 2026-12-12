@@ -24,7 +24,7 @@ import {
   type EmployeeRecord,
 } from "../services/employeeApi";
 import { useAppSelector } from "../store/hooks";
-import { isEmployeePortalUser } from "../lib/employeeRoles";
+import { hasBranchManagementRole, isEmployeePortalUser } from "../lib/employeeRoles";
 import { localizedText } from "../i18n";
 
 type StaffTab = "today" | "employees" | "shifts" | "tasks" | "weekly-demo";
@@ -751,7 +751,7 @@ export default function StaffTabsWorkspace({
         </div>
       )}
       {(tab === "shifts" || tab === "weekly-demo") &&
-        roles.includes("ROLE_MANAGER") &&
+        hasBranchManagementRole(roles) &&
         (isEmployeesLoading ? (
           <p className="mt-5 rounded-xl bg-white p-5 text-sm text-slate-500">
             {localizedText(

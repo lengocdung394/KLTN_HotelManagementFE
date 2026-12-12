@@ -45,6 +45,15 @@ const normalizeCalendarDateKey = (value: Date | string) => {
   return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, "0")}-${String(parsed.getDate()).padStart(2, "0")}`;
 };
 
+export const isCalendarMonthOutsideDateRange = (month: Date, minDate?: Date, maxDate?: Date) => {
+  const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+  const monthEnd = new Date(month.getFullYear(), month.getMonth() + 1, 0);
+  const minDay = minDate && new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
+  const maxDay = maxDate && new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate());
+
+  return Boolean((minDay && monthEnd < minDay) || (maxDay && monthStart > maxDay));
+};
+
 export default function DatePickerPopover({
   value,
   onChange,
@@ -112,10 +121,8 @@ export default function DatePickerPopover({
   const firstDayOfMonth = new Date(pickerYear, pickerMonthIndex, 1).getDay();
   const daysInMonth = new Date(pickerYear, pickerMonthIndex + 1, 0).getDate();
   const today = new Date();
-  const isTodayOutsideDateRange = Boolean(
-    (minDate && today < new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate()))
-    || (maxDate && today > new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate())),
-  );
+  const previousMonth = new Date(pickerYear, pickerMonthIndex - 1, 1);
+  const isPreviousMonthOutsideDateRange = isCalendarMonthOutsideDateRange(previousMonth, minDate, maxDate);
   const selectedDateLabel = value?.toLocaleDateString(
     i18n.language.startsWith("en") ? "en-US" : "vi-VN",
     { day: "2-digit", month: "2-digit", year: "numeric" },
@@ -148,11 +155,10 @@ export default function DatePickerPopover({
         <div className="flex items-center justify-between pb-3">
           <button
             type="button"
-            disabled={isTodayOutsideDateRange}
+            disabled={isPreviousMonthOutsideDateRange}
             onClick={() => {
-              const nextMonth = new Date(pickerYear, pickerMonthIndex - 1, 1);
-              setPickerMonth(nextMonth);
-              onMonthChange?.(nextMonth);
+              setPickerMonth(previousMonth);
+              onMonthChange?.(previousMonth);
             }}
             className="rounded-lg p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label={i18n.language.startsWith("en") ? "Previous month" : "Tháng trước"}

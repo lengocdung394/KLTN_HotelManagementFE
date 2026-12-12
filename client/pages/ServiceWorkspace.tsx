@@ -29,6 +29,7 @@ import { FilterResetButton } from "../components/SearchableFilter";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { formatVnd } from "../lib/currency";
 import { addActionButtonClassName, editActionButtonClassName } from "../lib/actionButtonStyles";
+import { hasBranchManagementRole } from "../lib/employeeRoles";
 
 const SERVICE_TABLE_COLUMNS = [
   { id: "name", labelKey: "serviceWorkspace.serviceName", width: 240 },
@@ -278,7 +279,7 @@ export default function ServiceWorkspace({ branches = [], mode = "catalog" }: { 
 
   const { hotelId, roles } = useAppSelector((state) => state.auth);
   const isSystemAdmin = roles.includes("ROLE_SUPER_ADMIN");
-  const canManageServices = roles.includes("ROLE_MANAGER") || roles.includes("ROLE_SUPER_ADMIN");
+  const canManageServices = hasBranchManagementRole(roles) || roles.includes("ROLE_SUPER_ADMIN");
   const hotelName = useAppSelector((state) => state.auth.hotelName);
   const hasHotelId = Boolean(hotelId) && !Number.isNaN(Number(hotelId));
   const canConfirmServiceUsage = !isSystemAdmin && hasHotelId && roles.some((role) =>

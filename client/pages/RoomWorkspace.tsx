@@ -31,6 +31,7 @@ import {
 } from "../lib/roomLocalization";
 import { formatVnd } from "../lib/currency";
 import { addActionButtonClassName, editIconButtonClassName } from "../lib/actionButtonStyles";
+import { hasBranchManagementRole } from "../lib/employeeRoles";
 import { getRoomImportErrorMessage, getRoomImportStatus, isRoomImportFinished, startRoomImport } from "../services/roomImportApi";
 import { uploadRoomImagesToCloudinary } from "../services/cloudinaryUploadApi";
 
@@ -336,7 +337,7 @@ export default function RoomWorkspace() {
   const location = useLocation();
   const dispatch = useAppDispatch();
   const { hotelId, hotelName, roles } = useAppSelector((state) => state.auth);
-  const canManageRooms = roles.includes("ROLE_MANAGER") || roles.includes("ROLE_SUPER_ADMIN");
+  const canManageRooms = hasBranchManagementRole(roles) || roles.includes("ROLE_SUPER_ADMIN");
   const canUpdateRoomStatus = canManageRooms || roles.includes("ROLE_EMPLOYEE");
   const canViewRoomStructure = canManageRooms || roles.includes("ROLE_EMPLOYEE");
   const { data: apiRoomTypes, isLoading: isRoomTypesLoading, isError: isRoomTypesError } = useGetRoomTypesQuery();
