@@ -16,6 +16,7 @@ import { localizedText } from "../i18n";
 import { formatVnd } from "../lib/currency";
 import { isValidGmailAddress, isValidVietnameseIdentityNumber, isValidVietnamesePhone } from "../lib/vietnamesePersonalData";
 import { addActionButtonClassName, editActionButtonClassName, editIconButtonClassName } from "../lib/actionButtonStyles";
+import { hasBranchManagementRole } from "../lib/employeeRoles";
 import { toast } from "@/components/ui/use-toast";
 
 type Customer = CustomerResponse;
@@ -34,7 +35,7 @@ export default function CustomerWorkspace() {
   const { t, i18n } = useTranslation();
   const dispatch = useAppDispatch();
   const roles = useAppSelector((state) => state.auth.roles);
-  const canManageCustomers = roles.includes("ROLE_MANAGER") || roles.includes("ROLE_SUPER_ADMIN");
+  const canManageCustomers = hasBranchManagementRole(roles) || roles.includes("ROLE_SUPER_ADMIN");
   const hotelId = useAppSelector((state) => state.auth.hotelId);
   const { data: apiCustomers = [], isLoading, isFetching, isError, refetch: refetchCustomers } = useGetCustomersByHotelIdQuery(Number(hotelId), { skip: !hotelId || Number.isNaN(Number(hotelId)) });
   const {
