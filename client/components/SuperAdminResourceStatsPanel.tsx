@@ -959,7 +959,7 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
             </section>
           </div>
 
-          <div id="super-admin-stats-rooms" data-super-admin-report-section className="scroll-mt-24 grid gap-5 xl:grid-cols-2">
+          <div id="super-admin-stats-rooms" data-super-admin-report-section className="scroll-mt-24 grid gap-5">
             <section className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm">
               <div className="mb-4">
                 <h3 className="font-bold text-slate-900">{localizedText("Tình trạng phòng hiện tại", "Current room status")}</h3>
@@ -975,7 +975,6 @@ export default function SuperAdminResourceStatsPanel({ branches, isLoading, isEr
                         {roomStatusBreakdown.map((entry) => <Cell key={entry.status} fill={entry.color} />)}
                       </Pie>
                       <Tooltip />
-                      <Legend verticalAlign="bottom" height={28} iconType="circle" wrapperStyle={{ fontSize: 11 }} />
                     </PieChart>
                   </ResponsiveContainer>
                   <div className="grid gap-2 sm:grid-cols-2">
