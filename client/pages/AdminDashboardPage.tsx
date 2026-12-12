@@ -1142,7 +1142,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
     : "Tất cả chi nhánh";
   const filteredNotifications = notifications.filter((notification) =>
     (notificationCategoryFilter === "all" || notification.category === notificationCategoryFilter)
-    && (notificationBranchFilter === "all" || String(notification.hotelId ?? "") === notificationBranchFilter),
+    && (notificationBranchFilter === "all" || notification.hotelId === null || String(notification.hotelId) === notificationBranchFilter),
   );
   const notificationTotalPages = Math.max(1, Math.ceil(filteredNotifications.length / notificationPageSize));
   const safeNotificationPage = Math.min(notificationListPage, notificationTotalPages);
