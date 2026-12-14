@@ -91,24 +91,24 @@ function AppRoutes({ authenticated, onLogin, onLogout }: AppRoutesProps) {
     <>
     <Routes>
       <Route path="/" element={<Navigate to="/overview" replace />} />
-      <Route path="/overview" element={<RequireModulePermission><Index onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/bookings" element={<RequireModulePermission><ModulePage path="/bookings" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/booking-list" element={<RequireModulePermission><ModulePage path="/booking-list" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/refund-approvals" element={<RequireModulePermission><ModulePage path="/refund-approvals" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/hotel-rules" element={<RequireModulePermission><ModulePage path="/hotel-rules" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/customers" element={<RequireModulePermission><CustomerPage onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/check-in-out" element={<RequireModulePermission><ModulePage path="/check-in-out" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/promotions" element={<RequireModulePermission><ModulePage path="/promotions" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/services/usage" element={<RequireModulePermission><ModulePage path="/services/usage" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/services/catalog" element={<RequireModulePermission><ModulePage path="/services/catalog" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/overview" element={<RequireModulePermission onLogout={onLogout}><Index onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/bookings" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/bookings" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/booking-list" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/booking-list" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/refund-approvals" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/refund-approvals" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/hotel-rules" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/hotel-rules" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/customers" element={<RequireModulePermission onLogout={onLogout}><CustomerPage onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/check-in-out" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/check-in-out" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/promotions" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/promotions" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/services/usage" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/services/usage" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/services/catalog" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/services/catalog" onLogout={onLogout} /></RequireModulePermission>} />
       <Route path="/services" element={<Navigate to="/services/usage" replace />} />
-      <Route path="/rooms" element={<RequireModulePermission><ModulePage path="/rooms" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/invoices" element={<RequireModulePermission><ModulePage path="/invoices" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/staff" element={<RequireModulePermission><ModulePage path="/staff" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/permissions" element={<RequireModulePermission><ModulePage path="/permissions" onLogout={onLogout} /></RequireModulePermission>} />
-      <Route path="/reports" element={<RequireModulePermission><ModulePage path="/reports" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/rooms" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/rooms" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/invoices" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/invoices" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/staff" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/staff" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/permissions" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/permissions" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/reports" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/reports" onLogout={onLogout} /></RequireModulePermission>} />
       <Route path="/access-denied" element={<AccessDenied onLogout={onLogout} />} />
-      <Route path="/settings" element={<RequireModulePermission><ModulePage path="/settings" onLogout={onLogout} /></RequireModulePermission>} />
+      <Route path="/settings" element={<RequireModulePermission onLogout={onLogout}><ModulePage path="/settings" onLogout={onLogout} /></RequireModulePermission>} />
       <Route path="/dat-phong" element={<Navigate to="/bookings" replace />} />
       <Route path="/nhan-vien" element={<Navigate to="/staff" replace />} />
       <Route path="/phan-quyen" element={<Navigate to="/permissions" replace />} />
@@ -127,7 +127,7 @@ function AppRoutes({ authenticated, onLogin, onLogout }: AppRoutesProps) {
   );
 }
 
-function RequireModulePermission({ children }: { children: ReactNode }) {
+function RequireModulePermission({ children, onLogout }: { children: ReactNode; onLogout: () => void }) {
   const location = useLocation();
   const roles = useAppSelector((state) => state.auth.roles);
   const { data: permissions = [], isLoading, isError, refetch } = useGetCurrentUserPermissionsQuery(undefined, {
@@ -142,9 +142,14 @@ function RequireModulePermission({ children }: { children: ReactNode }) {
     return (
       <section role="alert" className="mx-auto mt-12 max-w-lg rounded-xl border border-rose-200 bg-white p-6 text-center">
         <p className="text-sm font-semibold text-rose-700">{localizedText("Không thể kiểm tra quyền truy cập.", "Could not verify access permissions.")}</p>
-        <button type="button" onClick={() => void refetch()} className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
-          {localizedText("Thử lại", "Try again")}
-        </button>
+        <div className="mt-4 flex justify-center gap-2">
+          <button type="button" onClick={() => void refetch()} className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white">
+            {localizedText("Thử lại", "Try again")}
+          </button>
+          <button type="button" onClick={onLogout} className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            {localizedText("Đăng xuất để đăng nhập lại", "Sign out and log in again")}
+          </button>
+        </div>
       </section>
     );
   }
