@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { createPortal } from "react-dom";
-import { Banknote, CalendarDays, CheckCircle2, Clock3, Columns3, ConciergeBell, Eye, FileSpreadsheet, ImagePlus, Pencil, Plus, RefreshCw, RotateCcw, Upload, X, Search } from "lucide-react";
+import { Banknote, CalendarDays, CheckCircle2, Clock3, Columns3, ConciergeBell, Eye, FileSpreadsheet, ImagePlus, Pencil, Plus, RefreshCw, RotateCcw, Trash2, Upload, X, Search } from "lucide-react";
 import ListPagination from "../components/ListPagination";
 import DatePickerPopover from "../components/DatePickerPopover";
 import { localizedText } from "../i18n";
 import { toast } from "@/components/ui/use-toast";
-import { useCreateServiceMutation, useGetAllServicesQuery, useUpdateServiceMutation, type HotelService } from "../services/serviceApi";
+import { useCreateServiceMutation, useDeleteServiceMutation, useGetAllServicesQuery, useUpdateServiceMutation, type HotelService } from "../services/serviceApi";
 import { downloadServiceTemplate, parseServiceImportArchive, validateServiceImportArchive, type ServiceImportRowResult } from "../lib/serviceBulkImport";
 import {
   getServiceImportErrorMessage,
@@ -27,6 +27,16 @@ import FilterSelect from "../components/FilterSelect";
 import FilterResultStatus from "../components/FilterResultStatus";
 import { FilterResetButton } from "../components/SearchableFilter";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import { formatVnd } from "../lib/currency";
 import { addActionButtonClassName, editActionButtonClassName } from "../lib/actionButtonStyles";
 import { hasBranchManagementRole } from "../lib/employeeRoles";
@@ -486,6 +496,34 @@ export default function ServiceWorkspace({ branches = [], mode = "catalog" }: { 
   useEffect(() => {
     if (page > totalPages) setPage(totalPages);
   }, [page, totalPages]);
+
+  const [confirmDeleteService, setConfirmDeleteService] = useState<HotelService | null>(null);
+  const [deletingServiceId, setDeletingServiceId] = useState<string | null>(null);
+  const [deleteServiceRequest] = useDeleteServiceMutation();
+
+  const handleDeleteService = async () => {
+    if (!confirmDeleteService) return;
+    const target = confirmDeleteService;
+    setConfirmDeleteService(null);
+    setDeletingServiceId(target.id);
+    try {
+      await deleteServiceRequest(target.id).unwrap();
+      setDetailService((current) => (current?.id === target.id ? null : current));
+      toast({
+        title: localizedText("Xóa dịch vụ thành công", "Service deleted"),
+        description: localizedText(`Đã xóa dịch vụ "${target.name}".`, `Deleted service "${target.name}".`),
+      });
+    } catch (error: any) {
+      const msg = error?.data?.message || error?.message || localizedText("Không thể xóa dịch vụ đang hoạt động. Hãy tạm ngưng dịch vụ trước.", "Cannot delete an active service. Pause it first.");
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa dịch vụ", "Could not delete service"),
+        description: String(msg),
+      });
+    } finally {
+      setDeletingServiceId(null);
+    }
+  };
 
   const toggleServiceStatus = async (serviceId: string) => {
     const currentService = allServices.find((service) => service.id === serviceId);
@@ -1284,6 +1322,22 @@ export default function ServiceWorkspace({ branches = [], mode = "catalog" }: { 
                             {t("serviceWorkspace.edit")}
                           </button>
                         )}
+                        {canManageServices && (
+                          <button
+                            type="button"
+                            disabled={isActive || deletingServiceId === service.id}
+                            onClick={() => setConfirmDeleteService(service)}
+                            title={
+                              isActive
+                                ? localizedText("Hãy tạm ngưng dịch vụ trước khi xóa", "Pause this service before deleting")
+                                : localizedText("Xóa dịch vụ", "Delete service")
+                            }
+                            className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-rose-200 disabled:hover:bg-white disabled:hover:text-rose-600"
+                          >
+                            <Trash2 size={14} />
+                            {deletingServiceId === service.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
+                          </button>
+                        )}
                       </div>
                     </td>}
                   </tr>
@@ -1740,6 +1794,25 @@ export default function ServiceWorkspace({ branches = [], mode = "catalog" }: { 
         document.body,
       )}
       </>}
+      <AlertDialog open={Boolean(confirmDeleteService)} onOpenChange={(open) => { if (!open) setConfirmDeleteService(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{localizedText("Xác nhận xóa dịch vụ", "Delete service?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {localizedText(
+                `Bạn có chắc muốn xóa dịch vụ "${confirmDeleteService?.name ?? ""}"? Hành động này không thể hoàn tác.`,
+                `Are you sure you want to delete service "${confirmDeleteService?.name ?? ""}"? This action cannot be undone.`,
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{localizedText("Hủy", "Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void handleDeleteService()} className="bg-rose-600 text-white hover:bg-rose-700">
+              {localizedText("Xóa dịch vụ", "Delete service")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
     </>
   );

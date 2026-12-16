@@ -1444,7 +1444,7 @@ export default function SuperAdminRolePermissionsPanel({ view }: Props) {
                 }`}
               >
                 <Plus size={16} />
-                {localizedText("Tạo quyền lẻ", "Create a permission")}
+                {localizedText("Tạo quyền thủ công", "Create manually")}
               </button>
               <button
                 type="button"

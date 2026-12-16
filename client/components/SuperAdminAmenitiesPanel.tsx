@@ -9,6 +9,7 @@ import {
   getAmenityImportStatus,
   isAmenityImportFinished,
   useCreateAmenityMutation,
+  useDeleteAmenityMutation,
   useGetAllAmenitiesQuery,
   useImportAmenitiesFromFileMutation,
   useUpdateAmenityMutation,
@@ -27,6 +28,8 @@ export default function SuperAdminAmenitiesPanel() {
   const { data: amenities = [], isLoading, isError, refetch } = useGetAllAmenitiesQuery();
   const [createAmenity, { isLoading: isCreating }] = useCreateAmenityMutation();
   const [updateAmenity] = useUpdateAmenityMutation();
+  const [deleteAmenity] = useDeleteAmenityMutation();
+  const [deletingAmenityId, setDeletingAmenityId] = useState<number | null>(null);
   const [importAmenities] = useImportAmenitiesFromFileMutation();
   const [isEntryDialogOpen, setIsEntryDialogOpen] = useState(false);
   const [entryMode, setEntryMode] = useState<CatalogEntryMode>("manual");
@@ -112,6 +115,25 @@ export default function SuperAdminAmenitiesPanel() {
     }
   };
 
+  const handleDeleteAmenity = async (amenity: { id: number; name: string }) => {
+    setDeletingAmenityId(amenity.id);
+    try {
+      await deleteAmenity(amenity.id).unwrap();
+      toast({
+        title: localizedText("Xóa tiện ích thành công", "Amenity deleted"),
+        description: localizedText(`Đã xóa tiện ích "${amenity.name}".`, `Deleted amenity "${amenity.name}".`),
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa tiện ích", "Could not delete amenity"),
+        description: errorMessage(error),
+      });
+    } finally {
+      setDeletingAmenityId(null);
+    }
+  };
+
   return (
     <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
       <header className="border-b border-slate-100 bg-gradient-to-br from-blue-50/80 via-white to-white p-5 sm:p-6">
@@ -138,6 +160,8 @@ export default function SuperAdminAmenitiesPanel() {
         isError={isError}
         canManage
         onSave={(amenity, changes) => saveAmenity(amenity.id, changes)}
+        onDelete={handleDeleteAmenity}
+        deletingId={deletingAmenityId}
       />
       {isEntryDialogOpen && (
         <CatalogEntryDialog

@@ -78,6 +78,10 @@ export const amenityApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<AmenityResponse>) => response.result,
       invalidatesTags: ["Amenity", "Room"],
     }),
+    deleteAmenity: builder.mutation<void, number>({
+      query: (id) => ({ url: `/amenities/${id}`, method: "DELETE" }),
+      invalidatesTags: ["Amenity", "Room"],
+    }),
     importAmenitiesFromFile: builder.mutation<StartAmenityImportResponse, AmenityImportRequest>({
       query: (data) => ({
         url: "/amenitiesExcel/importExcel/async",
@@ -90,4 +94,4 @@ export const amenityApi = baseApi.injectEndpoints({
 });
 
 export const { useGetAllAmenitiesQuery, useCreateSharedAmenityMutation, useImportAmenitiesFromFileMutation } = amenityApi;
-export const { useCreateAmenityMutation, useUpdateAmenityMutation } = amenityApi;
+export const { useCreateAmenityMutation, useUpdateAmenityMutation, useDeleteAmenityMutation } = amenityApi;

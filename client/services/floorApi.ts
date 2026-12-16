@@ -54,7 +54,14 @@ export const floorApi = baseApi.injectEndpoints({
 			transformResponse: (response: ApiResponse<FloorResponse>) => response.result,
 			invalidatesTags: ["Floor", "SuperAdminBranch"],
 		}),
+		deleteFloor: builder.mutation<void, string>({
+			query: (floorId) => ({
+				url: `/floor/deleteFloor/${encodeURIComponent(floorId)}`,
+				method: "DELETE",
+			}),
+			invalidatesTags: ["Floor", "Building", "SuperAdminBranch"],
+		}),
 	}),
 });
 
-export const { useGetFloorsByBuildingIdQuery, useGetFloorsByHotelIdQuery, useCreateFloorMutation, useUpdateFloorMutation } = floorApi;
+export const { useGetFloorsByBuildingIdQuery, useGetFloorsByHotelIdQuery, useCreateFloorMutation, useUpdateFloorMutation, useDeleteFloorMutation } = floorApi;

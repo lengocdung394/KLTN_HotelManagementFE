@@ -96,7 +96,14 @@ export const serviceApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<ServiceResponse>) => response.result,
       invalidatesTags: ["Service"],
     }),
+    deleteService: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/services/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Service"],
+    }),
   }),
 });
 
-export const { useGetAllServicesQuery, useCreateServiceMutation, useUpdateServiceMutation } = serviceApi;
+export const { useGetAllServicesQuery, useCreateServiceMutation, useUpdateServiceMutation, useDeleteServiceMutation } = serviceApi;
