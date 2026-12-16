@@ -255,7 +255,9 @@ export default function NotificationBell() {
         const data = event.data && typeof event.data === "object"
           ? event.data as Record<string, unknown>
           : {};
-        const created = String(event.action ?? "").toUpperCase() === "CREATED";
+        const action = String(event.action ?? "").toUpperCase();
+        const created = action === "CREATE" || action === "CREATED";
+        const deleted = action === "DELETE" || action === "DELETED";
         const description = formatEntityUpdateNotification(
           event,
           `Tòa nhà${data.name ? ` ${String(data.name)}` : ""}`,
@@ -266,7 +268,9 @@ export default function NotificationBell() {
         toast({
           title: created
             ? localizedText("Tòa nhà mới được thêm", "New building added")
-            : localizedText("Tòa nhà được cập nhật", "Building updated"),
+            : deleted
+              ? localizedText("Tòa nhà vừa bị xóa", "Building deleted")
+              : localizedText("Tòa nhà được cập nhật", "Building updated"),
           description,
         });
       },
@@ -277,7 +281,9 @@ export default function NotificationBell() {
         const data = event.data && typeof event.data === "object"
           ? event.data as Record<string, unknown>
           : {};
-        const created = String(event.action ?? "").toUpperCase() === "CREATED";
+        const action = String(event.action ?? "").toUpperCase();
+        const created = action === "CREATE" || action === "CREATED";
+        const deleted = action === "DELETE" || action === "DELETED";
         const description = formatEntityUpdateNotification(
           event,
           `Tầng${data.floorNumber != null ? ` ${String(data.floorNumber)}` : ""}`,
@@ -288,7 +294,9 @@ export default function NotificationBell() {
         toast({
           title: created
             ? localizedText("Tầng mới được thêm", "New floor added")
-            : localizedText("Tầng được cập nhật", "Floor updated"),
+            : deleted
+              ? localizedText("Tầng vừa bị xóa", "Floor deleted")
+              : localizedText("Tầng được cập nhật", "Floor updated"),
           description,
         });
       },

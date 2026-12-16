@@ -624,9 +624,12 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       onBuildingChanged: (payload) => {
         const event = getSocketPayload(payload);
         const data = getSocketPayload(event.data);
-        const title = event.action === "UPDATED"
-          ? localizedText("Tòa nhà được chỉnh sửa", "Building updated")
-          : localizedText("Tòa nhà mới", "New building");
+        const action = String(event.action ?? "").toUpperCase();
+        const title = action === "DELETE" || action === "DELETED"
+          ? localizedText("Tòa nhà vừa bị xóa", "Building deleted")
+          : action === "UPDATE" || action === "UPDATED"
+            ? localizedText("Tòa nhà được chỉnh sửa", "Building updated")
+            : localizedText("Tòa nhà mới", "New building");
         const description = formatEntityUpdateNotification(
           event,
           getSocketText(data, "name", "Tòa nhà"),
@@ -644,9 +647,12 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
         const data = getSocketPayload(event.data);
         const building = getSocketPayload(data.building);
         const buildingLabel = building.name ? ` thuộc ${building.name}` : "";
-        const title = event.action === "UPDATED"
-          ? localizedText("Tầng được chỉnh sửa", "Floor updated")
-          : localizedText("Tầng mới", "New floor");
+        const action = String(event.action ?? "").toUpperCase();
+        const title = action === "DELETE" || action === "DELETED"
+          ? localizedText("Tầng vừa bị xóa", "Floor deleted")
+          : action === "UPDATE" || action === "UPDATED"
+            ? localizedText("Tầng được chỉnh sửa", "Floor updated")
+            : localizedText("Tầng mới", "New floor");
         const floorNumber = getSocketText(data, "floorNumber", "");
         const description = formatEntityUpdateNotification(
           event,

@@ -346,8 +346,10 @@ export const formatEntityUpdateNotification = (value: unknown, entityName: strin
     : "";
   const action = String(event?.action ?? "").toUpperCase();
   const actionText = action === "CREATE" || action === "CREATED"
-    ? localizedText("được thêm mới", "was added")
-    : localizedText("được chỉnh sửa", "was updated");
+    ? localizedText("vừa được thêm mới", "was added")
+    : action === "DELETE" || action === "DELETED"
+      ? localizedText("vừa bị xóa", "was deleted")
+      : localizedText("được chỉnh sửa", "was updated");
   const changesValue = data?.changes ?? data?.changedFields;
   const changes = Array.isArray(changesValue) ? changesValue as RoomChange[] : [];
   const descriptions = changes.flatMap((change) => {
