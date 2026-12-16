@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, KeyRound, Pencil, Plus, RefreshCw, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
+import { Eye, Pencil, Plus, RefreshCw, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { uploadEmployeeImageToCloudinary, uploadImagesToCloudinary } from "../services/cloudinaryUploadApi";
 import {
@@ -9,7 +9,6 @@ import {
   type EmployeeRecord,
   type UpdateEmployeeRequest,
 } from "../services/employeeApi";
-import { useRequestPasswordResetMutation } from "../services/authApi";
 import { useAppSelector } from "../store/hooks";
 import FilterResultStatus from "./FilterResultStatus";
 import BulkImportDialog from "./BulkImportDialog";
@@ -100,7 +99,6 @@ export default function EmployeeDirectory() {
   const { data: employees = [], isLoading, isFetching, isError, error, refetch } = useGetMyHotelEmployeesQuery();
   const [createEmployee, { isLoading: isSaving }] = useCreateEmployeeMutation();
   const [updateEmployee, { isLoading: isUpdatingEmployee }] = useUpdateEmployeeMutation();
-  const [requestPasswordReset, { isLoading: isRequestingPasswordReset }] = useRequestPasswordResetMutation();
   const canManageBranchEmployees = isBranchManagerOrAdmin(roles, position);
   const reloadEmployees = async () => {
     try {
@@ -404,34 +402,12 @@ export default function EmployeeDirectory() {
         },
       }).unwrap();
       const emailChanged = editForm.email.trim().toLowerCase() !== editingEmployee.email.trim().toLowerCase();
-      if (emailChanged) {
-        try {
-          await requestPasswordReset({ email: editForm.email.trim() }).unwrap();
-        } catch (resetError) {
-          setEditError(getErrorMessage(
-            resetError,
-            localizedText(
-              "Đã lưu thông tin và đổi email, nhưng không gửi được OTP đặt lại mật khẩu. Hãy thử gửi lại.",
-              "Profile and email were updated, but the password reset OTP could not be sent. Please try again.",
-            ),
-          ));
-          toast({
-            variant: "destructive",
-            title: localizedText("Không gửi được OTP", "Could not send OTP"),
-            description: localizedText(
-              "Email đã được đổi. Bạn có thể gửi lại OTP đặt lại mật khẩu từ form này.",
-              "The email was updated. You can retry sending the password reset OTP from this form.",
-            ),
-          });
-          return;
-        }
-      }
       toast({
         title: localizedText("Đã cập nhật thông tin nhân viên", "Employee information updated"),
         description: emailChanged
           ? localizedText(
-              `Đã lưu hồ sơ và gửi OTP đặt lại mật khẩu đến ${editForm.email.trim()}.`,
-              `Profile saved and a password reset OTP was sent to ${editForm.email.trim()}.`,
+              `Đã lưu thay đổi hồ sơ và cập nhật email đăng nhập thành ${editForm.email.trim()}.`,
+              `Profile changes were saved and the sign-in email was updated to ${editForm.email.trim()}.`,
             )
           : localizedText(
               `Đã lưu thay đổi hồ sơ của ${editForm.fullName.trim()}.`,
@@ -441,26 +417,6 @@ export default function EmployeeDirectory() {
       setEditingEmployee(null);
     } catch (error) {
       setEditError(getErrorMessage(error));
-    }
-  };
-
-  const sendEmployeePasswordReset = async () => {
-    if (!editingEmployee) return;
-    setEditError("");
-    try {
-      await requestPasswordReset({ email: editingEmployee.email }).unwrap();
-      toast({
-        title: localizedText("Đã gửi OTP đặt lại mật khẩu", "Password reset OTP sent"),
-        description: localizedText(
-          `Kiểm tra email ${editingEmployee.email} để đặt lại mật khẩu.`,
-          `Check ${editingEmployee.email} for the password reset OTP.`,
-        ),
-      });
-    } catch (error) {
-      setEditError(getErrorMessage(
-        error,
-        localizedText("Không thể gửi OTP đặt lại mật khẩu. Vui lòng thử lại.", "Could not send the password reset OTP. Please try again."),
-      ));
     }
   };
 
@@ -727,36 +683,17 @@ export default function EmployeeDirectory() {
         <section className="mt-4 rounded-xl border border-blue-100 bg-blue-50/40 p-4">
           <div className="mb-4 border-b border-blue-100 pb-3">
             <h4 className="text-sm font-bold text-slate-900">{localizedText("Thông tin tài khoản", "Account information")}</h4>
-            <p className="mt-1 text-xs text-slate-500">{localizedText("Email dùng để đăng nhập. Khi đổi email và lưu, OTP đặt lại mật khẩu sẽ được gửi tới email mới.", "Email is used to sign in. When you change and save it, a password reset OTP will be sent to the new email.")}</p>
+            <p className="mt-1 text-xs text-slate-500">{localizedText("Email dùng để đăng nhập vào hệ thống.", "Email is used to sign in to the system.")}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold text-slate-700 sm:col-span-2">{localizedText("Email / tài khoản", "Email / account")}<input required type="email" value={editForm.email} disabled={isUpdatingEmployee} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal" /></label>
-            <div className="sm:col-span-2">
-              <button
-                type="button"
-                onClick={() => void sendEmployeePasswordReset()}
-                disabled={isUpdatingEmployee || isRequestingPasswordReset}
-                className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <KeyRound size={15} />
-                {isRequestingPasswordReset
-                  ? localizedText("Đang gửi OTP...", "Sending OTP...")
-                  : localizedText("Gửi OTP đặt lại mật khẩu", "Send password reset OTP")}
-              </button>
-              <p className="mt-1.5 text-xs text-slate-500">
-                {localizedText(
-                  `OTP sẽ được gửi tới email hiện tại: ${editingEmployee.email}. Nếu đổi email, hãy lưu trước.`,
-                  `The OTP will be sent to the current email: ${editingEmployee.email}. Save any email change first.`,
-                )}
-              </p>
-            </div>
           </div>
         </section>
 
         {editError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</p>}
         <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
-          <button type="button" disabled={isUpdatingEmployee || isRequestingPasswordReset} onClick={() => setEditingEmployee(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50">{localizedText("Hủy", "Cancel")}</button>
-          <button type="submit" disabled={isUpdatingEmployee || isRequestingPasswordReset} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{isUpdatingEmployee ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu thay đổi", "Save changes")}</button>
+          <button type="button" disabled={isUpdatingEmployee} onClick={() => setEditingEmployee(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50">{localizedText("Hủy", "Cancel")}</button>
+          <button type="submit" disabled={isUpdatingEmployee} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{isUpdatingEmployee ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu thay đổi", "Save changes")}</button>
         </div>
       </form>
     </div>}
