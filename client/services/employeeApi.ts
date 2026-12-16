@@ -86,6 +86,12 @@ export const employeeApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<EmployeeRecord>) => response.result,
       invalidatesTags: ["Staff"],
     }),
+    resetEmployeePassword: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/employee/${encodeURIComponent(id)}/password-reset`,
+        method: "POST",
+      }),
+    }),
     updateMyProfile: builder.mutation<EmployeeRecord, UpdateMyProfileRequest>({
       query: (data) => ({ url: "/employee/me/profile", method: "PUT", data }),
       transformResponse: (response: ApiResponse<EmployeeRecord>) => response.result,
@@ -98,5 +104,6 @@ export const {
   useGetEmployeesByHotelQuery,
   useCreateEmployeeMutation,
   useUpdateEmployeeMutation,
+  useResetEmployeePasswordMutation,
   useUpdateMyProfileMutation,
 } = employeeApi;

@@ -1,10 +1,11 @@
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
-import { Eye, Pencil, Plus, RefreshCw, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
+import { Eye, KeyRound, Pencil, Plus, RefreshCw, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { uploadEmployeeImageToCloudinary, uploadImagesToCloudinary } from "../services/cloudinaryUploadApi";
 import {
   useCreateEmployeeMutation,
   useGetMyHotelEmployeesQuery,
+  useResetEmployeePasswordMutation,
   useUpdateEmployeeMutation,
   type EmployeeRecord,
   type UpdateEmployeeRequest,
@@ -99,6 +100,7 @@ export default function EmployeeDirectory() {
   const { data: employees = [], isLoading, isFetching, isError, error, refetch } = useGetMyHotelEmployeesQuery();
   const [createEmployee, { isLoading: isSaving }] = useCreateEmployeeMutation();
   const [updateEmployee, { isLoading: isUpdatingEmployee }] = useUpdateEmployeeMutation();
+  const [resetEmployeePassword, { isLoading: isResettingPassword }] = useResetEmployeePasswordMutation();
   const canManageBranchEmployees = isBranchManagerOrAdmin(roles, position);
   const reloadEmployees = async () => {
     try {
@@ -420,6 +422,26 @@ export default function EmployeeDirectory() {
     }
   };
 
+  const handleResetEmployeePassword = async () => {
+    if (!editingEmployee) return;
+    setEditError("");
+    try {
+      await resetEmployeePassword(editingEmployee.id).unwrap();
+      toast({
+        title: localizedText("Đã reset mật khẩu", "Password reset"),
+        description: localizedText(
+          `Đã tạo mật khẩu mới và gửi đến ${editingEmployee.email}.`,
+          `A new password was generated and sent to ${editingEmployee.email}.`,
+        ),
+      });
+    } catch (error) {
+      setEditError(getErrorMessage(
+        error,
+        localizedText("Không thể reset mật khẩu. Vui lòng thử lại.", "Could not reset the password. Please try again."),
+      ));
+    }
+  };
+
   return <section className="mt-5 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
     <div className="border-b border-slate-100 p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -687,13 +709,32 @@ export default function EmployeeDirectory() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold text-slate-700 sm:col-span-2">{localizedText("Email / tài khoản", "Email / account")}<input required type="email" value={editForm.email} disabled={isUpdatingEmployee} onChange={(event) => setEditForm((current) => ({ ...current, email: event.target.value }))} className="mt-1.5 h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm font-normal" /></label>
+            <div className="sm:col-span-2">
+              <button
+                type="button"
+                onClick={() => void handleResetEmployeePassword()}
+                disabled={isUpdatingEmployee || isResettingPassword}
+                className="inline-flex items-center gap-2 rounded-lg border border-amber-200 bg-white px-3 py-2 text-sm font-semibold text-amber-800 transition hover:bg-amber-50 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <KeyRound size={15} />
+                {isResettingPassword
+                  ? localizedText("Đang reset mật khẩu...", "Resetting password...")
+                  : localizedText("Reset mật khẩu", "Reset password")}
+              </button>
+              <p className="mt-1.5 text-xs text-slate-500">
+                {localizedText(
+                  `Mật khẩu mới sẽ được gửi tới email hiện tại: ${editingEmployee.email}. Nếu đổi email, hãy lưu trước.`,
+                  `A new password will be sent to the current email: ${editingEmployee.email}. Save any email change first.`,
+                )}
+              </p>
+            </div>
           </div>
         </section>
 
         {editError && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{editError}</p>}
         <div className="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
-          <button type="button" disabled={isUpdatingEmployee} onClick={() => setEditingEmployee(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50">{localizedText("Hủy", "Cancel")}</button>
-          <button type="submit" disabled={isUpdatingEmployee} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{isUpdatingEmployee ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu thay đổi", "Save changes")}</button>
+          <button type="button" disabled={isUpdatingEmployee || isResettingPassword} onClick={() => setEditingEmployee(null)} className="rounded-lg border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 disabled:opacity-50">{localizedText("Hủy", "Cancel")}</button>
+          <button type="submit" disabled={isUpdatingEmployee || isResettingPassword} className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">{isUpdatingEmployee ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu thay đổi", "Save changes")}</button>
         </div>
       </form>
     </div>}
