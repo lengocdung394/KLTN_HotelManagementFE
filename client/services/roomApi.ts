@@ -57,6 +57,7 @@ export type BedTypeResponse = {
   description?: string;
   capacity?: number;
   isExtraBed?: boolean;
+  inUse?: boolean;
   [key: string]: unknown;
 };
 export type BedTypeRequest = {

@@ -2039,12 +2039,20 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                                     </button>
                                     <button
                                       type="button"
-                                      disabled={bedType.id == null || deletingBedTypeId === bedType.id}
+                                      disabled={bedType.id == null || Boolean(bedType.inUse) || deletingBedTypeId === bedType.id}
+                                      title={
+                                        bedType.inUse
+                                          ? localizedText(
+                                              "Không thể xóa vì đang có phòng sử dụng loại giường này",
+                                              "Cannot delete because rooms are using this bed type",
+                                            )
+                                          : localizedText("Xóa loại giường", "Delete bed type")
+                                      }
                                       onClick={() => {
-                                        if (bedType.id == null) return;
+                                        if (bedType.id == null || bedType.inUse) return;
                                         setConfirmDeleteBedType({ id: bedType.id, name: bedType.name ?? "" });
                                       }}
-                                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45"
+                                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-rose-200 disabled:hover:bg-white disabled:hover:text-rose-600"
                                     >
                                       <Trash2 size={14} /> {deletingBedTypeId === bedType.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
                                     </button>
