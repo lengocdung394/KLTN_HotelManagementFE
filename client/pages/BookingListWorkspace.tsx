@@ -167,21 +167,27 @@ const bookingTotalIncludingSurcharges = (booking: BookingListItem) => {
   return roundVndAmount(storedTotal + Math.max(0, detailSurchargeTotal - storedSurchargeTotal));
 };
 
-const formatDate = (value: unknown) => {
-  if (!value) return "-";
-  const date = new Date(String(value));
-  return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString(i18n.language.startsWith("en") ? "en-US" : "vi-VN");
+const parseServerDate = (value: unknown): Date | null => {
+  if (!value) return null;
+  const timestamp = String(value).trim();
+  if (!timestamp) return null;
+  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
+  const normalized = timestamp.includes("T") || !timestamp.includes(" ")
+    ? timestamp
+    : timestamp.replace(" ", "T");
+  const date = new Date(hasTimezone ? normalized : `${normalized}+07:00`);
+  return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const formatServerTimestamp = (value: unknown) => {
+const formatDate = (value: unknown) => {
   if (!value) return "-";
-  const timestamp = String(value);
-  const hasTimezone = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp);
-  const date = new Date(hasTimezone ? timestamp : `${timestamp}Z`);
-  return Number.isNaN(date.getTime())
-    ? timestamp
-    : date.toLocaleString(i18n.language.startsWith("en") ? "en-US" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
+  const date = parseServerDate(value);
+  return date
+    ? date.toLocaleString(i18n.language.startsWith("en") ? "en-US" : "vi-VN", { timeZone: "Asia/Ho_Chi_Minh" })
+    : String(value);
 };
+
+const formatServerTimestamp = formatDate;
 
 const isCancelledService = (service: Record<string, unknown>) => {
   const status = String(
