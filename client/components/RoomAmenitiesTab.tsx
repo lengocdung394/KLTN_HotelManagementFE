@@ -132,9 +132,20 @@ export default function RoomAmenitiesTab({ amenities, isLoading, isError, canMan
                       {onDelete && (
                         <button
                           type="button"
-                          disabled={deletingId === amenity.id}
-                          onClick={() => setConfirmDeleteAmenity(amenity)}
-                          className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45"
+                          disabled={Boolean(amenity.inUse) || deletingId === amenity.id}
+                          title={
+                            amenity.inUse
+                              ? localizedText(
+                                  "Không thể xóa vì đang có phòng sử dụng tiện ích này",
+                                  "Cannot delete because rooms are using this amenity",
+                                )
+                              : localizedText("Xóa tiện ích", "Delete amenity")
+                          }
+                          onClick={() => {
+                            if (amenity.inUse) return;
+                            setConfirmDeleteAmenity(amenity);
+                          }}
+                          className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-rose-200 disabled:hover:bg-white disabled:hover:text-rose-600"
                         >
                           <Trash2 size={13} />{deletingId === amenity.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
                         </button>

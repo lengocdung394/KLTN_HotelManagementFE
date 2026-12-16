@@ -11,6 +11,7 @@ export type AmenityResponse = {
   id: number;
   name: string;
   price: number;
+  inUse?: boolean;
 };
 
 export type AmenityRequest = Pick<AmenityResponse, "name" | "price">;
