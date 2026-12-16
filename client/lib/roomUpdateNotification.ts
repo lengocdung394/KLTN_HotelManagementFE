@@ -338,9 +338,12 @@ export const localizeNotificationDescription = (type: string, description: strin
 export const formatEntityUpdateNotification = (value: unknown, entityName: string) => {
   const event = asRecord(value);
   const data = asRecord(event?.data) ?? event;
-  const hotelId = event?.hotelId == null
-    ? ""
-    : localizedText(` tại khách sạn #${String(event.hotelId)}`, ` at hotel #${String(event.hotelId)}`);
+  const hotelObj = asRecord(event?.hotel) ?? asRecord(data?.hotel);
+  const rawHotelName = event?.hotelName ?? hotelObj?.name ?? data?.hotelName;
+  const hotelNameText = typeof rawHotelName === "string" ? rawHotelName.trim() : "";
+  const hotelId = hotelNameText
+    ? localizedText(` tại ${hotelNameText}`, ` at ${hotelNameText}`)
+    : "";
   const action = String(event?.action ?? "").toUpperCase();
   const actionText = action === "CREATE" || action === "CREATED"
     ? localizedText("được thêm mới", "was added")

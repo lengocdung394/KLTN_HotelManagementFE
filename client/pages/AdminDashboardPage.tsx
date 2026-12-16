@@ -471,29 +471,32 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       },
       onCustomerCreated: (payload) => {
         const data = getSocketPayload(payload);
+        const hId = getHotelId(data);
+        const branchName = hId == null ? "" : branchesRef.current.find((b) => b.id === hId)?.name ?? "";
         addNotification(
           "Khách hàng mới",
-          `Mã khách hàng ${getSocketText(data, "customerId", "mới")}${data.hotelId == null ? "" : ` tại khách sạn #${data.hotelId}`}.`,
-          { hotelId: getHotelId(data) },
+          `Mã khách hàng ${getSocketText(data, "customerId", "mới")}${branchName ? ` tại ${branchName}` : ""}.`,
+          { hotelId: hId },
         );
         dispatch(baseApi.util.invalidateTags(["SuperAdminAccounts", "SuperAdminBranch"]));
       },
       onAccountCreated: (payload) => {
         const data = getSocketPayload(payload);
-        const hotelLabel = data.hotelId == null ? "" : ` tại khách sạn #${data.hotelId}`;
+        const hId = getHotelId(data);
+        const branchName = hId == null ? "" : branchesRef.current.find((b) => b.id === hId)?.name ?? "";
+        const hotelLabel = branchName ? ` tại ${branchName}` : "";
         addNotification(
           "Tài khoản mới",
           `Tài khoản loại ${getSocketText(data, "accountType", "mới")}${hotelLabel} vừa được tạo.`,
-          { category: String(data.accountType ?? "").toUpperCase() === "STAFF" ? "staff" : "other", hotelId: getHotelId(data) },
+          { category: String(data.accountType ?? "").toUpperCase() === "STAFF" ? "staff" : "other", hotelId: hId },
         );
         dispatch(baseApi.util.invalidateTags(["SuperAdminAccounts", "SuperAdminBranch"]));
       },
       onBranchCreated: (payload) => {
         const data = getSocketPayload(payload);
-        const hotelLabel = data.hotelId == null ? "" : ` (khách sạn #${data.hotelId})`;
         addNotification(
           "Chi nhánh mới",
-          `${getSocketText(data, "name", "Chi nhánh")}${hotelLabel} vừa được tạo.`,
+          `${getSocketText(data, "name", "Chi nhánh")} vừa được tạo.`,
           { hotelId: getHotelId(data) },
         );
         dispatch(baseApi.util.invalidateTags(["SuperAdminAccounts", "SuperAdminBranch"]));
@@ -501,7 +504,9 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       onRoomCreated: (payload) => {
         const event = getSocketPayload(payload);
         const data = getSocketPayload(event.data);
-        const hotelLabel = event.hotelId == null ? "" : ` tại khách sạn #${event.hotelId}`;
+        const hId = getHotelId(event);
+        const branchName = hId == null ? "" : branchesRef.current.find((b) => b.id === hId)?.name ?? "";
+        const hotelLabel = branchName ? ` tại ${branchName}` : "";
         if (event.action === "IMPORTED") {
           dispatch(baseApi.util.invalidateTags(["Room", "Booking", "SuperAdminBranch"]));
           return;
@@ -531,7 +536,9 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
         const event = getSocketPayload(payload);
         if (event.completed !== true) return;
 
-        const hotelLabel = event.hotelId == null ? "" : ` tại khách sạn #${event.hotelId}`;
+        const hId = getHotelId(event);
+        const branchName = hId == null ? "" : branchesRef.current.find((b) => b.id === hId)?.name ?? "";
+        const hotelLabel = branchName ? ` tại ${branchName}` : "";
         const status = String(event.status ?? "").trim().toUpperCase();
         const failed = status !== "SUCCESS";
         const description = `${getSocketText(event, "message", failed ? "Nhập phòng thất bại." : "Nhập phòng hoàn tất.")}${hotelLabel}.`;
@@ -550,7 +557,8 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
         const hotelId = getHotelId(event);
         const status = String(event.status ?? "").trim().toUpperCase();
         const failed = status !== "SUCCESS";
-        const hotelLabel = hotelId === null ? "" : ` tại khách sạn #${hotelId}`;
+        const branchName = hotelId == null ? "" : branchesRef.current.find((b) => b.id === hotelId)?.name ?? "";
+        const hotelLabel = branchName ? ` tại ${branchName}` : "";
         const description = `${getSocketText(event, "message", failed ? "Nhập dịch vụ thất bại." : "Nhập dịch vụ hoàn tất.")}${hotelLabel}.`;
         addNotification(
           failed ? "Nhập dịch vụ thất bại" : "Nhập dịch vụ hoàn tất",
@@ -661,7 +669,8 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
         const customerPhone = getSocketText(data, "customerPhone", "Chưa cập nhật");
         const totalAmount = Number(data.totalAmount);
         const updated = String(event.action ?? data.action ?? "").toUpperCase() === "UPDATED";
-        const hotelLabel = hotelId == null ? "" : ` tại khách sạn #${hotelId}`;
+        const branchName = hotelId == null ? "" : branchesRef.current.find((b) => b.id === hotelId)?.name ?? "";
+        const hotelLabel = branchName ? ` tại ${branchName}` : "";
         const amountLabel = Number.isFinite(totalAmount) ? ` · Tổng tiền: ${formatMoney(totalAmount)}` : "";
         const updateDescription = getSocketText(data, "description", "");
         const description = updated && updateDescription
