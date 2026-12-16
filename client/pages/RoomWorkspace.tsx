@@ -2113,7 +2113,7 @@ export default function RoomWorkspace() {
               );
             })()}
 
-            <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-4">
+            <div className="grid gap-6 md:grid-cols-2">
               {roomTypePricing.map((entry) => {
                 const fallbackDetails = roomTypeDetails[entry.roomType] ?? {
                   area: entry.area ? `${entry.area} m²` : "N/A",
