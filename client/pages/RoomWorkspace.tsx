@@ -17,7 +17,7 @@ import ClearSearchButton from "../components/ClearSearchButton";
 import { Label } from "@radix-ui/react-label";
 import { useCreateRoomMutation, useGetAllBedTypesQuery, useGetRoomStatusesQuery, useGetRoomTypeDetailQuery, useGetRoomTypesQuery, useGetRoomsByCurrentHotelQuery, useUpdateRoomMutation, useUpdateRoomStatusMutation } from "../services/roomApi";
 import { useGetAllAmenitiesQuery } from "../services/amenityApi.ts";
-import { useCreateBuildingMutation, useGetBuildingsByCurrentHotelQuery, useUpdateBuildingMutation } from "../services/buildingApi";
+import { useCreateBuildingMutation, useDeleteBuildingMutation, useGetBuildingsByCurrentHotelQuery, useUpdateBuildingMutation } from "../services/buildingApi";
 import { useCreateFloorMutation, useGetFloorsByBuildingIdQuery, useGetFloorsByHotelIdQuery, useUpdateFloorMutation } from "../services/floorApi";
 import { useGetBranchRoomPoliciesQuery, useUpdateBranchRoomPolicyMutation } from "../services/branchRoomPolicyApi";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -349,6 +349,8 @@ export default function RoomWorkspace() {
   const [updateRoomStatusApi] = useUpdateRoomStatusMutation();
   const [createBuildingApi, { isLoading: isCreatingBuilding }] = useCreateBuildingMutation();
   const [updateBuildingApi, { isLoading: isUpdatingBuilding }] = useUpdateBuildingMutation();
+  const [deleteBuildingApi] = useDeleteBuildingMutation();
+  const [deletingBuildingId, setDeletingBuildingId] = useState<string | null>(null);
   const [createFloorApi, { isLoading: isCreatingFloor }] = useCreateFloorMutation();
   const [updateFloorApi, { isLoading: isUpdatingFloor }] = useUpdateFloorMutation();
   const amenityCatalog = apiAmenities ?? [];
@@ -647,6 +649,14 @@ export default function RoomWorkspace() {
     };
   }).filter((item) => item.id && item.name), [apiFloorsByHotel, buildings]);
   const hotelFloorNames = useMemo(() => [...new Set(hotelFloorOptions.map((item) => item.name))], [hotelFloorOptions]);
+  const buildingFloorCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    hotelFloorOptions.forEach((item) => {
+      if (!item.buildingId) return;
+      counts[item.buildingId] = (counts[item.buildingId] ?? 0) + 1;
+    });
+    return counts;
+  }, [hotelFloorOptions]);
   const hotelFloorsForSelectedBuilding = useMemo(
     () => hotelFloorOptions.filter((item) => !selectedBuildingId || !item.buildingId || item.buildingId === selectedBuildingId),
     [hotelFloorOptions, selectedBuildingId],
@@ -1722,6 +1732,32 @@ export default function RoomWorkspace() {
   };
   const closeStructureImportDialog = () => setStructureImportTarget(null);
 
+  const handleDeleteBuilding = async (target: Building) => {
+    setDeletingBuildingId(target.id);
+    try {
+      await deleteBuildingApi(target.id).unwrap();
+      setBuildings((current) => {
+        const next = current.filter((item) => item.id !== target.id);
+        if (selectedBuildingId === target.id) {
+          setSelectedBuildingId(next[0]?.id ?? "");
+        }
+        return next;
+      });
+      toast({
+        title: localizedText("Xóa tòa nhà thành công", "Building deleted"),
+        description: localizedText(`Đã xóa tòa nhà ${target.name}.`, `Deleted building ${target.name}.`),
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa tòa nhà", "Could not delete building"),
+        description: getApiErrorMessage(error, localizedText("Tòa nhà vẫn còn tầng trực thuộc hoặc đang được sử dụng.", "Building still has floors or is in use.")),
+      });
+    } finally {
+      setDeletingBuildingId(null);
+    }
+  };
+
   return <section className="mt-6 rounded-2xl border border-slate-200/80 bg-white shadow-sm">
     {detailRoom && <RoomDetailModal room={detailRoom} onClose={() => setDetailRoom(null)} />}
     {activeTab !== "pricing" && <>
@@ -1759,7 +1795,16 @@ export default function RoomWorkspace() {
     {canViewRoomStructure && activeTab === "buildings" && <>
       {isBuildingsError && <p className="border-b border-rose-100 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">Không thể tải danh sách tòa nhà.</p>}
       {isBuildingsLoading && <p className="border-b border-blue-100 bg-blue-50 px-4 py-3 text-xs font-medium text-blue-700">Đang tải danh sách tòa nhà...</p>}
-      <BuildingManagementPanel query={buildingQuery} filteredBuildings={filteredBuildings} onQueryChange={setBuildingQuery} onEdit={openEditBuildingModal} canManage={canManageRooms} />
+      <BuildingManagementPanel
+        query={buildingQuery}
+        filteredBuildings={filteredBuildings}
+        floorCountsByBuilding={buildingFloorCounts}
+        onQueryChange={setBuildingQuery}
+        onEdit={openEditBuildingModal}
+        onDelete={handleDeleteBuilding}
+        deletingBuildingId={deletingBuildingId}
+        canManage={canManageRooms}
+      />
     </>}
     {canViewRoomStructure && activeTab === "floors" && <>
       {isBuildingsError && <p className="border-b border-rose-100 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700">Không thể tải danh sách tòa nhà.</p>}

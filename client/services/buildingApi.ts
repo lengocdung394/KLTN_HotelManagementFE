@@ -43,7 +43,14 @@ export const buildingApi = baseApi.injectEndpoints({
 			transformResponse: (response: ApiResponse<BuildingResponse>) => response.result,
 			invalidatesTags: ["Building", "Floor", "SuperAdminBranch"],
 		}),
+		deleteBuilding: builder.mutation<void, string>({
+			query: (buildingId) => ({
+				url: `/branch/deleteBuilding/${encodeURIComponent(buildingId)}`,
+				method: "DELETE",
+			}),
+			invalidatesTags: ["Building", "Floor", "SuperAdminBranch"],
+		}),
 	}),
 });
 
-export const { useGetBuildingsByCurrentHotelQuery, useCreateBuildingMutation, useUpdateBuildingMutation } = buildingApi;
+export const { useGetBuildingsByCurrentHotelQuery, useCreateBuildingMutation, useUpdateBuildingMutation, useDeleteBuildingMutation } = buildingApi;
