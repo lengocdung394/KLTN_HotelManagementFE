@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Pencil, Search, Save, X } from "lucide-react";
+import { Pencil, Search, Save, Trash2, X } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "./ui/alert-dialog";
 import ListPagination from "./ListPagination";
 import ClearSearchButton from "./ClearSearchButton";
 import FilterResultStatus from "./FilterResultStatus";
@@ -15,13 +25,16 @@ type RoomAmenitiesTabProps = {
   isError: boolean;
   canManage: boolean;
   onSave: (amenity: AmenityResponse, changes: Pick<AmenityResponse, "name" | "price">) => void | Promise<void>;
+  onDelete?: (amenity: AmenityResponse) => Promise<void>;
+  deletingId?: number | null;
 };
 
 const normalizeText = (value: string) => value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
-export default function RoomAmenitiesTab({ amenities, isLoading, isError, canManage, onSave }: RoomAmenitiesTabProps) {
+export default function RoomAmenitiesTab({ amenities, isLoading, isError, canManage, onSave, onDelete, deletingId }: RoomAmenitiesTabProps) {
   const { i18n } = useTranslation();
   const [search, setSearch] = useState("");
   const [editingAmenity, setEditingAmenity] = useState<AmenityResponse | null>(null);
+  const [confirmDeleteAmenity, setConfirmDeleteAmenity] = useState<AmenityResponse | null>(null);
   const [editForm, setEditForm] = useState({ name: "", price: "" });
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
@@ -112,9 +125,21 @@ export default function RoomAmenitiesTab({ amenities, isLoading, isError, canMan
                   <td className="px-4 py-4 font-medium text-slate-800">{amenity.name}</td>
                   <td className="px-4 py-4 text-right font-semibold tabular-nums text-slate-800">{money(amenity.price)}</td>
                   {canManage && <td className="px-3 py-3 text-right">
-                    <button type="button" onClick={() => { setEditingAmenity(amenity); setEditForm({ name: amenity.name, price: String(amenity.price) }); }} className={editActionButtonClassName}>
-                      <Pencil size={13} />{localizedText("Chỉnh sửa", "Edit")}
-                    </button>
+                    <div className="inline-flex items-center justify-end gap-2">
+                      <button type="button" onClick={() => { setEditingAmenity(amenity); setEditForm({ name: amenity.name, price: String(amenity.price) }); }} className={editActionButtonClassName}>
+                        <Pencil size={13} />{localizedText("Chỉnh sửa", "Edit")}
+                      </button>
+                      {onDelete && (
+                        <button
+                          type="button"
+                          disabled={deletingId === amenity.id}
+                          onClick={() => setConfirmDeleteAmenity(amenity)}
+                          className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45"
+                        >
+                          <Trash2 size={13} />{deletingId === amenity.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
+                        </button>
+                      )}
+                    </div>
                   </td>}
                 </tr>
               ))}
@@ -140,6 +165,34 @@ export default function RoomAmenitiesTab({ amenities, isLoading, isError, canMan
           </form>
         </div>
       )}
+
+      <AlertDialog open={Boolean(confirmDeleteAmenity)} onOpenChange={(open) => { if (!open) setConfirmDeleteAmenity(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{localizedText("Xác nhận xóa tiện ích", "Delete amenity?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {localizedText(
+                `Bạn có chắc muốn xóa tiện ích "${confirmDeleteAmenity?.name ?? ""}"? Hành động này không thể hoàn tác.`,
+                `Are you sure you want to delete amenity "${confirmDeleteAmenity?.name ?? ""}"? This action cannot be undone.`,
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{localizedText("Hủy", "Cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!confirmDeleteAmenity || !onDelete) return;
+                const target = confirmDeleteAmenity;
+                setConfirmDeleteAmenity(null);
+                void onDelete(target);
+              }}
+              className="bg-rose-600 text-white hover:bg-rose-700"
+            >
+              {localizedText("Xóa tiện ích", "Delete amenity")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
     </div>
   );

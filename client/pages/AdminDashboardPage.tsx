@@ -28,6 +28,7 @@ import {
   FileSpreadsheet,
   ShieldCheck,
   Tag,
+  Trash2,
   Upload,
   Users,
   Volume2,
@@ -87,11 +88,22 @@ import {
 } from "../services/roomApi";
 import {
   useCreateBedTypeMutation,
+  useDeleteBedTypeMutation,
   useGetAllBedTypesQuery,
   useImportBedTypesMutation,
   useUpdateBedTypeMutation,
   type BedTypeRequest,
 } from "../services/roomApi";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import { downloadBedTypeTemplate, parseBedTypeFile } from "../lib/bedTypeImport";
 import { getStandardBedTypeEnglishValue } from "../lib/roomLocalization";
 import { downloadSuperAdminBranchTemplate, parseSuperAdminBranchFile } from "../lib/superAdminBranchImport";
@@ -694,6 +706,31 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
   const { data: bedTypes = [], isLoading: isBedTypesLoading, isError: isBedTypesError } = useGetAllBedTypesQuery();
   const [createBedType, { isLoading: isCreatingBedType }] = useCreateBedTypeMutation();
   const [updateBedType, { isLoading: isUpdatingBedType }] = useUpdateBedTypeMutation();
+  const [deleteBedTypeApi] = useDeleteBedTypeMutation();
+  const [confirmDeleteBedType, setConfirmDeleteBedType] = useState<{ id: number; name: string } | null>(null);
+  const [deletingBedTypeId, setDeletingBedTypeId] = useState<number | null>(null);
+
+  const handleDeleteBedType = async () => {
+    if (!confirmDeleteBedType) return;
+    const target = confirmDeleteBedType;
+    setConfirmDeleteBedType(null);
+    setDeletingBedTypeId(target.id);
+    try {
+      await deleteBedTypeApi(target.id).unwrap();
+      toast({
+        title: localizedText("Xóa loại giường thành công", "Bed type deleted"),
+        description: localizedText(`Đã xóa loại giường "${target.name}".`, `Deleted bed type "${target.name}".`),
+      });
+    } catch (error) {
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa loại giường", "Could not delete bed type"),
+        description: getErrorMessage(error, localizedText("Loại giường đang được phòng sử dụng.", "Bed type is in use by a room.")),
+      });
+    } finally {
+      setDeletingBedTypeId(null);
+    }
+  };
   const [importBedTypes, { isLoading: isImportingBedTypes }] = useImportBedTypesMutation();
   const {
     data: branchDetails,
@@ -1958,32 +1995,45 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                                   </span>
                                 </td>
                                 <td className="px-4 py-3 text-right">
-                                  <button
-                                    type="button"
-                                    aria-label={localizedText(
-                                      `Chỉnh sửa ${bedType.name}`,
-                                      `Edit ${getStandardBedTypeEnglishValue(bedType.name) ?? bedType.name}`,
-                                    )}
-                                    disabled={bedType.id == null}
-                                    onClick={() => {
-                                      if (bedType.id == null) return;
-                                      setEditingBedTypeId(bedType.id);
-                                      setBedTypeForm({
-                                        name: bedType.name ?? "",
-                                        description: bedType.description ?? "",
-                                        capacity: bedType.capacity ?? 1,
-                                        isExtraBed: bedType.isExtraBed ?? false,
-                                      });
-                                      setBedTypeError("");
-                                      setBedTypeNameError("");
-                                      setBedTypeMessage("");
-                                      setBedTypeDialogMode("manual");
-                                      setIsBedTypeDialogOpen(true);
-                                    }}
-                                    className={editActionButtonClassName}
-                                  >
-                                    <Pencil size={14} /> {localizedText("Chỉnh sửa", "Edit")}
-                                  </button>
+                                  <div className="inline-flex items-center justify-end gap-2">
+                                    <button
+                                      type="button"
+                                      aria-label={localizedText(
+                                        `Chỉnh sửa ${bedType.name}`,
+                                        `Edit ${getStandardBedTypeEnglishValue(bedType.name) ?? bedType.name}`,
+                                      )}
+                                      disabled={bedType.id == null}
+                                      onClick={() => {
+                                        if (bedType.id == null) return;
+                                        setEditingBedTypeId(bedType.id);
+                                        setBedTypeForm({
+                                          name: bedType.name ?? "",
+                                          description: bedType.description ?? "",
+                                          capacity: bedType.capacity ?? 1,
+                                          isExtraBed: bedType.isExtraBed ?? false,
+                                        });
+                                        setBedTypeError("");
+                                        setBedTypeNameError("");
+                                        setBedTypeMessage("");
+                                        setBedTypeDialogMode("manual");
+                                        setIsBedTypeDialogOpen(true);
+                                      }}
+                                      className={editActionButtonClassName}
+                                    >
+                                      <Pencil size={14} /> {localizedText("Chỉnh sửa", "Edit")}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      disabled={bedType.id == null || deletingBedTypeId === bedType.id}
+                                      onClick={() => {
+                                        if (bedType.id == null) return;
+                                        setConfirmDeleteBedType({ id: bedType.id, name: bedType.name ?? "" });
+                                      }}
+                                      className="inline-flex h-9 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45"
+                                    >
+                                      <Trash2 size={14} /> {deletingBedTypeId === bedType.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
@@ -1991,6 +2041,25 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                         </table>
                       </div>}
               </div>
+              <AlertDialog open={Boolean(confirmDeleteBedType)} onOpenChange={(open) => { if (!open) setConfirmDeleteBedType(null); }}>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>{localizedText("Xác nhận xóa loại giường", "Delete bed type?")}</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      {localizedText(
+                        `Bạn có chắc muốn xóa loại giường "${confirmDeleteBedType?.name ?? ""}"? Hành động này không thể hoàn tác.`,
+                        `Are you sure you want to delete bed type "${confirmDeleteBedType?.name ?? ""}"? This action cannot be undone.`,
+                      )}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{localizedText("Hủy", "Cancel")}</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => void handleDeleteBedType()} className="bg-rose-600 text-white hover:bg-rose-700">
+                      {localizedText("Xóa loại giường", "Delete bed type")}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
               {isBedTypeDialogOpen && (
                 <CatalogEntryDialog
                   title={editingBedTypeId !== null ? localizedText("Chỉnh sửa loại giường", "Edit bed type") : localizedText("Thêm loại giường vào danh mục", "Add bed types to the catalog")}
