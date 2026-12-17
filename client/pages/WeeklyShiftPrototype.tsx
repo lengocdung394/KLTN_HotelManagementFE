@@ -306,6 +306,8 @@ export default function WeeklyShiftPrototype() {
 
   useEffect(() => {
     const onScheduleUpdated = () => {
+      setGridsByWeek({});
+      setDirtyWeeks({});
       void refetchSchedule();
     };
     window.addEventListener("senviet:schedule-updated", onScheduleUpdated);
@@ -339,21 +341,18 @@ export default function WeeklyShiftPrototype() {
 
   useEffect(() => {
     if (!schedule || schedule.weekStartDate !== weekStart) return;
-    setGridsByWeek((current) =>
-      current[weekStart]?.length === employees.length
-        ? current
-        : {
-            ...current,
-            [weekStart]: scheduleToGrid(schedule, employees),
-          },
-    );
+    if (dirtyWeeks[weekStart]) return;
+    setGridsByWeek((current) => ({
+      ...current,
+      [weekStart]: scheduleToGrid(schedule, employees),
+    }));
     setSavedWeeks((current) => {
       const isSavedSchedule = schedule.totalAssignments > 0;
       return current[weekStart] === isSavedSchedule
         ? current
         : { ...current, [weekStart]: isSavedSchedule };
     });
-  }, [employees, schedule, weekStart]);
+  }, [dirtyWeeks, employees, schedule, weekStart]);
 
   const employeeHours = weekGrid.map((row) =>
     row.reduce((total, code) => total + (code ? shifts[code].hours : 0), 0),

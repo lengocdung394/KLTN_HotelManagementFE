@@ -31,7 +31,8 @@ import { getAuthSessionItem } from "../lib/authStorage";
 import { toast } from "@/components/ui/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { useSendChatMessageMutation, useLazyGetChatHistoryQuery, type ChatMessage as ChatMessageType } from "@/services/chatApi";
-import { useAppSelector } from "@/store/hooks";
+import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { baseApi } from "@/services/baseApi";
 import { emitStaffSendCustomerChat, sendStaffMarkCustomerRead } from "@/lib/socket";
 import { formatVnd as formatVndAmount } from "@/lib/currency";
 import { useDraggablePosition } from "@/hooks/useDraggablePosition";
@@ -395,6 +396,7 @@ export default function ChatWidget() {
     "Kính chào Quý Quản lý / Admin Sen Việt! 👋\nEm là Trợ lý AI Quản trị & Vận hành (Staff & Admin Copilot). Em sẵn sàng hỗ trợ Anh/Chị:\n• 🛎️ Tra cứu ca trực hôm nay & thời khóa biểu tuần\n• 🏨 Tra cứu phòng trống thời gian thực & phòng chờ dọn\n• 🔍 Tra cứu chi tiết booking, trạng thái thanh toán\n• 📊 Báo cáo doanh thu, công suất phòng & phân tích đánh giá khách\n• 📝 Hướng dẫn quy trình chuẩn SOP (hoàn tiền, check-in sớm, bồi thường)\n• ✍️ Soạn thảo nhanh email xin lỗi, phản hồi đánh giá 5 sao."
   );
 
+  const dispatch = useAppDispatch();
   const auth = useAppSelector((state) => state.auth);
   const userKey = getUserStorageKey(auth?.email, auth?.employeeId);
   const sessionKey = `senviet_admin_copilot_session_${userKey}`;
@@ -671,10 +673,13 @@ export default function ChatWidget() {
         if (
           text.toLowerCase().includes("xếp lịch") ||
           text.toLowerCase().includes("phân ca") ||
+          text.toLowerCase().includes("phân công") ||
           reply.toLowerCase().includes("lịch trực") ||
           reply.toLowerCase().includes("ca trực") ||
-          reply.toLowerCase().includes("phân ca")
+          reply.toLowerCase().includes("phân ca") ||
+          reply.toLowerCase().includes("phân công")
         ) {
+          dispatch(baseApi.util.invalidateTags(["Staff"]));
           window.dispatchEvent(new CustomEvent("senviet:schedule-updated", { detail: { weekStartDate: state?.weekStartDate } }));
         }
 
