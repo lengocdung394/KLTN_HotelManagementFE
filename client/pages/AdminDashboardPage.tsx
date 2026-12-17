@@ -60,6 +60,7 @@ import {
 } from "../services/notificationApi";
 import {
   useCreateSuperAdminBranchMutation,
+  useUpdateSuperAdminBranchMutation,
   useGetSuperAdminBranchDetailsQuery,
   useGetSuperAdminBranchesQuery,
   useSaveSuperAdminBranchRoomPoliciesMutation,
@@ -718,6 +719,18 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
     : undefined;
   const showRefundCount = !refundCancellationsError && !checkoutRefundsError && (pendingRefundCount ?? 0) > 0;
   const [createBranch, { isLoading: isCreatingBranch }] = useCreateSuperAdminBranchMutation();
+  const [updateBranch, { isLoading: isUpdatingBranch }] = useUpdateSuperAdminBranchMutation();
+  const [editingBranch, setEditingBranch] = useState<SuperAdminBranch | null>(null);
+  const [editBranchForm, setEditBranchForm] = useState({ name: "", address: "", phone: "", provinceName: "" });
+  const [editBranchFieldErrors, setEditBranchFieldErrors] = useState<{
+    name?: string;
+    address?: string;
+    phone?: string;
+    provinceName?: string;
+  }>({});
+  const [editBranchFormError, setEditBranchFormError] = useState("");
+  const [isEditProvincePickerOpen, setIsEditProvincePickerOpen] = useState(false);
+  const [editProvinceSearch, setEditProvinceSearch] = useState("");
   const { data: bedTypes = [], isLoading: isBedTypesLoading, isError: isBedTypesError } = useGetAllBedTypesQuery();
   const [createBedType, { isLoading: isCreatingBedType }] = useCreateBedTypeMutation();
   const [updateBedType, { isLoading: isUpdatingBedType }] = useUpdateBedTypeMutation();
@@ -949,6 +962,59 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       setIsBranchFormOpen(false);
     } catch (error) {
       setBranchFormError(getErrorMessage(error, localizedText("Không thể tạo chi nhánh. Vui lòng thử lại.", "Could not create the branch. Please try again.")));
+    }
+  };
+
+  const openEditBranchModal = (branch: SuperAdminBranch) => {
+    setEditingBranch(branch);
+    setEditBranchForm({
+      name: branch.name ?? "",
+      address: branch.address ?? "",
+      phone: branch.phone ?? "",
+      provinceName: branch.provinceName ?? "",
+    });
+    setEditBranchFieldErrors({});
+    setEditBranchFormError("");
+    setEditProvinceSearch("");
+    setIsEditProvincePickerOpen(false);
+  };
+
+  const submitEditBranch = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editingBranch) return;
+    setEditBranchFormError("");
+    const errors: typeof editBranchFieldErrors = {};
+    const name = editBranchForm.name.trim();
+    const address = editBranchForm.address.trim();
+    const phone = editBranchForm.phone.trim();
+    const provinceName = editBranchForm.provinceName.trim();
+    if (!name) errors.name = localizedText("Vui lòng nhập tên chi nhánh.", "Enter a branch name.");
+    if (!phone) errors.phone = localizedText("Vui lòng nhập số điện thoại chi nhánh.", "Enter the branch phone number.");
+    else if (!/^0\d{9,10}$/.test(phone.replace(/[\s().-]/g, ""))) {
+      errors.phone = localizedText("Số điện thoại phải gồm 10-11 số và bắt đầu bằng 0.", "The phone number must be 10-11 digits starting with 0.");
+    }
+    if (!address) errors.address = localizedText("Vui lòng nhập địa chỉ.", "Enter an address.");
+    if (!provinceName) errors.provinceName = localizedText("Vui lòng chọn tỉnh/thành.", "Select a province/city.");
+    setEditBranchFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
+
+    try {
+      await updateBranch({
+        hotelId: editingBranch.id,
+        data: {
+          name,
+          address,
+          phone: phone.replace(/[\s().-]/g, ""),
+          provinceName,
+        },
+      }).unwrap();
+      toast({
+        title: localizedText("Đã cập nhật chi nhánh", "Branch updated"),
+        description: localizedText(`Đã lưu thông tin mới cho chi nhánh ${name}.`, `Updated details for ${name}.`),
+      });
+      setEditingBranch(null);
+    } catch (error) {
+      setEditBranchFormError(getErrorMessage(error, localizedText("Không thể cập nhật chi nhánh. Vui lòng thử lại.", "Could not update the branch. Please try again.")));
     }
   };
 
@@ -1923,7 +1989,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                   </div>
                   <button type="button" onClick={() => handleSectionSelect("branches")} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">{localizedText("Xem danh sách", "View list")}</button>
                 </div>
-                <BranchList branches={branches.slice(0, 5)} isLoading={isBranchesLoading} onSelect={openBranchDetailsById} />
+                <BranchList branches={branches.slice(0, 5)} isLoading={isBranchesLoading} onSelect={openBranchDetailsById} onEdit={openEditBranchModal} />
               </section>
             </>
           )}
@@ -1959,6 +2025,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                 branches={branches}
                 isLoading={isBranchesLoading}
                 onSelect={openBranchDetailsById}
+                onEdit={openEditBranchModal}
               />
             </section>
           )}
@@ -2513,11 +2580,130 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
         </div>
       )}
 
+      {editingBranch && (
+        <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/45 p-4" onMouseDown={() => !isUpdatingBranch && setEditingBranch(null)}>
+          <form noValidate onSubmit={(event) => void submitEditBranch(event)} onMouseDown={(event) => event.stopPropagation()} className="my-8 w-full max-w-2xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">{localizedText("Chỉnh sửa chi nhánh", "Edit branch")}</h2>
+                <p className="mt-1 text-xs text-slate-500">{localizedText("Cập nhật tên, địa chỉ, số điện thoại và tỉnh/thành của chi nhánh.", "Update branch name, address, phone number, and province/city.")}</p>
+              </div>
+              <button type="button" disabled={isUpdatingBranch} onClick={() => setEditingBranch(null)} aria-label={localizedText("Đóng", "Close")} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 disabled:opacity-50"><X size={18} /></button>
+            </div>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2">
+              <label className="text-sm font-semibold text-slate-700">
+                {localizedText("Tên chi nhánh", "Branch name")}<span className="text-rose-500" aria-hidden="true"> *</span>
+                <input
+                  value={editBranchForm.name}
+                  disabled={isUpdatingBranch}
+                  onChange={(event) => {
+                    setEditBranchForm((current) => ({ ...current, name: event.target.value }));
+                    setEditBranchFieldErrors((current) => ({ ...current, name: undefined }));
+                  }}
+                  aria-invalid={Boolean(editBranchFieldErrors.name)}
+                  className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-normal outline-none focus:border-blue-400 ${editBranchFieldErrors.name ? "border-rose-400" : "border-slate-200"}`}
+                />
+                {editBranchFieldErrors.name && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.name}</span>}
+              </label>
+              <label className="text-sm font-semibold text-slate-700">
+                {localizedText("Số điện thoại chi nhánh", "Branch phone")}<span className="text-rose-500" aria-hidden="true"> *</span>
+                <input
+                  value={editBranchForm.phone}
+                  disabled={isUpdatingBranch}
+                  onChange={(event) => {
+                    setEditBranchForm((current) => ({ ...current, phone: event.target.value }));
+                    setEditBranchFieldErrors((current) => ({ ...current, phone: undefined }));
+                  }}
+                  aria-invalid={Boolean(editBranchFieldErrors.phone)}
+                  className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-normal outline-none focus:border-blue-400 ${editBranchFieldErrors.phone ? "border-rose-400" : "border-slate-200"}`}
+                />
+                {editBranchFieldErrors.phone && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.phone}</span>}
+              </label>
+              <label className="text-sm font-semibold text-slate-700">
+                {localizedText("Địa chỉ", "Address")}<span className="text-rose-500" aria-hidden="true"> *</span>
+                <input
+                  value={editBranchForm.address}
+                  disabled={isUpdatingBranch}
+                  onChange={(event) => {
+                    setEditBranchForm((current) => ({ ...current, address: event.target.value }));
+                    setEditBranchFieldErrors((current) => ({ ...current, address: undefined }));
+                  }}
+                  aria-invalid={Boolean(editBranchFieldErrors.address)}
+                  className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-normal outline-none focus:border-blue-400 ${editBranchFieldErrors.address ? "border-rose-400" : "border-slate-200"}`}
+                />
+                {editBranchFieldErrors.address && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.address}</span>}
+              </label>
+              <div className="text-sm font-semibold text-slate-700">
+                <span>{localizedText("Tỉnh/thành", "Province/city")}<span className="text-rose-500" aria-hidden="true"> *</span></span>
+                <Popover open={isEditProvincePickerOpen} onOpenChange={setIsEditProvincePickerOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      disabled={isUpdatingBranch}
+                      aria-expanded={isEditProvincePickerOpen}
+                      aria-invalid={Boolean(editBranchFieldErrors.provinceName)}
+                      className={`mt-1.5 flex h-10 w-full items-center justify-between rounded-lg border bg-white px-3 text-left text-sm font-normal outline-none focus:border-blue-400 ${editBranchFieldErrors.provinceName ? "border-rose-400" : "border-slate-200"}`}
+                    >
+                      <span className={editBranchForm.provinceName ? "text-slate-900" : "text-slate-400"}>
+                        {editBranchForm.provinceName || localizedText("Chọn tỉnh/thành (34 tỉnh/thành)", "Select province/city (34 provinces)")}
+                      </span>
+                      <ChevronsUpDown size={16} className="shrink-0 text-slate-400" />
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
+                    <Command shouldFilter>
+                      <CommandInput
+                        value={editProvinceSearch}
+                        onValueChange={setEditProvinceSearch}
+                        placeholder={localizedText("Tìm tỉnh/thành...", "Search provinces/cities...")}
+                        aria-label={localizedText("Tìm tỉnh/thành", "Search provinces/cities")}
+                      />
+                      <CommandList>
+                        <CommandEmpty>{localizedText("Không tìm thấy tỉnh/thành.", "No provinces/cities found.")}</CommandEmpty>
+                        <CommandGroup>
+                          {VIETNAM_PROVINCES.map((province) => {
+                            const searchableName = province
+                              .normalize("NFD")
+                              .replace(/[\u0300-\u036f]/g, "")
+                              .toLocaleLowerCase("vi");
+                            return (
+                              <CommandItem
+                                key={province}
+                                value={`${province} ${searchableName}`}
+                                onSelect={() => {
+                                  setEditBranchForm((current) => ({ ...current, provinceName: province }));
+                                  setEditBranchFieldErrors((current) => ({ ...current, provinceName: undefined }));
+                                  setIsEditProvincePickerOpen(false);
+                                  setEditProvinceSearch("");
+                                }}
+                              >
+                                <Check className={`mr-2 h-4 w-4 ${editBranchForm.provinceName === province ? "opacity-100" : "opacity-0"}`} />
+                                {province}
+                              </CommandItem>
+                            );
+                          })}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
+                {editBranchFieldErrors.provinceName && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.provinceName}</span>}
+              </div>
+            </div>
+            {editBranchFormError && <p role="alert" className="mt-3 text-sm text-rose-600">{editBranchFormError}</p>}
+            <div className="mt-6 flex justify-end gap-2">
+              <button type="button" disabled={isUpdatingBranch} onClick={() => setEditingBranch(null)} className="rounded-lg border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 disabled:opacity-50">{localizedText("Hủy", "Cancel")}</button>
+              <button type="submit" disabled={isUpdatingBranch} className={addActionButtonClassName}>{isUpdatingBranch ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu thay đổi", "Save changes")}</button>
+            </div>
+          </form>
+        </div>
+      )}
+
     </div>
   );
 }
 
-function BranchList({ branches, isLoading, onSelect }: { branches: SuperAdminBranch[]; isLoading: boolean; onSelect: (id: number) => void }) {
+function BranchList({ branches, isLoading, onSelect, onEdit }: { branches: SuperAdminBranch[]; isLoading: boolean; onSelect: (id: number) => void; onEdit: (branch: SuperAdminBranch) => void }) {
   if (isLoading) return <p className="py-8 text-center text-sm text-slate-500">{localizedText("Đang tải danh sách chi nhánh...", "Loading branches...")}</p>;
   if (branches.length === 0) return <p className="py-8 text-center text-sm text-slate-500">{localizedText("Chưa có chi nhánh.", "No branches yet.")}</p>;
   return (
@@ -2533,7 +2719,7 @@ function BranchList({ branches, isLoading, onSelect }: { branches: SuperAdminBra
             <th scope="col" className="w-28 whitespace-nowrap px-4 py-3 text-center">{localizedText("Nhân sự", "Staff")}</th>
             <th scope="col" className="w-28 whitespace-nowrap px-4 py-3 text-center">Booking</th>
             <th scope="col" className="w-40 whitespace-nowrap px-4 py-3 text-right">{localizedText("Doanh thu", "Revenue")}</th>
-            <th scope="col" className="w-32 whitespace-nowrap px-4 py-3 text-center">{localizedText("Thao tác", "Actions")}</th>
+            <th scope="col" className="w-48 whitespace-nowrap px-4 py-3 text-center">{localizedText("Thao tác", "Actions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -2548,14 +2734,24 @@ function BranchList({ branches, isLoading, onSelect }: { branches: SuperAdminBra
               <td className="px-4 py-3.5 text-center tabular-nums">{branch.bookingCount}</td>
               <td className="whitespace-nowrap px-4 py-3.5 text-right font-semibold text-emerald-700">{formatMoney(Number(branch.totalRevenue) || 0)}</td>
               <td className="px-4 py-3 text-center">
-                <button
-                  type="button"
-                  onClick={() => onSelect(branch.id)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
-                >
-                  <Eye size={14} />
-                  {localizedText("Chi tiết", "Details")}
-                </button>
+                <div className="inline-flex items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onEdit(branch)}
+                    className={editActionButtonClassName}
+                  >
+                    <Pencil size={14} />
+                    {localizedText("Chỉnh sửa", "Edit")}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onSelect(branch.id)}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                  >
+                    <Eye size={14} />
+                    {localizedText("Chi tiết", "Details")}
+                  </button>
+                </div>
               </td>
             </tr>
           ))}
