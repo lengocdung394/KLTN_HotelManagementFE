@@ -2708,7 +2708,7 @@ function BranchList({ branches, isLoading, onSelect, onEdit }: { branches: Super
   if (branches.length === 0) return <p className="py-8 text-center text-sm text-slate-500">{localizedText("Chưa có chi nhánh.", "No branches yet.")}</p>;
   return (
     <div className="mt-5 overflow-x-auto rounded-xl border border-slate-200">
-      <table className="w-full min-w-[1250px] table-fixed text-left text-sm">
+      <table className="w-full min-w-[1320px] table-fixed text-left text-sm">
         <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
           <tr>
             <th scope="col" className="w-16 whitespace-nowrap px-4 py-3">STT</th>
@@ -2719,7 +2719,7 @@ function BranchList({ branches, isLoading, onSelect, onEdit }: { branches: Super
             <th scope="col" className="w-28 whitespace-nowrap px-4 py-3 text-center">{localizedText("Nhân sự", "Staff")}</th>
             <th scope="col" className="w-28 whitespace-nowrap px-4 py-3 text-center">Booking</th>
             <th scope="col" className="w-40 whitespace-nowrap px-4 py-3 text-right">{localizedText("Doanh thu", "Revenue")}</th>
-            <th scope="col" className="w-48 whitespace-nowrap px-4 py-3 text-center">{localizedText("Thao tác", "Actions")}</th>
+            <th scope="col" className="w-56 whitespace-nowrap px-4 py-3 text-center">{localizedText("Thao tác", "Actions")}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -2738,7 +2738,7 @@ function BranchList({ branches, isLoading, onSelect, onEdit }: { branches: Super
                   <button
                     type="button"
                     onClick={() => onEdit(branch)}
-                    className={editActionButtonClassName}
+                    className={`${editActionButtonClassName} whitespace-nowrap shrink-0`}
                   >
                     <Pencil size={14} />
                     {localizedText("Chỉnh sửa", "Edit")}
@@ -2746,7 +2746,7 @@ function BranchList({ branches, isLoading, onSelect, onEdit }: { branches: Super
                   <button
                     type="button"
                     onClick={() => onSelect(branch.id)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
+                    className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50"
                   >
                     <Eye size={14} />
                     {localizedText("Chi tiết", "Details")}

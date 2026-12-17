@@ -191,6 +191,7 @@ export default function NotificationBell() {
             || notification.type === "PROMOTION_UPDATED"
             || notification.type === "SERVICE_CREATED"
             || notification.type === "SERVICE_UPDATED"
+            || notification.type === "ROOM_CREATED"
           ) {
             toast({
               title: typeof notification.title === "string"
