@@ -255,6 +255,28 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#039;");
 }
 
+function extractScheduledWeekStart(text: string, state?: unknown): string | undefined {
+  if (state && typeof state === "object" && "weekStartDate" in state) {
+    const raw = (state as { weekStartDate?: unknown }).weekStartDate;
+    if (typeof raw === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.trim())) {
+      return raw.trim();
+    }
+  }
+  const urlMatch = text.match(/\/staff\?tab=shifts&week=(\d{4}-\d{2}-\d{2})/i);
+  if (urlMatch) return urlMatch[1];
+
+  const isoMatch = text.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (isoMatch) return isoMatch[1];
+
+  const vnMatch = text.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d{2})\b/);
+  if (vnMatch) {
+    const day = vnMatch[1].padStart(2, "0");
+    const month = vnMatch[2].padStart(2, "0");
+    return `${vnMatch[3]}-${month}-${day}`;
+  }
+  return undefined;
+}
+
 function formatReply(text: string): string {
   if (!text) return "";
   const safe = escapeHtml(text.trim());
@@ -679,8 +701,9 @@ export default function ChatWidget() {
           reply.toLowerCase().includes("phân ca") ||
           reply.toLowerCase().includes("phân công")
         ) {
+          const detectedWeek = extractScheduledWeekStart(reply, state);
           dispatch(baseApi.util.invalidateTags(["Staff"]));
-          window.dispatchEvent(new CustomEvent("senviet:schedule-updated", { detail: { weekStartDate: state?.weekStartDate } }));
+          window.dispatchEvent(new CustomEvent("senviet:schedule-updated", { detail: { weekStartDate: detectedWeek } }));
         }
 
         if (result.result?.sessionId) {
@@ -1418,11 +1441,15 @@ export default function ChatWidget() {
 
               const { cleanText, bookingCard, payosPayment } = parseBotMessage(m.text);
 
+              const scheduledWeekStart = extractScheduledWeekStart(cleanText, m.state);
+              const shiftTargetUrl = scheduledWeekStart
+                ? `/staff?tab=shifts&week=${scheduledWeekStart}`
+                : "/staff?tab=shifts";
               const shouldShowShiftLink =
                 !isOnShiftAssignmentPage &&
                 (/\/staff\?tab=shifts/i.test(cleanText) ||
                   (/(?:phân công|xếp lịch|lịch làm việc|lịch trực)/i.test(cleanText) &&
-                    /(?:đã được lưu|thành công|hoàn tất|lưu vào hệ thống|tuần tới|tuần sau)/i.test(cleanText)));
+                    /(?:đã được lưu|thành công|hoàn tất|lưu vào hệ thống|tuần tới|tuần sau|đã cập nhật)/i.test(cleanText)));
 
               return (
                 <div key={m.id} className="space-y-2.5">
@@ -1436,7 +1463,11 @@ export default function ChatWidget() {
                         const navPath = target?.getAttribute("data-chat-nav");
                         if (navPath) {
                           event.preventDefault();
-                          navigate(navPath);
+                          navigate(
+                            navPath === "/staff?tab=shifts" && scheduledWeekStart
+                              ? shiftTargetUrl
+                              : navPath,
+                          );
                         }
                       }}
                       className={`rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-slate-800 shadow-sm ${
@@ -1448,7 +1479,7 @@ export default function ChatWidget() {
                   {shouldShowShiftLink && (
                     <div className="ml-9">
                       <Link
-                        to="/staff?tab=shifts"
+                        to={shiftTargetUrl}
                         className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                       >
                         <CalendarDays className="h-3.5 w-3.5" />
