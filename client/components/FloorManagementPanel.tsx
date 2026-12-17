@@ -19,7 +19,7 @@ import {
 
 type FloorManagementPanelProps = {
   floors: string[];
-  rooms: { floor: string; building?: string }[];
+  rooms: { floor: string; building?: string; buildingId?: string; buildingName?: string }[];
   buildings: { id: string; name: string }[];
   selectedBuildingId: string;
   onBuildingChange: (buildingId: string) => void;
@@ -65,7 +65,16 @@ export default function FloorManagementPanel({
   }, [page, totalPages]);
 
   const countRoomsOnFloor = (floorName: string) =>
-    rooms.filter((room) => room.floor === floorName && (!selectedBuildingName || !room.building || room.building === selectedBuildingName)).length;
+    rooms.filter((room) => {
+      if (room.floor !== floorName) return false;
+      if (!selectedBuildingId && !selectedBuildingName) return true;
+      if (room.buildingId) {
+        return String(room.buildingId) === String(selectedBuildingId);
+      }
+      const roomBuildingName = (room.buildingName ?? room.building ?? "").trim().toLowerCase();
+      if (!roomBuildingName || !selectedBuildingName) return false;
+      return roomBuildingName === selectedBuildingName.trim().toLowerCase();
+    }).length;
 
   const handleConfirmDelete = async () => {
     if (!confirmFloor || !onDelete) return;
