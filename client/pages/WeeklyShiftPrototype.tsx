@@ -1116,12 +1116,7 @@ export default function WeeklyShiftPrototype() {
                 employeeIndex > 0
                   ? employeeShiftRole(employees[employeeIndex - 1].position)
                   : null;
-              const hoursStyle =
-                hours > 48
-                  ? "bg-rose-100 text-rose-800"
-                  : hours === 48
-                    ? "bg-amber-100 text-amber-900"
-                    : "bg-emerald-100 text-emerald-800";
+              const hoursStyle = "bg-emerald-100 text-emerald-800";
               return (
                 <Fragment key={employee.id}>
                   {role !== previousRole && role && (
@@ -1172,20 +1167,11 @@ export default function WeeklyShiftPrototype() {
                         </button>
                       );
                     })}
-                    <div className="flex flex-col items-center gap-1">
+                    <div className="flex flex-col items-center justify-center">
                       <span
                         className={`rounded-full px-1.5 py-1 text-xs font-bold ${hoursStyle}`}
                       >
                         {hours} {localizedText("giờ", "hours")}
-                      </span>
-                      <span
-                        className={`min-h-4 text-xs font-semibold ${hours > 48 ? "text-rose-700" : "text-slate-500"}`}
-                      >
-                        {hours > 48
-                          ? localizedText("Vượt 48 giờ", "Over 48 hours")
-                          : hours === 48
-                            ? localizedText("Đã tối đa", "At limit")
-                            : ""}
                       </span>
                     </div>
                   </div>

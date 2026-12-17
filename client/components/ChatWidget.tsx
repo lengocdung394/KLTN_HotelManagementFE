@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Bot,
   MessageCircle,
@@ -257,7 +257,12 @@ function escapeHtml(text: string): string {
 function formatReply(text: string): string {
   if (!text) return "";
   const safe = escapeHtml(text.trim());
-  const formatted = safe.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const formatted = safe
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(
+      /\[([^\]]+)\]\((\/[^\s)]+)\)/g,
+      '<a href="$2" data-chat-nav="$2" class="font-semibold text-blue-600 underline hover:text-blue-700">$1</a>',
+    );
   const lines = formatted.split("\n");
   const processed: string[] = [];
   let inList = false;
@@ -380,6 +385,11 @@ function getInitialCachedMessages(cacheKey: string, greeting: string): Message[]
 export default function ChatWidget() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language === "en";
+  const location = useLocation();
+  const navigate = useNavigate();
+  const isOnShiftAssignmentPage =
+    location.pathname === "/staff" &&
+    new URLSearchParams(location.search).get("tab") === "shifts";
   const defaultGreeting = t(
     "ai.widgetAdminGreeting",
     "Kính chào Quý Quản lý / Admin Sen Việt! 👋\nEm là Trợ lý AI Quản trị & Vận hành (Staff & Admin Copilot). Em sẵn sàng hỗ trợ Anh/Chị:\n• 🛎️ Tra cứu ca trực hôm nay & thời khóa biểu tuần\n• 🏨 Tra cứu phòng trống thời gian thực & phòng chờ dọn\n• 🔍 Tra cứu chi tiết booking, trạng thái thanh toán\n• 📊 Báo cáo doanh thu, công suất phòng & phân tích đánh giá khách\n• 📝 Hướng dẫn quy trình chuẩn SOP (hoàn tiền, check-in sớm, bồi thường)\n• ✍️ Soạn thảo nhanh email xin lỗi, phản hồi đánh giá 5 sao."
@@ -1403,6 +1413,12 @@ export default function ChatWidget() {
 
               const { cleanText, bookingCard, payosPayment } = parseBotMessage(m.text);
 
+              const shouldShowShiftLink =
+                !isOnShiftAssignmentPage &&
+                (/\/staff\?tab=shifts/i.test(cleanText) ||
+                  (/(?:phân công|xếp lịch|lịch làm việc|lịch trực)/i.test(cleanText) &&
+                    /(?:đã được lưu|thành công|hoàn tất|lưu vào hệ thống|tuần tới|tuần sau)/i.test(cleanText)));
+
               return (
                 <div key={m.id} className="space-y-2.5">
                   <div className="flex items-start gap-2.5">
@@ -1410,12 +1426,31 @@ export default function ChatWidget() {
                       <Bot className="h-4 w-4" />
                     </span>
                     <div
+                      onClick={(event) => {
+                        const target = (event.target as HTMLElement | null)?.closest("a[data-chat-nav]");
+                        const navPath = target?.getAttribute("data-chat-nav");
+                        if (navPath) {
+                          event.preventDefault();
+                          navigate(navPath);
+                        }
+                      }}
                       className={`rounded-2xl border border-slate-200/80 bg-white px-4 py-3 text-slate-800 shadow-sm ${
                         isExpanded ? "max-w-[75%]" : "max-w-[88%]"
                       }`}
                       dangerouslySetInnerHTML={{ __html: formatReply(cleanText) }}
                     />
                   </div>
+                  {shouldShowShiftLink && (
+                    <div className="ml-9">
+                      <Link
+                        to="/staff?tab=shifts"
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                      >
+                        <CalendarDays className="h-3.5 w-3.5" />
+                        {isEn ? "Go to Shift Assignment →" : "Đi đến trang Phân công ca làm →"}
+                      </Link>
+                    </div>
+                  )}
 
                   {/* Interactive Booking Card Preview */}
                   {bookingCard && (
