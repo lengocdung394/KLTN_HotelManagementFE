@@ -39,6 +39,7 @@ export type DailyRecord = {
   discountAmount?: number;
   earlyCheckInFee?: number;
   otherSurcharges?: number;
+  otherSurchargeReason?: string;
   estimatedEarlyCheckInFee?: number;
   remainingAmount?: number;
   surplusAmount?: number;

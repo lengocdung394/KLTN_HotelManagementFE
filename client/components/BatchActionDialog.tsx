@@ -25,6 +25,8 @@ type BatchActionDialogProps = {
   onClose: () => void;
   onConfirm: () => void;
   checkoutSummaryRooms?: CheckoutSummaryRoom[];
+  onCheckoutSurchargeChange?: (roomId: string, amount: number, reason: string) => void;
+  onCheckoutPayment?: (bookingId: string) => void;
   checkoutRefundMethods?: Record<string, CheckoutSurplusRefundSelection>;
   onCheckoutRefundMethodChange?: (bookingId: string, selection: CheckoutSurplusRefundSelection) => void;
   checkoutUnusedServices?: CheckoutUnusedService[];
@@ -43,6 +45,8 @@ export default function BatchActionDialog({
   onClose,
   onConfirm,
   checkoutSummaryRooms,
+  onCheckoutSurchargeChange,
+  onCheckoutPayment,
   checkoutRefundMethods = {},
   onCheckoutRefundMethodChange,
   checkoutUnusedServices = [],
@@ -66,6 +70,14 @@ export default function BatchActionDialog({
   ).entries()];
   const selectedCheckoutRooms = checkoutSummaryRooms?.filter((room) => selectedIds.includes(room.id)) ?? [];
   const outstandingAmount = getCheckoutOutstandingAmount(selectedCheckoutRooms);
+  const bookingsWithOutstanding = [...new Set(selectedCheckoutRooms
+    .filter((room) => room.bookingId)
+    .map((room) => room.bookingId!))]
+    .map((bookingId) => ({
+      bookingId,
+      amount: getCheckoutOutstandingAmount(selectedCheckoutRooms.filter((room) => room.bookingId === bookingId)),
+    }))
+    .filter((booking) => booking.amount > 0);
   const bookingsRequiringRefund = selectedBookings.filter(([bookingId, room]) =>
     (room.surplusAmount ?? 0) > 0
       && getCheckoutOutstandingAmount(selectedCheckoutRooms.filter((selectedRoom) => selectedRoom.bookingId === bookingId)) === 0,
@@ -107,7 +119,17 @@ export default function BatchActionDialog({
         })}
       </div>
 
-      {!isCheckIn && checkoutSummaryRooms ? <div className="mt-4 border-t border-slate-200 pt-4"><CheckoutSummary rooms={checkoutSummaryRooms} compact /></div> : !isCheckIn && <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4"><span className="font-bold text-slate-900">{localizedText("Tổng cần thanh toán", "Total due")}</span><strong className="text-lg text-amber-700">{formatMoney(total, language)}</strong></div>}
+      {!isCheckIn && checkoutSummaryRooms ? <div className="mt-4 border-t border-slate-200 pt-4"><CheckoutSummary rooms={selectedCheckoutRooms} compact onOtherSurchargeChange={onCheckoutSurchargeChange} /></div> : !isCheckIn && <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-4"><span className="font-bold text-slate-900">{localizedText("Tổng cần thanh toán", "Total due")}</span><strong className="text-lg text-amber-700">{formatMoney(total, language)}</strong></div>}
+      {!isCheckIn && bookingsWithOutstanding.length > 0 && onCheckoutPayment && <div className="mt-3 space-y-2">
+        {bookingsWithOutstanding.map(({ bookingId, amount }) => <button
+          key={bookingId}
+          type="button"
+          onClick={() => onCheckoutPayment(bookingId)}
+          className="w-full rounded-lg bg-rose-700 px-3 py-2 text-left text-xs font-semibold text-white transition hover:bg-rose-800"
+        >
+          {localizedText(`Booking ${bookingId}: đi đến thanh toán ${formatMoney(amount, language)}`, `Booking ${bookingId}: go to payment for ${formatMoney(amount, language)}`)}
+        </button>)}
+      </div>}
       {!isCheckIn && bookingsRequiringRefund.length > 0 && (
         <div className="mt-4 space-y-3">
           <p className="text-xs leading-5 text-slate-600">

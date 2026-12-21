@@ -4,7 +4,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import BatchActionDialog from "../components/BatchActionDialog";
 import BatchStayCard from "../components/BatchStayCard";
-import CheckoutSummary, { getCheckoutOutstandingAmount, getCheckoutSurplusAmount, type CheckoutSummaryRoom } from "../components/CheckoutSummary";
+import CheckoutSummary, { CheckoutSurchargeEditor, getCheckoutOutstandingAmount, getCheckoutSurplusAmount, type CheckoutSummaryRoom } from "../components/CheckoutSummary";
 import CheckoutSurplusRefundChoice from "../components/CheckoutSurplusRefundChoice";
 import CheckoutUnusedServicesWarning, { type CheckoutUnusedService } from "../components/CheckoutUnusedServicesWarning";
 import CheckInOutBookingDetailModal, { type BookingServiceQuantityEdit } from "../components/CheckInOutBookingDetailModal";
@@ -25,6 +25,7 @@ import {
   useGetTodayCheckInsQuery,
   useGetTodayCheckOutsQuery,
   usePrepareBulkCheckOutMutation,
+  type CheckoutSurchargeUpdate,
   type CheckoutSurplusRefundSelection,
   type CheckInOutBookingDetail,
 } from "../services/checkInOutApi";
@@ -355,6 +356,7 @@ const mapCheckInOutRecord = (detail: CheckInOutBookingDetail, flow: DailyRecord[
     discountAmount,
     earlyCheckInFee,
     otherSurcharges,
+    otherSurchargeReason: detail.otherSurchargeReason,
     estimatedEarlyCheckInFee,
     lateFee,
     lateFeeIncludedInRemainingAmount,
@@ -626,6 +628,7 @@ export default function CheckInOutWorkspace() {
   const [groupCheckoutRecords, setGroupCheckoutRecords] = useState<DailyRecord[]>([]);
   const [groupCheckoutRefundMethod, setGroupCheckoutRefundMethod] = useState<CheckoutSurplusRefundSelection | null>(null);
   const [singleCheckoutRefundMethod, setSingleCheckoutRefundMethod] = useState<CheckoutSurplusRefundSelection | null>(null);
+  const [checkoutSurchargeDrafts, setCheckoutSurchargeDrafts] = useState<Record<string, { amount: number; reason: string }>>({});
   const [warningAction, setWarningAction] = useState<{
     id: string;
     flow: "check-in" | "check-out";
@@ -1097,6 +1100,18 @@ export default function CheckInOutWorkspace() {
     refundMethodsByBooking: Record<string, CheckoutSurplusRefundSelection> = {},
   ): Promise<boolean> => {
     if (records.length === 0) return false;
+    const invalidSurcharge = records.find((record) => {
+      const draft = checkoutSurchargeDraftFor(record);
+      return draft.amount > 0 && !draft.reason.trim();
+    });
+    if (invalidSurcharge) {
+      toast({
+        variant: "destructive",
+        title: localizedText("Thiếu lý do phụ thu", "Surcharge reason required"),
+        description: localizedText("Vui lòng nhập lý do cho khoản phụ thu hư hỏng.", "Enter a reason for the damage surcharge."),
+      });
+      return false;
+    }
     if (unusedCheckoutServicesForRecords(records).length > 0) {
       toast({
         variant: "destructive",
@@ -1147,6 +1162,15 @@ export default function CheckInOutWorkspace() {
     }
 
     try {
+      const surchargeUpdates = checkoutSurchargeUpdatesForRecords(records);
+      if (surchargeUpdates.length > 0) {
+        await Promise.all(Object.entries(grouped).map(([bookingId, bookingDetailIds]) => {
+          const surcharges = surchargeUpdates.filter((surcharge) => bookingDetailIds.includes(surcharge.bookingDetailId));
+          return surcharges.length > 0
+            ? prepareBulkCheckOut({ bookingId, bookingDetailIds, surcharges }).unwrap()
+            : Promise.resolve();
+        }));
+      }
       await Promise.all(
         Object.entries(grouped).map(([bookingId, bookingDetailIds]) =>
           bulkCheckOut({
@@ -1159,6 +1183,7 @@ export default function CheckInOutWorkspace() {
           }).unwrap(),
         ),
       );
+      clearCheckoutSurchargeDrafts(records);
       records.forEach((record) => completeRecord(record.id, "check-out"));
       const selectedRefundMethods = Object.values(refundMethodsByBooking).map((selection) => selection.method);
       const cashRefundSelected = selectedRefundMethods.includes("CASH");
@@ -1269,22 +1294,59 @@ export default function CheckInOutWorkspace() {
     amount: (record.services || []).reduce((total, service) => total + service.amount, 0)
       + (record.earlyCheckInFee || 0)
       + (record.lateFee || 0)
-      + (record.otherSurcharges || 0),
+      + (checkoutSurchargeDrafts[record.id]?.amount ?? record.otherSurcharges ?? 0),
   }));
-  const checkoutRoomsFromRecords = (records: Array<Pick<DailyRecord, "id" | "bookingId" | "guest" | "room" | "roomAmount" | "roomPaid" | "remainingAmount" | "surplusAmount" | "services" | "earlyCheckInFee" | "lateFee" | "otherSurcharges" | "lateFeeIncludedInRemainingAmount">>): CheckoutSummaryRoom[] => records.map((record) => ({
-    id: record.id,
-    bookingId: record.bookingId,
-    label: `Phòng ${record.room.split(" · ")[0]} · ${record.guest}`,
-    roomAmount: record.roomAmount,
-    roomPaid: record.roomPaid,
-    remainingAmount: record.remainingAmount,
-    surplusAmount: record.surplusAmount,
-    services: record.services,
-    earlyCheckInFee: record.earlyCheckInFee,
-    lateFee: record.lateFee,
-    otherSurcharges: record.otherSurcharges,
-    lateFeeIncludedInRemainingAmount: record.lateFeeIncludedInRemainingAmount,
-  }));
+  const checkoutSurchargeDraftFor = (record: Pick<DailyRecord, "id" | "otherSurcharges" | "otherSurchargeReason">) =>
+    checkoutSurchargeDrafts[record.id] ?? {
+      amount: record.otherSurcharges ?? 0,
+      reason: record.otherSurchargeReason ?? "",
+    };
+  const checkoutRoomsFromRecords = (records: Array<Pick<DailyRecord, "id" | "bookingId" | "guest" | "room" | "roomAmount" | "roomPaid" | "remainingAmount" | "surplusAmount" | "services" | "earlyCheckInFee" | "lateFee" | "otherSurcharges" | "otherSurchargeReason" | "lateFeeIncludedInRemainingAmount">>): CheckoutSummaryRoom[] =>
+    records.map((record) => {
+      const draft = checkoutSurchargeDraftFor(record);
+      return {
+        id: record.id,
+        bookingId: record.bookingId,
+        label: `Phòng ${record.room.split(" · ")[0]} · ${record.guest}`,
+        roomAmount: record.roomAmount,
+        roomPaid: record.roomPaid,
+        remainingAmount: record.remainingAmount,
+        surplusAmount: record.surplusAmount,
+        services: record.services,
+        earlyCheckInFee: record.earlyCheckInFee,
+        lateFee: record.lateFee,
+        otherSurcharges: draft.amount,
+        savedOtherSurcharges: record.otherSurcharges ?? 0,
+        otherSurchargeReason: draft.reason,
+        lateFeeIncludedInRemainingAmount: record.lateFeeIncludedInRemainingAmount,
+      };
+    });
+  const updateCheckoutSurchargeDraft = (recordId: string, amount: number, reason: string) => {
+    setCheckoutSurchargeDrafts((current) => ({
+      ...current,
+      [recordId]: { amount: Number.isFinite(amount) ? Math.max(0, amount) : 0, reason },
+    }));
+  };
+  const clearCheckoutSurchargeDrafts = (records: Pick<DailyRecord, "id">[]) => {
+    setCheckoutSurchargeDrafts((current) => {
+      const next = { ...current };
+      records.forEach((record) => delete next[record.id]);
+      return next;
+    });
+  };
+  const checkoutSurchargeUpdatesForRecords = (records: DailyRecord[]): CheckoutSurchargeUpdate[] =>
+    records.flatMap((record) => {
+      const draft = checkoutSurchargeDraftFor(record);
+      const savedAmount = record.otherSurcharges ?? 0;
+      const reason = draft.reason.trim();
+      const savedReason = record.otherSurchargeReason?.trim() ?? "";
+      if (draft.amount === savedAmount && (draft.amount <= 0 || reason === savedReason)) return [];
+      return [{
+        bookingDetailId: normalizeDetailId(record.id) ?? record.id,
+        amount: draft.amount,
+        reason: draft.amount > 0 ? reason : undefined,
+      }];
+    });
 
   const isFinalSingleCheckout = (record: DailyRecord) =>
     departureState.filter((item) => item.bookingId === record.bookingId).length <= 1;
@@ -1472,12 +1534,20 @@ export default function CheckInOutWorkspace() {
   };
 
   const closeSingleCheckout = () => {
+    if (checkoutRecord) clearCheckoutSurchargeDrafts([checkoutRecord]);
     setCheckoutRecord(null);
     setSingleCheckoutRefundMethod(null);
     setCheckoutPreparation(null);
   };
+  const closeGroupCheckout = () => {
+    clearCheckoutSurchargeDrafts(groupCheckoutRecords);
+    setGroupCheckoutOpen(false);
+    setGroupCheckoutRecords([]);
+    setGroupCheckoutRefundMethod(null);
+  };
 
   const openCheckout = async (record: DailyRecord, lateCheckout?: LateCheckoutRecord) => {
+    clearCheckoutSurchargeDrafts([record]);
     const feeFromPreview = lateCheckout?.currentSurcharge;
     const selectedRecord = feeFromPreview !== undefined && Number.isFinite(feeFromPreview)
       ? { ...record, lateFee: feeFromPreview, lateFeeIncludedInRemainingAmount: false }
@@ -1532,25 +1602,44 @@ export default function CheckInOutWorkspace() {
       });
       return;
     }
+    const invalidSurcharge = records.find((record) => {
+      const draft = checkoutSurchargeDraftFor(record);
+      return draft.amount > 0 && !draft.reason.trim();
+    });
+    if (invalidSurcharge) {
+      toast({
+        variant: "destructive",
+        title: localizedText("Thiếu lý do phụ thu", "Surcharge reason required"),
+        description: localizedText("Vui lòng nhập lý do cho khoản phụ thu hư hỏng.", "Enter a reason for the damage surcharge."),
+      });
+      return;
+    }
     const overdueRecords = records.filter((record) => {
       const checkoutTime = record.checkOutAt ? new Date(record.checkOutAt).getTime() : Number.NaN;
       return (Number.isFinite(checkoutTime) && checkoutTime < Date.now()) || (record.lateFee ?? 0) > 0;
     });
-    const detailIds = overdueRecords
+    const surchargeUpdates = checkoutSurchargeUpdatesForRecords(records);
+    const surchargeDetailIds = new Set(surchargeUpdates.map((surcharge) => surcharge.bookingDetailId));
+    const recordsToPrepare = records.filter((record) =>
+      overdueRecords.includes(record) || surchargeDetailIds.has(normalizeDetailId(record.id) ?? record.id),
+    );
+    const detailIds = recordsToPrepare
       .map((record) => normalizeDetailId(record.id))
       .filter((id): id is string => id !== null);
-    if (overdueRecords.length > 0 && detailIds.length !== overdueRecords.length) {
+    if (recordsToPrepare.length > 0 && detailIds.length !== recordsToPrepare.length) {
       toast({
         variant: "destructive",
         title: "Không thể cập nhật phụ thu",
-        description: "Thiếu mã chi tiết phòng nên chưa thể tính phí check-out trễ.",
+        description: "Thiếu mã chi tiết phòng nên chưa thể cập nhật phụ thu check-out.",
       });
       return;
     }
     const continueToPayment = () => {
+      clearCheckoutSurchargeDrafts(records);
       closeSingleCheckout();
       setGroupCheckoutOpen(false);
       setGroupCheckoutRecords([]);
+      setBatchCheckoutOpen(false);
       navigate("/booking-list", {
         state: {
           checkoutPaymentBookingId: bookingId,
@@ -1565,7 +1654,11 @@ export default function CheckInOutWorkspace() {
     };
     if (detailIds.length > 0) {
       setCheckoutPreparation({ recordId: records[0]?.id ?? "" });
-      void prepareBulkCheckOut({ bookingId, bookingDetailIds: detailIds })
+      void prepareBulkCheckOut({
+        bookingId,
+        bookingDetailIds: detailIds,
+        surcharges: surchargeUpdates.filter((surcharge) => detailIds.includes(surcharge.bookingDetailId)),
+      })
         .unwrap()
         .then(() => {
           setCheckoutPreparation(null);
@@ -2534,6 +2627,10 @@ export default function CheckInOutWorkspace() {
                       </div>
                     )}
                   </div>
+                  <CheckoutSurchargeEditor
+                    rooms={checkoutRoomsFromRecords([checkoutRecord])}
+                    onChange={updateCheckoutSurchargeDraft}
+                  />
                   <CheckoutUnusedServicesWarning
                     services={unusedCheckoutServices}
                     isCancelling={isCancellingCheckoutServices}
@@ -2613,7 +2710,7 @@ export default function CheckInOutWorkspace() {
           );
         })()}
       {groupCheckoutOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-4" onMouseDown={() => setGroupCheckoutOpen(false)}>
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-950/40 p-4" onMouseDown={closeGroupCheckout}>
           <div className="mx-auto my-0 max-h-[calc(100dvh-2rem)] w-full max-w-lg touch-pan-y overflow-y-auto overscroll-contain rounded-2xl bg-white p-5 shadow-2xl sm:my-4" onMouseDown={(event) => event.stopPropagation()}>
             <div className="flex items-start justify-between border-b border-slate-100 pb-4">
               <div>
@@ -2623,10 +2720,10 @@ export default function CheckInOutWorkspace() {
                   {groupCheckoutRecords.length} {localizedText("phòng", "rooms")} · {localizedText("Booking", "Booking")} {groupCheckoutRecords[0]?.bookingId ?? "-"}
                 </p>
               </div>
-              <button type="button" onClick={() => setGroupCheckoutOpen(false)} className="text-2xl leading-none text-slate-400">×</button>
+              <button type="button" onClick={closeGroupCheckout} className="text-2xl leading-none text-slate-400">×</button>
             </div>
             <div className="mt-5">
-              <CheckoutSummary rooms={groupCheckoutSummaryRooms} />
+              <CheckoutSummary rooms={groupCheckoutSummaryRooms} onOtherSurchargeChange={updateCheckoutSurchargeDraft} />
             </div>
             <CheckoutUnusedServicesWarning
               services={groupCheckoutUnusedServices}
@@ -2655,7 +2752,7 @@ export default function CheckInOutWorkspace() {
               />
             </div>}
             <div className="mt-6 flex justify-end gap-3">
-              <button type="button" onClick={() => setGroupCheckoutOpen(false)} className="rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600">{localizedText("Hủy", "Cancel")}</button>
+              <button type="button" onClick={closeGroupCheckout} className="rounded-lg px-4 py-2.5 text-sm font-semibold text-slate-600">{localizedText("Hủy", "Cancel")}</button>
               <button
                 type="button"
                 onClick={async () => {
@@ -2665,9 +2762,7 @@ export default function CheckInOutWorkspace() {
                     needsGroupRefundChoice && bookingId && groupCheckoutRefundMethod ? { [bookingId]: groupCheckoutRefundMethod } : {},
                   );
                   if (completed) {
-                    setGroupCheckoutOpen(false);
-                    setGroupCheckoutRecords([]);
-                    setGroupCheckoutRefundMethod(null);
+                    closeGroupCheckout();
                   }
                 }}
                 disabled={isBulkCheckOutLoading || isCancellingCheckoutServices || groupCheckoutUnusedServices.length > 0 || groupCheckoutRecords.length === 0 || groupCheckoutOutstandingAmount > 0 || (needsGroupRefundChoice && !isCheckoutRefundSelectionComplete(groupCheckoutRefundMethod))}
@@ -2914,6 +3009,12 @@ export default function CheckInOutWorkspace() {
         rooms={batchDialogRooms}
         selectedIds={selectedDepartureIds}
         checkoutSummaryRooms={checkoutRoomsFromRecords(departureState.filter((record) => selectedDepartureIds.includes(record.id)))}
+        onCheckoutSurchargeChange={updateCheckoutSurchargeDraft}
+        onCheckoutPayment={(bookingId) => goToBookingPayment(
+          bookingId,
+          departureState.filter((record) => selectedDepartureIds.includes(record.id) && record.bookingId === bookingId),
+          "group",
+        )}
         checkoutUnusedServices={unusedCheckoutServicesForRecords(departureState.filter((record) => selectedDepartureIds.includes(record.id)))}
         isCancellingUnusedServices={isCancellingCheckoutServices}
         onCancelUnusedServices={() => void cancelUnusedCheckoutServices(departureState.filter((record) => selectedDepartureIds.includes(record.id)))}
@@ -2922,7 +3023,10 @@ export default function CheckInOutWorkspace() {
           setBatchCheckoutRefundMethods((current) => ({ ...current, [bookingId]: method }))
         }
         onToggle={toggleDepartureSelection}
-        onClose={() => setBatchCheckoutOpen(false)}
+        onClose={() => {
+          clearCheckoutSurchargeDrafts(departureState);
+          setBatchCheckoutOpen(false);
+        }}
         onConfirm={confirmBatchCheckout}
       />
     </section>
