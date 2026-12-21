@@ -1,6 +1,16 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import {
   ChevronLeft,
   ChevronRight,
@@ -268,7 +278,16 @@ export default function WeeklyShiftPrototype() {
     [employeeRecords],
   );
   const initialWeekStart = useMemo(() => dateKey(mondayOf(new Date())), []);
-  const [weekOffset, setWeekOffset] = useState(0);
+  const [searchParams] = useSearchParams();
+  const [weekOffset, setWeekOffset] = useState(() => {
+    const requestedWeek = searchParams.get("week");
+    if (!requestedWeek || !/^\d{4}-\d{2}-\d{2}$/.test(requestedWeek)) return 0;
+    const requestedMonday = mondayOf(new Date(`${requestedWeek}T00:00:00`));
+    const baseMonday = new Date(`${dateKey(mondayOf(new Date()))}T00:00:00`);
+    const diffDays = Math.round((requestedMonday.getTime() - baseMonday.getTime()) / (24 * 60 * 60 * 1000));
+    return Number.isFinite(diffDays) ? Math.round(diffDays / 7) : 0;
+  });
+  const [isClearConfirmOpen, setIsClearConfirmOpen] = useState(false);
   const [selectedTool, setSelectedTool] = useState<ShiftTool>("M");
   const [coverageFocus, setCoverageFocus] = useState<CoverageFocus | null>(
     null,
@@ -305,12 +324,34 @@ export default function WeeklyShiftPrototype() {
   } = useGetWeeklyShiftScheduleQuery(weekStart);
 
   useEffect(() => {
-    const onScheduleUpdated = () => {
+    const requestedWeek = searchParams.get("week");
+    if (!requestedWeek || !/^\d{4}-\d{2}-\d{2}$/.test(requestedWeek)) return;
+    const requestedMonday = mondayOf(new Date(`${requestedWeek}T00:00:00`));
+    const baseMonday = new Date(`${initialWeekStart}T00:00:00`);
+    const diffDays = Math.round((requestedMonday.getTime() - baseMonday.getTime()) / (24 * 60 * 60 * 1000));
+    if (Number.isFinite(diffDays)) {
+      setWeekOffset(Math.round(diffDays / 7));
+    }
+  }, [initialWeekStart, searchParams]);
+
+  useEffect(() => {
+    const onScheduleUpdated = (event: Event) => {
+      const detail = (event as CustomEvent<{ weekStartDate?: string }>).detail;
+      if (detail?.weekStartDate && /^\d{4}-\d{2}-\d{2}$/.test(detail.weekStartDate)) {
+        const requestedMonday = mondayOf(new Date(`${detail.weekStartDate}T00:00:00`));
+        const baseMonday = new Date(`${initialWeekStart}T00:00:00`);
+        const diffDays = Math.round((requestedMonday.getTime() - baseMonday.getTime()) / (24 * 60 * 60 * 1000));
+        if (Number.isFinite(diffDays)) {
+          setWeekOffset(Math.round(diffDays / 7));
+        }
+      }
+      setGridsByWeek({});
+      setDirtyWeeks({});
       void refetchSchedule();
     };
     window.addEventListener("senviet:schedule-updated", onScheduleUpdated);
     return () => window.removeEventListener("senviet:schedule-updated", onScheduleUpdated);
-  }, [refetchSchedule]);
+  }, [initialWeekStart, refetchSchedule]);
   const [saveWeeklySchedule, { isLoading: isSaving }] =
     useSaveWeeklyShiftScheduleMutation();
   const [copyWeeklySchedule, { isLoading: isCopying }] =
@@ -339,21 +380,18 @@ export default function WeeklyShiftPrototype() {
 
   useEffect(() => {
     if (!schedule || schedule.weekStartDate !== weekStart) return;
-    setGridsByWeek((current) =>
-      current[weekStart]?.length === employees.length
-        ? current
-        : {
-            ...current,
-            [weekStart]: scheduleToGrid(schedule, employees),
-          },
-    );
+    if (dirtyWeeks[weekStart]) return;
+    setGridsByWeek((current) => ({
+      ...current,
+      [weekStart]: scheduleToGrid(schedule, employees),
+    }));
     setSavedWeeks((current) => {
       const isSavedSchedule = schedule.totalAssignments > 0;
       return current[weekStart] === isSavedSchedule
         ? current
         : { ...current, [weekStart]: isSavedSchedule };
     });
-  }, [employees, schedule, weekStart]);
+  }, [dirtyWeeks, employees, schedule, weekStart]);
 
   const employeeHours = weekGrid.map((row) =>
     row.reduce((total, code) => total + (code ? shifts[code].hours : 0), 0),
@@ -612,17 +650,12 @@ export default function WeeklyShiftPrototype() {
     }
   };
 
-  const clearWeek = async () => {
-    if (
-      !window.confirm(
-        localizedText(
-          "Xóa các ca từ ngày mai trở đi trong tuần này khỏi hệ thống?",
-          "Clear this week's saved shifts from tomorrow onward?",
-        ),
-      )
-    ) {
-      return;
-    }
+  const clearWeek = () => {
+    setIsClearConfirmOpen(true);
+  };
+
+  const confirmClearWeek = async () => {
+    setIsClearConfirmOpen(false);
     setError("");
     setNotice("");
     try {
@@ -1116,12 +1149,7 @@ export default function WeeklyShiftPrototype() {
                 employeeIndex > 0
                   ? employeeShiftRole(employees[employeeIndex - 1].position)
                   : null;
-              const hoursStyle =
-                hours > 48
-                  ? "bg-rose-100 text-rose-800"
-                  : hours === 48
-                    ? "bg-amber-100 text-amber-900"
-                    : "bg-emerald-100 text-emerald-800";
+              const hoursStyle = "bg-emerald-100 text-emerald-800";
               return (
                 <Fragment key={employee.id}>
                   {role !== previousRole && role && (
@@ -1172,20 +1200,11 @@ export default function WeeklyShiftPrototype() {
                         </button>
                       );
                     })}
-                    <div className="flex flex-col items-center gap-1">
+                    <div className="flex flex-col items-center justify-center">
                       <span
                         className={`rounded-full px-1.5 py-1 text-xs font-bold ${hoursStyle}`}
                       >
                         {hours} {localizedText("giờ", "hours")}
-                      </span>
-                      <span
-                        className={`min-h-4 text-xs font-semibold ${hours > 48 ? "text-rose-700" : "text-slate-500"}`}
-                      >
-                        {hours > 48
-                          ? localizedText("Vượt 48 giờ", "Over 48 hours")
-                          : hours === 48
-                            ? localizedText("Đã tối đa", "At limit")
-                            : ""}
                       </span>
                     </div>
                   </div>
@@ -1284,6 +1303,30 @@ export default function WeeklyShiftPrototype() {
           "Each shift is 8 hours; each employee can work only one shift/day. Every shift needs 2 front desk, 2 housekeeping, and 1 security employee. Today and past dates are read-only.",
         )}
       </p>
+      <AlertDialog open={isClearConfirmOpen} onOpenChange={setIsClearConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {localizedText("Xác nhận xóa lịch trực", "Clear weekly schedule?")}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {localizedText(
+                "Xóa các ca từ ngày mai trở đi trong tuần này khỏi hệ thống? Hành động này không thể hoàn tác.",
+                "Clear this week's saved shifts from tomorrow onward? This action cannot be undone.",
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{localizedText("Hủy", "Cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => void confirmClearWeek()}
+              className="bg-rose-600 text-white hover:bg-rose-700"
+            >
+              {localizedText("Xóa lịch", "Clear schedule")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { CalendarDays, Columns3, Copy, Eye, Pencil, Plus, RefreshCw, RotateCcw, Search, Tag, X } from "lucide-react";
+import { CalendarDays, Columns3, Copy, Eye, Pencil, Plus, RefreshCw, RotateCcw, Search, Tag, Trash2, X } from "lucide-react";
 import ListPagination from "../components/ListPagination";
 import { toast } from "@/components/ui/use-toast";
 import DatePickerPopover from "../components/DatePickerPopover";
-import { useCreatePromotionMutation, useGetPromotionSummaryQuery, useGetPromotionUsageReportQuery, useGetPromotionsQuery, useUpdatePromotionMutation, type CreatePromotionRequest, type Promotion, type PromotionDiscountType, type PromotionScope, type PromotionStatus } from "../services/promotionApi";
+import { useCreatePromotionMutation, useDeletePromotionMutation, useGetPromotionSummaryQuery, useGetPromotionUsageReportQuery, useGetPromotionsQuery, useUpdatePromotionMutation, type CreatePromotionRequest, type Promotion, type PromotionDiscountType, type PromotionScope, type PromotionStatus } from "../services/promotionApi";
 import { formatVnd } from "../lib/currency";
 import { addActionButtonClassName, editActionButtonClassName } from "../lib/actionButtonStyles";
 import { bindHotelSocketEvents } from "../lib/socket";
@@ -16,6 +16,16 @@ import SearchableFilter from "../components/SearchableFilter";
 import ClearSearchButton from "../components/ClearSearchButton";
 import FilterResultStatus from "../components/FilterResultStatus";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "../components/ui/alert-dialog";
 import { localizedText } from "../i18n";
 import { hasBranchManagementRole } from "../lib/employeeRoles";
 
@@ -146,6 +156,9 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
   );
   const [createPromotion, { isLoading: isCreatingPromotion }] = useCreatePromotionMutation();
   const [updatePromotion, { isLoading: isUpdatingPromotion }] = useUpdatePromotionMutation();
+  const [deletePromotionApi] = useDeletePromotionMutation();
+  const [confirmDeletePromotion, setConfirmDeletePromotion] = useState<Promotion | null>(null);
+  const [deletingPromotionId, setDeletingPromotionId] = useState<string | null>(null);
   const isSavingPromotion = isCreatingPromotion || isUpdatingPromotion;
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [copied, setCopied] = useState<string | null>(null);
@@ -537,6 +550,30 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
       toast({ variant: "destructive", title: label("createFailed"), description: message });
     }
   };
+  const handleDeletePromotion = async () => {
+    if (!confirmDeletePromotion) return;
+    const target = confirmDeletePromotion;
+    setConfirmDeletePromotion(null);
+    setDeletingPromotionId(target.id);
+    try {
+      await deletePromotionApi(target.id).unwrap();
+      setDetailPromotion((current) => (current?.id === target.id ? null : current));
+      toast({
+        title: localizedText("Xóa khuyến mãi thành công", "Promotion deleted"),
+        description: localizedText(`Đã xóa khuyến mãi "${target.name}".`, `Deleted promotion "${target.name}".`),
+      });
+    } catch (error: any) {
+      const msg = error?.data?.message || error?.message || localizedText("Không thể xóa khuyến mãi đang hoạt động. Hãy tạm ngưng trước.", "Cannot delete an active promotion. Pause it first.");
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa khuyến mãi", "Could not delete promotion"),
+        description: String(msg),
+      });
+    } finally {
+      setDeletingPromotionId(null);
+    }
+  };
+
   return (
     <div className="mt-2 space-y-5">
       {isSystemAdmin ? (
@@ -998,7 +1035,31 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
                 </p>
                 {availablePromotionColumns.map((column) => {
                   const isLastVisibleColumn = shownPromotionColumns.length === 1 && visiblePromotionColumns[column.id];
-                  return (
+                  const handleDeletePromotion = async () => {
+    if (!confirmDeletePromotion) return;
+    const target = confirmDeletePromotion;
+    setConfirmDeletePromotion(null);
+    setDeletingPromotionId(target.id);
+    try {
+      await deletePromotionApi(target.id).unwrap();
+      setDetailPromotion((current) => (current?.id === target.id ? null : current));
+      toast({
+        title: localizedText("Xóa khuyến mãi thành công", "Promotion deleted"),
+        description: localizedText(`Đã xóa khuyến mãi "${target.name}".`, `Deleted promotion "${target.name}".`),
+      });
+    } catch (error: any) {
+      const msg = error?.data?.message || error?.message || localizedText("Không thể xóa khuyến mãi đang hoạt động. Hãy tạm ngưng trước.", "Cannot delete an active promotion. Pause it first.");
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa khuyến mãi", "Could not delete promotion"),
+        description: String(msg),
+      });
+    } finally {
+      setDeletingPromotionId(null);
+    }
+  };
+
+  return (
                     <label
                       key={column.id}
                       className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm text-slate-700 hover:bg-slate-50"
@@ -1139,7 +1200,31 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
                     const expired = isPromotionExpired(promotion);
                     const used = isPromotionUsed(promotion);
                     const editDisabledReason = expired ? label("editDisabledExpired") : label("editDisabledUsed");
-                    return (
+                    const handleDeletePromotion = async () => {
+    if (!confirmDeletePromotion) return;
+    const target = confirmDeletePromotion;
+    setConfirmDeletePromotion(null);
+    setDeletingPromotionId(target.id);
+    try {
+      await deletePromotionApi(target.id).unwrap();
+      setDetailPromotion((current) => (current?.id === target.id ? null : current));
+      toast({
+        title: localizedText("Xóa khuyến mãi thành công", "Promotion deleted"),
+        description: localizedText(`Đã xóa khuyến mãi "${target.name}".`, `Deleted promotion "${target.name}".`),
+      });
+    } catch (error: any) {
+      const msg = error?.data?.message || error?.message || localizedText("Không thể xóa khuyến mãi đang hoạt động. Hãy tạm ngưng trước.", "Cannot delete an active promotion. Pause it first.");
+      toast({
+        variant: "destructive",
+        title: localizedText("Không thể xóa khuyến mãi", "Could not delete promotion"),
+        description: String(msg),
+      });
+    } finally {
+      setDeletingPromotionId(null);
+    }
+  };
+
+  return (
                       <tr key={promotion.id} className="text-slate-700 transition hover:bg-slate-50/70">
                       <td className="px-5 py-3 tabular-nums text-slate-500">{(safePage - 1) * pageSize + index + 1}</td>
                       {visiblePromotionColumns.program && <td className="max-w-80 px-5 py-3">
@@ -1208,6 +1293,22 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
                                 </button>
                               </span>
                             ) : <span aria-hidden="true" />}
+                            {canManagePromotions && (isSystemAdmin || promotion.hotelId != null) && (
+                              <button
+                                type="button"
+                                disabled={promotion.active || deletingPromotionId === promotion.id}
+                                onClick={() => setConfirmDeletePromotion(promotion)}
+                                title={
+                                  promotion.active
+                                    ? localizedText("Hãy tạm ngưng khuyến mãi trước khi xóa", "Pause this promotion before deleting")
+                                    : localizedText("Xóa khuyến mãi", "Delete promotion")
+                                }
+                                className="inline-flex h-9 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-rose-200 bg-white px-3 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-rose-200 disabled:hover:bg-white disabled:hover:text-rose-600"
+                              >
+                                <Trash2 size={14} className="shrink-0" aria-hidden="true" />
+                                {deletingPromotionId === promotion.id ? localizedText("Đang xóa...", "Deleting...") : localizedText("Xóa", "Delete")}
+                              </button>
+                            )}
                           </div>
                         </td>}
                       </tr>
@@ -1225,6 +1326,25 @@ export default function PromotionWorkspace({ branches = [] }: { branches?: Super
           </>
         )}
       </section>
+      <AlertDialog open={Boolean(confirmDeletePromotion)} onOpenChange={(open) => { if (!open) setConfirmDeletePromotion(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{localizedText("Xác nhận xóa khuyến mãi", "Delete promotion?")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {localizedText(
+                `Bạn có chắc muốn xóa khuyến mãi "${confirmDeletePromotion?.name ?? ""}" (${confirmDeletePromotion?.code ?? ""})? Hành động này không thể hoàn tác.`,
+                `Are you sure you want to delete promotion "${confirmDeletePromotion?.name ?? ""}" (${confirmDeletePromotion?.code ?? ""})? This action cannot be undone.`,
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{localizedText("Hủy", "Cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void handleDeletePromotion()} className="bg-rose-600 text-white hover:bg-rose-700">
+              {localizedText("Xóa khuyến mãi", "Delete promotion")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

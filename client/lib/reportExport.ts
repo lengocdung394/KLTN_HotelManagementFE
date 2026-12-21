@@ -19,8 +19,19 @@ const formatAmount = (amount: number, language: "vi" | "en") =>
     maximumFractionDigits: 0,
   }).format(amount);
 
+const localDateKey = (date = new Date()) => {
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  return `${get("year")}-${get("month")}-${get("day")}`;
+};
+
 const fileName = (extension: "xlsx" | "pdf") =>
-  `bao-cao-hoat-dong-${new Date().toISOString().slice(0, 10)}.${extension}`;
+  `bao-cao-hoat-dong-${localDateKey()}.${extension}`;
 
 const renderChart = async (
   svg: SVGSVGElement,

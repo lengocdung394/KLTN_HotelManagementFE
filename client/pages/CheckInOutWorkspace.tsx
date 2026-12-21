@@ -223,7 +223,13 @@ const mapCheckInOutRecord = (detail: CheckInOutBookingDetail, flow: DailyRecord[
     detail.identityCardNumber,
   ].find((value): value is string => typeof value === "string" && value.trim() !== "")?.trim() ?? "";
   const timestamp = flow === "check-in" ? detail.checkInTime : detail.checkOutTime;
-  const time = timestamp ? new Date(timestamp).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "-";
+  const formatVnTime = (raw: string) => {
+    const trimmed = raw.trim();
+    const hasTz = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(trimmed);
+    const d = new Date(hasTz ? trimmed : `${trimmed}+07:00`);
+    return Number.isNaN(d.getTime()) ? "-" : d.toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" });
+  };
+  const time = timestamp ? formatVnTime(timestamp) : "-";
   const serviceValues = Object.entries(detail)
     .filter(([key]) => key.toLowerCase().includes("service"))
     .map(([, value]) => value);
@@ -762,7 +768,7 @@ export default function CheckInOutWorkspace() {
           checkIns.push({
             ...record,
             discountAmount: checkoutFeesByDetailId.get(record.id)?.discountAmount ?? record.discountAmount,
-            time: new Date(actualCheckInTime).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            time: new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(actualCheckInTime) ? actualCheckInTime : `${actualCheckInTime}+07:00`).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }),
             status: detailStatus === "CHECKED_OUT" ? "Đã trả phòng" : "Đã check-in",
             checkInAt: actualCheckInTime,
             remainingAmount: booking.remainingAmount,
@@ -778,7 +784,7 @@ export default function CheckInOutWorkspace() {
           checkOuts.push({
             ...record,
             discountAmount: checkoutFeesByDetailId.get(record.id)?.discountAmount ?? record.discountAmount,
-            time: new Date(actualCheckOutTime).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }),
+            time: new Date(/(?:Z|[+-]\d{2}:?\d{2})$/i.test(actualCheckOutTime) ? actualCheckOutTime : `${actualCheckOutTime}+07:00`).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }),
             status: "Đã trả phòng",
             checkOutAt: actualCheckOutTime,
             earlyCheckInFee: Number(detail.earlyCheckInFee ?? 0),

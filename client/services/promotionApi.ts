@@ -215,6 +215,13 @@ export const promotionApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<PromotionApiResponse>) => normalizePromotion(response?.result ?? {}),
       invalidatesTags: ["Promotion"],
     }),
+    deletePromotion: builder.mutation<void, string>({
+      query: (id) => ({
+        url: `/promotions/${encodeURIComponent(id)}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["Promotion"],
+    }),
     getCustomerPromotions: builder.query<CustomerPromotion[], string>({
       query: (customerId) => ({ url: `/customer-promotions/customer/${customerId}`, method: "GET" }),
       transformResponse: (response: ApiResponse<unknown>) => extractList(response).map(normalizeCustomerPromotion).filter((promotion) => promotion.id && promotion.code),
@@ -228,5 +235,6 @@ export const {
   useGetPromotionsQuery,
   useCreatePromotionMutation,
   useUpdatePromotionMutation,
+  useDeletePromotionMutation,
   useGetCustomerPromotionsQuery,
 } = promotionApi;

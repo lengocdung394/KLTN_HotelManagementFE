@@ -82,6 +82,13 @@ export type CreateBranchRequest = {
   roomPolicies: SuperAdminRoomPolicy[];
 };
 
+export type UpdateBranchRequest = {
+  name: string;
+  address: string;
+  phone: string;
+  provinceName: string;
+};
+
 export type SuperAdminRole = {
   code: string;
   name: string;
@@ -341,6 +348,11 @@ export const superAdminApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiResponse<SuperAdminBranch>) => response.result,
       invalidatesTags: ["SuperAdminBranch"],
     }),
+    updateSuperAdminBranch: builder.mutation<SuperAdminBranch, { hotelId: number; data: UpdateBranchRequest }>({
+      query: ({ hotelId, data }) => ({ url: `/superAdmin/branches/${hotelId}`, method: "PUT", data }),
+      transformResponse: (response: ApiResponse<SuperAdminBranch>) => response.result,
+      invalidatesTags: ["SuperAdminBranch"],
+    }),
     getSuperAdminBranchDetails: builder.query<SuperAdminBranchDetails, number>({
       query: (hotelId) => ({ url: `/superAdmin/branches/${hotelId}`, method: "GET" }),
       transformResponse: (response: ApiResponse<SuperAdminBranchDetails>) => response.result,
@@ -382,6 +394,7 @@ export const {
   useGetSuperAdminBranchesQuery,
   useGetSuperAdminBranchesByProvinceQuery,
   useCreateSuperAdminBranchMutation,
+  useUpdateSuperAdminBranchMutation,
   useGetSuperAdminBranchDetailsQuery,
   useLazyGetSuperAdminBranchDetailsQuery,
   useSaveSuperAdminBranchRoomPoliciesMutation,

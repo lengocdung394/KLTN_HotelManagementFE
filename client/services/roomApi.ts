@@ -57,6 +57,7 @@ export type BedTypeResponse = {
   description?: string;
   capacity?: number;
   isExtraBed?: boolean;
+  inUse?: boolean;
   [key: string]: unknown;
 };
 export type BedTypeRequest = {
@@ -258,6 +259,11 @@ export const roomApi = baseApi.injectEndpoints({
       invalidatesTags: ["BedType"],
     }),
 
+    deleteBedType: builder.mutation<void, number>({
+      query: (id) => ({ url: `/bedTypes/deleteBedType/${id}`, method: "DELETE" }),
+      invalidatesTags: ["BedType"],
+    }),
+
     importBedTypes: builder.mutation<BedTypeResponse[], BedTypeRequest[]>({
       query: (data) => ({ url: "/bedTypes/importExcel", method: "POST", data }),
       transformResponse: (response: ApiResponse<BedTypeResponse[]>) => response?.result ?? [],
@@ -420,4 +426,4 @@ export const roomApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useCreateRoomMutation, useUpdateRoomMutation, useUpdateRoomStatusMutation, useCreateRoomSeasonalRateMutation, useUpdateRoomSeasonalRateMutation, useGetRoomTypesQuery, useGetAllBedTypesQuery, useCreateBedTypeMutation, useUpdateBedTypeMutation, useImportBedTypesMutation, useGetRoomStatusesQuery, useGetRoomsByFloorIdQuery, useLazyGetRoomsByFloorIdQuery, useGetRoomByIdQuery, useLazyGetRoomByIdQuery, useGetRoomsByCurrentHotelQuery, useGetBranchRoomDailyPricesQuery, useGetRoomTypeDetailQuery, useGetRoomSeasonalRatesQuery, useGetRoomSeasonalRatesByMonthQuery } = roomApi;
+export const { useCreateRoomMutation, useUpdateRoomMutation, useUpdateRoomStatusMutation, useCreateRoomSeasonalRateMutation, useUpdateRoomSeasonalRateMutation, useGetRoomTypesQuery, useGetAllBedTypesQuery, useCreateBedTypeMutation, useUpdateBedTypeMutation, useDeleteBedTypeMutation, useImportBedTypesMutation, useGetRoomStatusesQuery, useGetRoomsByFloorIdQuery, useLazyGetRoomsByFloorIdQuery, useGetRoomByIdQuery, useLazyGetRoomByIdQuery, useGetRoomsByCurrentHotelQuery, useGetBranchRoomDailyPricesQuery, useGetRoomTypeDetailQuery, useGetRoomSeasonalRatesQuery, useGetRoomSeasonalRatesByMonthQuery } = roomApi;
