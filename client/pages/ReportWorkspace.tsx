@@ -1064,13 +1064,20 @@ export default function ReportWorkspace() {
                       <div key={key} className="min-w-0 rounded-xl border border-slate-200/80 p-4">
                         <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
                           <h5 className="text-sm font-semibold text-slate-800">{title}</h5>
-                          <div className="flex flex-wrap gap-2 text-xs">
-                            <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700">
-                              {localizedText("Đã hoàn", "Refunded")}: {refunded.length} · {formatMoney(refundedAmount)}
-                            </span>
-                            <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700">
-                              {localizedText("Chưa hoàn tất", "Not completed")}: {notCompletedCount}
-                            </span>
+                          <div className="grid w-full gap-2 text-xs sm:grid-cols-2">
+                            <div className="rounded-lg border border-emerald-100 bg-emerald-50 px-3 py-2.5">
+                              <p className="font-semibold text-emerald-800">{localizedText("Booking đã hoàn tiền", "Bookings refunded")}</p>
+                              <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                                <strong className="text-sm text-slate-900">{refunded.length} {localizedText("booking", "bookings")}</strong>
+                                <p className="text-slate-600">
+                                  {localizedText("Tổng tiền đã hoàn", "Total refunded")}: <strong className="text-emerald-800">{formatMoney(refundedAmount)}</strong>
+                                </p>
+                              </div>
+                            </div>
+                            <div className="rounded-lg border border-amber-100 bg-amber-50 px-3 py-2.5">
+                              <p className="font-semibold text-amber-800">{localizedText("Booking chưa hoàn tất", "Bookings not yet refunded")}</p>
+                              <p className="mt-1 text-sm font-bold text-slate-900">{notCompletedCount} {localizedText("booking", "bookings")}</p>
+                            </div>
                           </div>
                         </div>
                         {refunds.length === 0 ? (
@@ -1085,7 +1092,7 @@ export default function ReportWorkspace() {
                                 <tr className="border-b border-slate-100 text-slate-500">
                                   <th className="px-2 py-2 font-semibold">{localizedText("STT", "No.")}</th>
                                   <th className="px-2 py-2 font-semibold">{localizedText("Mã booking", "Booking ID")}</th>
-                                  <th className="px-2 py-2 font-semibold">{localizedText("Số tiền", "Amount")}</th>
+                                  <th className="px-2 py-2 font-semibold">{localizedText("Tiền hoàn", "Refund amount")}</th>
                                   <th className="px-2 py-2 font-semibold">{localizedText("Phương thức", "Method")}</th>
                                   <th className="px-2 py-2 font-semibold">{localizedText("Trạng thái", "Status")}</th>
                                   <th className="px-2 py-2 font-semibold">{localizedText("Yêu cầu lúc", "Requested at")}</th>
