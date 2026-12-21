@@ -12,6 +12,7 @@ export type SuperAdminBranch = {
   address: string;
   phone: string;
   provinceName: string | null;
+  paymentTimeoutMinutes?: number | null;
   employeeCount: number;
   bookingCount: number;
   totalRevenue: number;
@@ -77,6 +78,7 @@ export type CreateBranchRequest = {
   address: string;
   phone: string;
   provinceName: string;
+  paymentTimeoutMinutes?: number;
   adminAccount: CreateBranchAdminAccountRequest;
   managerAccount: CreateBranchAccountRequest;
   roomPolicies: SuperAdminRoomPolicy[];
@@ -87,6 +89,7 @@ export type UpdateBranchRequest = {
   address: string;
   phone: string;
   provinceName: string;
+  paymentTimeoutMinutes?: number;
 };
 
 export type SuperAdminRole = {

@@ -9,6 +9,13 @@ type ApiResponse<T> = {
 type PublicHotel = {
   id: number;
   imageUrls?: string[] | null;
+  paymentTimeoutMinutes?: number | null;
+};
+
+export type BranchSettingsResponse = {
+  hotelId: number;
+  hotelName: string;
+  paymentTimeoutMinutes: number;
 };
 
 export const branchHotelApi = baseApi.injectEndpoints({
@@ -47,6 +54,20 @@ export const branchHotelApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["BranchHotelImages"],
     }),
+    getCurrentBranchSettings: builder.query<BranchSettingsResponse, void>({
+      query: () => ({ url: "/hotel/current/settings", method: "GET" }),
+      transformResponse: (response: ApiResponse<BranchSettingsResponse>) => response.result,
+      providesTags: ["BranchHotelImages"],
+    }),
+    updateCurrentBranchSettings: builder.mutation<BranchSettingsResponse, { paymentTimeoutMinutes: number }>({
+      query: (data) => ({
+        url: "/hotel/current/settings",
+        method: "PUT",
+        data,
+      }),
+      transformResponse: (response: ApiResponse<BranchSettingsResponse>) => response.result,
+      invalidatesTags: ["BranchHotelImages"],
+    }),
   }),
 });
 
@@ -54,4 +75,6 @@ export const {
   useGetPublicBranchImagesQuery,
   useGetCurrentBranchImagesQuery,
   useUpdateCurrentBranchImagesMutation,
+  useGetCurrentBranchSettingsQuery,
+  useUpdateCurrentBranchSettingsMutation,
 } = branchHotelApi;

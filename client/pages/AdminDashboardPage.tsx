@@ -231,6 +231,7 @@ const initialBranchForm = {
   address: "",
   phone: "",
   provinceName: "",
+  paymentTimeoutMinutes: "5",
   adminAccount: { username: "", password: "" },
   managerAccount: { fullName: "", email: "", phone: "", password: "" },
 };
@@ -240,6 +241,7 @@ type BranchFormField =
   | "phone"
   | "address"
   | "provinceName"
+  | "paymentTimeoutMinutes"
   | "adminUsername"
   | "adminPassword"
   | "managerFullName"
@@ -264,6 +266,7 @@ const branchFieldErrorIds: Record<BranchFormField, string> = {
   phone: "branch-phone-error",
   address: "branch-address-error",
   provinceName: "branch-province-error",
+  paymentTimeoutMinutes: "branch-payment-timeout-error",
   adminUsername: "admin-username-error",
   adminPassword: "admin-password-error",
   managerFullName: "manager-fullname-error",
@@ -721,12 +724,13 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
   const [createBranch, { isLoading: isCreatingBranch }] = useCreateSuperAdminBranchMutation();
   const [updateBranch, { isLoading: isUpdatingBranch }] = useUpdateSuperAdminBranchMutation();
   const [editingBranch, setEditingBranch] = useState<SuperAdminBranch | null>(null);
-  const [editBranchForm, setEditBranchForm] = useState({ name: "", address: "", phone: "", provinceName: "" });
+  const [editBranchForm, setEditBranchForm] = useState({ name: "", address: "", phone: "", provinceName: "", paymentTimeoutMinutes: "5" });
   const [editBranchFieldErrors, setEditBranchFieldErrors] = useState<{
     name?: string;
     address?: string;
     phone?: string;
     provinceName?: string;
+    paymentTimeoutMinutes?: string;
   }>({});
   const [editBranchFormError, setEditBranchFormError] = useState("");
   const [isEditProvincePickerOpen, setIsEditProvincePickerOpen] = useState(false);
@@ -935,6 +939,14 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
     else if (!/^(0\d{9}|\+84\d{9})$/.test(branchForm.managerAccount.phone.trim().replace(/[\s().-]/g, ""))) {
       errors.managerPhone = localizedText("Số điện thoại phải có 10 số và bắt đầu bằng 0 hoặc mã +84.", "The phone number must contain 10 digits and start with 0 or the +84 country code.");
     }
+    const rawTimeout = branchForm.paymentTimeoutMinutes.trim();
+    const parsedTimeout = rawTimeout === "" ? 5 : Number(rawTimeout);
+    if (!Number.isInteger(parsedTimeout) || parsedTimeout < 1 || parsedTimeout > 1440) {
+      errors.paymentTimeoutMinutes = localizedText(
+        "Thời gian chờ thanh toán phải là số nguyên từ 1 đến 1440 phút.",
+        "Payment timeout must be a whole number from 1 to 1440 minutes.",
+      );
+    }
     if (!branchForm.managerAccount.password) errors.managerPassword = localizedText("Vui lòng nhập mật khẩu quản lý.", "Enter the manager's password.");
     setBranchFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
@@ -949,7 +961,11 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       return;
     }
     try {
-      await createBranch({ ...branchForm, roomPolicies: branchRoomPolicies }).unwrap();
+      await createBranch({
+        ...branchForm,
+        paymentTimeoutMinutes: parsedTimeout,
+        roomPolicies: branchRoomPolicies,
+      }).unwrap();
       setBranchForm(initialBranchForm);
       setBranchFieldErrors({});
       setBranchRoomPolicies([]);
@@ -972,6 +988,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
       address: branch.address ?? "",
       phone: branch.phone ?? "",
       provinceName: branch.provinceName ?? "",
+      paymentTimeoutMinutes: String(branch.paymentTimeoutMinutes ?? 5),
     });
     setEditBranchFieldErrors({});
     setEditBranchFormError("");
@@ -995,6 +1012,14 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
     }
     if (!address) errors.address = localizedText("Vui lòng nhập địa chỉ.", "Enter an address.");
     if (!provinceName) errors.provinceName = localizedText("Vui lòng chọn tỉnh/thành.", "Select a province/city.");
+    const rawEditTimeout = editBranchForm.paymentTimeoutMinutes.trim();
+    const parsedEditTimeout = rawEditTimeout === "" ? 5 : Number(rawEditTimeout);
+    if (!Number.isInteger(parsedEditTimeout) || parsedEditTimeout < 1 || parsedEditTimeout > 1440) {
+      errors.paymentTimeoutMinutes = localizedText(
+        "Thời gian chờ thanh toán phải là số nguyên từ 1 đến 1440 phút.",
+        "Payment timeout must be a whole number from 1 to 1440 minutes.",
+      );
+    }
     setEditBranchFieldErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
@@ -1006,6 +1031,7 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
           address,
           phone: phone.replace(/[\s().-]/g, ""),
           provinceName,
+          paymentTimeoutMinutes: parsedEditTimeout,
         },
       }).unwrap();
       toast({
@@ -2452,6 +2478,28 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                   </Popover>
                   {branchFieldErrors.provinceName && <span id="branch-province-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{branchFieldErrors.provinceName}</span>}
                 </div>
+                <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+                  {localizedText("Thời gian chờ thanh toán booking (phút)", "Booking payment timeout (minutes)")}
+                  <input
+                    type="number"
+                    min={1}
+                    max={1440}
+                    step={1}
+                    placeholder="5"
+                    value={branchForm.paymentTimeoutMinutes}
+                    onChange={(event) => {
+                      setBranchForm((current) => ({ ...current, paymentTimeoutMinutes: event.target.value }));
+                      setBranchFieldErrors((current) => ({ ...current, paymentTimeoutMinutes: undefined }));
+                    }}
+                    aria-invalid={Boolean(branchFieldErrors.paymentTimeoutMinutes)}
+                    aria-describedby={branchFieldErrors.paymentTimeoutMinutes ? "branch-payment-timeout-error" : undefined}
+                    className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-normal outline-none focus:border-blue-400 ${branchFieldErrors.paymentTimeoutMinutes ? "border-rose-400" : "border-slate-200"}`}
+                  />
+                  <span className="mt-1 block text-xs font-normal text-slate-500">
+                    {localizedText("Bỏ trống sẽ tự động mặc định 5 phút (cho phép 1–1440 phút).", "Leave blank to default to 5 minutes (1–1440 minutes allowed).")}
+                  </span>
+                  {branchFieldErrors.paymentTimeoutMinutes && <span id="branch-payment-timeout-error" role="alert" className="mt-1 block text-xs font-normal text-rose-600">{branchFieldErrors.paymentTimeoutMinutes}</span>}
+                </label>
               </div>
             </section>
             {branchEntryMode === "manual" && <section className="mt-4 rounded-xl border border-blue-100 bg-blue-50/40 p-4">
@@ -2689,6 +2737,27 @@ export default function AdminDashboardPage({ onLogout }: AdminDashboardPageProps
                 </Popover>
                 {editBranchFieldErrors.provinceName && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.provinceName}</span>}
               </div>
+              <label className="text-sm font-semibold text-slate-700 sm:col-span-2">
+                {localizedText("Thời gian chờ thanh toán booking (phút)", "Booking payment timeout (minutes)")}
+                <input
+                  type="number"
+                  min={1}
+                  max={1440}
+                  step={1}
+                  disabled={isUpdatingBranch}
+                  value={editBranchForm.paymentTimeoutMinutes}
+                  onChange={(event) => {
+                    setEditBranchForm((current) => ({ ...current, paymentTimeoutMinutes: event.target.value }));
+                    setEditBranchFieldErrors((current) => ({ ...current, paymentTimeoutMinutes: undefined }));
+                  }}
+                  aria-invalid={Boolean(editBranchFieldErrors.paymentTimeoutMinutes)}
+                  className={`mt-1.5 h-10 w-full rounded-lg border px-3 font-normal outline-none focus:border-blue-400 ${editBranchFieldErrors.paymentTimeoutMinutes ? "border-rose-400" : "border-slate-200"}`}
+                />
+                <span className="mt-1 block text-xs font-normal text-slate-500">
+                  {localizedText("Mặc định 5 phút nếu để trống (cho phép 1–1440 phút).", "Defaults to 5 minutes if blank (1–1440 minutes allowed).")}
+                </span>
+                {editBranchFieldErrors.paymentTimeoutMinutes && <span role="alert" className="mt-1 block text-xs font-normal text-rose-600">{editBranchFieldErrors.paymentTimeoutMinutes}</span>}
+              </label>
             </div>
             {editBranchFormError && <p role="alert" className="mt-3 text-sm text-rose-600">{editBranchFormError}</p>}
             <div className="mt-6 flex justify-end gap-2">
@@ -2818,6 +2887,47 @@ function BranchDetailsPanel({
   const [roomEditError, setRoomEditError] = useState("");
   const [loadingRoomId, setLoadingRoomId] = useState<string | null>(null);
   const [activeCategory, setActiveCategory] = useState<BranchDetailCategory>(initialCategory);
+  const [updateBranchTimeout, { isLoading: isSavingBranchTimeout }] = useUpdateSuperAdminBranchMutation();
+  const [detailTimeoutInput, setDetailTimeoutInput] = useState<string>(String(details?.branch.paymentTimeoutMinutes ?? 5));
+  const [detailTimeoutError, setDetailTimeoutError] = useState("");
+  const [detailTimeoutSaved, setDetailTimeoutSaved] = useState(false);
+
+  useEffect(() => {
+    setDetailTimeoutInput(String(details?.branch.paymentTimeoutMinutes ?? 5));
+    setDetailTimeoutError("");
+    setDetailTimeoutSaved(false);
+  }, [details?.branch.id, details?.branch.paymentTimeoutMinutes]);
+
+  const handleSaveDetailTimeout = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!details) return;
+    setDetailTimeoutError("");
+    setDetailTimeoutSaved(false);
+    const parsed = Number(detailTimeoutInput.trim());
+    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 1440) {
+      setDetailTimeoutError(
+        localizedText("Vui lòng nhập số nguyên từ 1 đến 1440 phút.", "Enter a whole number between 1 and 1440 minutes."),
+      );
+      return;
+    }
+    try {
+      await updateBranchTimeout({
+        hotelId: details.branch.id,
+        data: {
+          name: details.branch.name,
+          address: details.branch.address,
+          phone: details.branch.phone,
+          provinceName: details.branch.provinceName ?? "",
+          paymentTimeoutMinutes: parsed,
+        },
+      }).unwrap();
+      setDetailTimeoutSaved(true);
+    } catch (err) {
+      setDetailTimeoutError(
+        getErrorMessage(err, localizedText("Không thể cập nhật thời gian chờ thanh toán.", "Could not update payment timeout.")),
+      );
+    }
+  };
   const [viewingItem, setViewingItem] = useState<{ title: string; fields: DetailField[] } | null>(null);
   const viewItem = (title: string, fields: DetailField[]) => setViewingItem({ title, fields });
   const highlightedItemIndex = (() => {
@@ -2898,6 +3008,53 @@ function BranchDetailsPanel({
         {isLoading ? <p className="py-12 text-center text-sm text-slate-500">{localizedText("Đang tải chi tiết chi nhánh...", "Loading branch details...")}</p>
           : isError || !details ? <p role="alert" className="py-12 text-center text-sm text-rose-600">{localizedText("Không thể tải hồ sơ chi nhánh.", "Could not load branch details.")}</p>
             : <>
+              <form
+                onSubmit={(e) => void handleSaveDetailTimeout(e)}
+                className="mt-4 flex flex-col gap-3 rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+              >
+                <div>
+                  <p className="text-sm font-bold text-slate-900">
+                    {localizedText("Thời gian chờ thanh toán booking", "Booking payment timeout")}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {localizedText(
+                      "Thời gian giữ phòng tạm thời chờ thanh toán cho riêng chi nhánh này (1–1440 phút, mặc định 5 phút).",
+                      "Temporary room hold duration awaiting payment for this branch (1–1440 minutes, default 5 minutes).",
+                    )}
+                  </p>
+                  {detailTimeoutError && <p role="alert" className="mt-1 text-xs font-medium text-rose-600">{detailTimeoutError}</p>}
+                  {detailTimeoutSaved && !detailTimeoutError && (
+                    <p className="mt-1 text-xs font-medium text-emerald-600">
+                      {localizedText(`Đã cập nhật thành ${detailTimeoutInput} phút.`, `Updated to ${detailTimeoutInput} minutes.`)}
+                    </p>
+                  )}
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <input
+                    type="number"
+                    min={1}
+                    max={1440}
+                    step={1}
+                    disabled={isSavingBranchTimeout}
+                    value={detailTimeoutInput}
+                    onChange={(e) => {
+                      setDetailTimeoutInput(e.target.value);
+                      setDetailTimeoutError("");
+                      setDetailTimeoutSaved(false);
+                    }}
+                    aria-label={localizedText("Thời gian chờ thanh toán (phút)", "Payment timeout (minutes)")}
+                    className="h-9 w-24 rounded-lg border border-slate-200 bg-white px-3 text-right text-sm font-semibold text-slate-900 outline-none focus:border-blue-400"
+                  />
+                  <span className="text-xs font-semibold text-slate-600">{localizedText("phút", "mins")}</span>
+                  <button
+                    type="submit"
+                    disabled={isSavingBranchTimeout}
+                    className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+                  >
+                    {isSavingBranchTimeout ? localizedText("Đang lưu...", "Saving...") : localizedText("Lưu", "Save")}
+                  </button>
+                </div>
+              </form>
               <div className="mt-4 space-y-3">
                 <nav className="flex flex-wrap gap-2 rounded-xl bg-slate-50 p-2" aria-label={localizedText("Danh mục chi tiết chi nhánh", "Branch detail categories")}>
                   {categories.map(({ id, label, count, icon: Icon }) => (
