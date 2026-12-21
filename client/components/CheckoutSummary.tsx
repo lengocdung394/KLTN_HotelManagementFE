@@ -79,7 +79,7 @@ export function CheckoutSurchargeEditor({
   onChange: (roomId: string, amount: number, reason: string) => void;
 }) {
   return <div className="space-y-3">
-    {rooms.map((room) => <div key={room.id} className="grid gap-2 rounded-lg border border-amber-100 bg-amber-50/40 p-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    {rooms.map((room) => <div key={room.id} className="space-y-2 rounded-lg border border-amber-100 bg-amber-50/40 p-3">
       <label className="text-xs font-medium text-slate-600">
         {localizedText(`Phí hư hỏng · ${room.label} (VNĐ)`, `Damage fee · ${room.label} (VND)`)}
         <input
