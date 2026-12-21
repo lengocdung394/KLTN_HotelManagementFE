@@ -47,6 +47,7 @@ export type CheckInOutBookingDetail = {
   lateCheckoutFee?: number | string;
   lateFee?: number | string;
   otherSurcharges?: number | string;
+  otherSurchargeReason?: string;
   serviceSubTotal?: number;
   totalPrice?: number;
   paidAmount?: number | string;
@@ -85,6 +86,15 @@ export type CheckInOutQuery = {
 };
 
 export type BulkCheckInOutRequest = string[];
+export type CheckoutSurchargeUpdate = {
+  bookingDetailId: string;
+  amount: number;
+  reason?: string;
+};
+export type CheckoutPreparationRequest = {
+  bookingDetailIds: string[];
+  surcharges?: CheckoutSurchargeUpdate[];
+};
 export type CheckoutSurplusRefundMethod = "CASH" | "BANK";
 export type CheckoutRefundBankDetails = {
   bankName: string;
@@ -182,11 +192,11 @@ export const checkInOutApi = baseApi.injectEndpoints({
       },
       invalidatesTags: ["Booking"],
     }),
-    prepareBulkCheckOut: builder.mutation<BulkCheckInOutResponse, { bookingId: string; bookingDetailIds: BulkCheckInOutRequest }>({
-      query: ({ bookingId, bookingDetailIds }) => ({
+    prepareBulkCheckOut: builder.mutation<BulkCheckInOutResponse, { bookingId: string } & CheckoutPreparationRequest>({
+      query: ({ bookingId, bookingDetailIds, surcharges }) => ({
         url: `/checkInOuts/${bookingId}/check-out/prepare`,
         method: "POST",
-        data: bookingDetailIds,
+        data: { bookingDetailIds, surcharges },
       }),
       transformResponse: (response: unknown) => {
         if (!response || typeof response !== "object") return {} as BulkCheckInOutResponse;
