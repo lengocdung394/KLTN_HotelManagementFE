@@ -33,6 +33,7 @@ import {
   type BookingUpdateRequest,
 } from "../services/bookingApi";
 import { useCreatePaymentQrMutation, useGetPaymentStatusQuery, usePayWithCashMutation } from "../services/paymentApi";
+import { useGetCurrentBranchSettingsQuery } from "../services/branchHotelApi";
 import { useGetAllServicesQuery } from "../services/serviceApi";
 import { useCancelBookingByStaffMutation, useGetBookingCancellationPreviewQuery } from "../services/managementBookingApi";
 import { useAppDispatch, useAppSelector } from "../store/hooks";
@@ -440,6 +441,10 @@ export default function BookingListWorkspace() {
     skip: !hotelId || Number.isNaN(Number(hotelId)),
     pollingInterval: 60000,
   });
+  const { data: branchSettings } = useGetCurrentBranchSettingsQuery(undefined, {
+    skip: !hotelId || Number.isNaN(Number(hotelId)),
+  });
+  const branchTimeoutMinutes = branchSettings?.paymentTimeoutMinutes ?? 5;
   const { data: hotelServices = [] } = useGetAllServicesQuery(
     hotelId ? { hotelId: Number(hotelId), activeOnly: true } : { activeOnly: true },
   );
@@ -488,7 +493,10 @@ export default function BookingListWorkspace() {
         ? localizedText("Đã hủy thanh toán", "Payment cancelled")
         : localizedText("Đã quay lại từ PayOS", "Returned from PayOS"),
       description: paymentStatus === "cancelled"
-        ? localizedText("Booking vẫn được giữ đến hết thời hạn 5 phút.", "The booking remains on hold until its 5-minute deadline.")
+        ? localizedText(
+            `Booking vẫn được giữ đến hết thời hạn ${branchTimeoutMinutes} phút.`,
+            `The booking remains on hold until its ${branchTimeoutMinutes}-minute deadline.`,
+          )
         : localizedText("Đang kiểm tra trạng thái giao dịch với PayOS.", "Checking the transaction status with PayOS."),
     });
 
@@ -2124,7 +2132,10 @@ export default function BookingListWorkspace() {
                     ? localizedText("QR chuyển khoản dự phòng không tự hết hạn", "Fallback bank-transfer QR does not expire automatically")
                     : isPendingPaymentBooking
                       ? localizedText("Mã QR có hiệu lực đến khi hết thời gian giữ booking", "This QR code is valid until the booking hold expires")
-                      : localizedText("Mã QR có hiệu lực trong 5 phút sau khi tạo", "This QR code is valid for 5 minutes after creation")}
+                      : localizedText(
+                          `Mã QR có hiệu lực trong ${branchTimeoutMinutes} phút sau khi tạo`,
+                          `This QR code is valid for ${branchTimeoutMinutes} minutes after creation`,
+                        )}
                 </p>
               </div>
               <button
