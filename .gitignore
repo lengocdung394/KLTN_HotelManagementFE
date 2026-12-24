@@ -24,5 +24,10 @@ dist-ssr
 *.sw?
 
 .config/
-!.env
+.env
 .env.docker
+run.bat
+*.tmp
+.codegraph/
+.agents/
+.builder/
